@@ -13,6 +13,7 @@ import { TransformationsSection } from "@/components/challenge";
 import {
   SIX_MONTH_PLANS as PERSONAL_PLANS,
   SIX_MONTH_FLASH_ID,
+  sixMonthCloseLabel,
   SIX_MONTH_BONUS,
   isSixMonthOfferLive as isPersonalOfferLive,
   sixMonthCheckoutUrl as planCheckoutUrl,
@@ -125,7 +126,7 @@ const SixMonthOffer = () => {
               </span>
               {flash.active
                 ? "Live flash price — ends in " + formatMmSs(flash.secondsLeft)
-                : "Challenge members\u2019 price — closes tonight"}
+                : "Challenge members\u2019 price — closes " + sixMonthCloseLabel()}
             </span>
           ) : (
             <span className="inline-flex items-center rounded-full bg-emerald-50 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700 ring-1 ring-emerald-200">
@@ -168,7 +169,7 @@ const SixMonthOffer = () => {
                 ₹1,000 off + 1 month extra, only for challenge members.
               </p>
               <p className="mt-2 text-sm leading-relaxed text-red-100">
-                At 12 midnight tonight this page goes back to the usual price. You
+                At 12 midnight {sixMonthCloseLabel()} this page goes back to the usual price. You
                 won&apos;t get a reminder.
               </p>
             </div>

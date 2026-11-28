@@ -97,13 +97,23 @@ export const SIX_MONTH_PLANS: readonly SixMonthPlan[] = [
 ] as const;
 
 /** The offer price is live all of the Week 2 Sunday and closes at midnight (IST).
- *  B156: Sun 1 Nov 2026. B157: Sun 29 Nov 2026 (Sumit 28 Nov: "Repeat B156 6-month offer"). */
+ *  B156: Sun 1 Nov 2026. B157: opened early, Sat 28 Nov ~6:30 PM (Sumit: "make the sale live right now"),
+ *  closes 12 midnight Sun 29 Nov. */
 export const SIX_MONTH_OFFER_WINDOW = {
-  opensAt: Date.parse("2026-11-29T00:00:00+05:30"),
+  opensAt: Date.parse("2026-11-28T00:00:00+05:30"),
   closesAt: Date.parse("2026-11-30T00:00:00+05:30"),
 };
 
 export const SIX_MONTH_BONUS = "+1 month extra (7 months in total)";
+
+/** "tonight" on the closing day, otherwise the closing weekday (e.g. "on Sunday night"). */
+export function sixMonthCloseLabel(now: number = Date.now()): string {
+  const last = SIX_MONTH_OFFER_WINDOW.closesAt - 1;
+  const day = (t: number) => new Date(t + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+  if (day(now) === day(last)) return "tonight";
+  const weekday = new Date(last + 5.5 * 3600 * 1000).toLocaleDateString("en-IN", { weekday: "long", timeZone: "UTC" });
+  return `on ${weekday} night`;
+}
 
 export function isSixMonthOfferLive(now: number = Date.now()): boolean {
   return now >= SIX_MONTH_OFFER_WINDOW.opensAt && now < SIX_MONTH_OFFER_WINDOW.closesAt;
