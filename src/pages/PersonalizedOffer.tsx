@@ -18,6 +18,7 @@ import {
   type PersonalPlan,
 } from "@/config/personalizedOffer";
 import { useFlashOffer, formatMmSs } from "@/hooks/useFlashOffer";
+import { KirtiStorySection } from "@/components/challenge/KirtiStorySection";
 
 /**
  * /join-personalized — the offer page for the extra weekday Master Classes,
@@ -256,6 +257,8 @@ const PersonalizedOffer = () => {
           })}
         </div>
       </section>
+
+      <KirtiStorySection page="join-personalized" ctaText="Choose my plan" onCta={() => document.getElementById("plans")?.scrollIntoView({ behavior: "smooth" })} />
 
       <TransformationsSection />
 

@@ -9,6 +9,7 @@ import { U21PlanChooser } from "@/components/challenge/U21PlanChooser";
 // Import all sections
 import { UltimateHero } from "@/components/challenge/UltimateHero";
 import { SushilStorySection } from "@/components/challenge/SushilStorySection";
+import { KirtiStorySection } from "@/components/challenge/KirtiStorySection";
 import {
   LeaderboardSection,
   JyotiTestimonialSection,
@@ -203,6 +204,7 @@ const Ultimate21DayChallenge = () => {
         )}
         <SushilStorySection page="ultimate-21-day" ctaText="Register Now" onCta={scrollToRegistration} />
         <LeaderboardSection clean />
+        <KirtiStorySection page="ultimate-21-day" ctaText="Register Now" onCta={scrollToRegistration} />
         {!isStartPage && <JyotiTestimonialSection clean />}
         {isStartPage && <TransformationsSection clean transformations={[...memberPhotoTransformations, ...transformation]} />}
         {isStartPage && (

@@ -20,6 +20,7 @@ import {
 } from "@/components/masterclass/PersonalizedLeadModal";
 import { FreeConsultationModal } from "@/components/masterclass/FreeConsultationModal";
 import { SushilStorySection } from "@/components/challenge/SushilStorySection";
+import { KirtiStorySection } from "@/components/challenge/KirtiStorySection";
 
 import {
   JyotiTestimonialSection,
@@ -156,6 +157,10 @@ const MasterClass = () => {
       <Gap />
 
       <AgendaSection onRegister={openModal} />
+      <Gap />
+
+      {/* Kirti's 13 kg story (Sumit approved 1 Dec 2026) */}
+      <KirtiStorySection page="masterclass" ctaText={`Reserve My Seat — ${PRICING.price}`} onCta={openModal} />
       <Gap />
 
       <JyotiTestimonialSection />

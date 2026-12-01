@@ -13,6 +13,7 @@ import { ChatButton } from "@/components/masterclass/ChatButton";
 import { DailyYogaSection } from "@/components/masterclass/DailyYogaSection";
 import { TransformationsSection, WhoIsThisForSection } from "@/components/challenge";
 import sumitSharmaImage from "@/assets/sumit sharma.png";
+import { KirtiStorySection } from "@/components/challenge/KirtiStorySection";
 import {
   CHALLENGE_PLANS,
   EARLY_BIRD,
@@ -288,6 +289,9 @@ const ChallengeOffer = () => {
           </div>
         </div>
       </section>
+
+      <KirtiStorySection page="21-day-challenge" ctaText="See the plans" onCta={scrollToPlans} />
+      <div className="h-10 md:h-16" aria-hidden="true" />
 
       <WhoIsThisForSection />
       <div className="h-10 md:h-16" aria-hidden="true" />

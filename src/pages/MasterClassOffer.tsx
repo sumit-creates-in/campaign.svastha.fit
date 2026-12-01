@@ -20,6 +20,7 @@ import {
   type OfferPlan,
 } from "@/config/masterclass";
 import { useFlashOffer, formatMmSs } from "@/hooks/useFlashOffer";
+import { KirtiStorySection } from "@/components/challenge/KirtiStorySection";
 
 /**
  * Ultimate 21 Day Weight Loss Challenge — the offer page.
@@ -414,6 +415,8 @@ const MasterClassOffer = () => {
           </p>
         </div>
       </section>
+
+      <KirtiStorySection page="join" ctaText="Choose my plan" onCta={() => document.getElementById("plans")?.scrollIntoView({ behavior: "smooth" })} />
 
       {/* ── Proof ─────────────────────────────────────────────────────────── */}
       <TransformationsSection />

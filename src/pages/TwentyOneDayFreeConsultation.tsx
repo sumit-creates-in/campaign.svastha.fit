@@ -7,6 +7,7 @@ import { U21PlanChooser } from "@/components/challenge/U21PlanChooser";
 import { ConsultationFunnelForm } from "@/components/challenge/ConsultationFunnelForm";
 import { UltimateHero } from "@/components/challenge/UltimateHero";
 import { SushilStorySection } from "@/components/challenge/SushilStorySection";
+import { KirtiStorySection } from "@/components/challenge/KirtiStorySection";
 import { Overlay } from "@/components/masterclass/leadFormBits";
 import {
   AanchalTestimonialSection,
@@ -185,6 +186,8 @@ const TwentyOneDayFreeConsultation = () => {
             </div>
           </div>
         </section>
+
+        <KirtiStorySection page="21-day-consultation" ctaText={BOOK} onCta={book("kirti-video")} ctaNote="Hindi or English · no pressure to buy" />
 
         {/* Same sections as the 21 Day Challenge page */}
         <LeaderboardSection clean />
