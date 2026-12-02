@@ -3,7 +3,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+// Master Class page on/off (2 Dec 2026: off — no Master Class for B158).
+const MASTERCLASS_ON = false;
 
 // Pages
 import Index from "./pages/Index";
@@ -80,11 +83,13 @@ function App() {
               {/* Master Class — ₹49 paid webinar funnel.
                   Deliberately NOT geo-redirected: 7:30 PM IST works across the
                   Gulf, and bouncing that traffic throws away paying registrants. */}
-              <Route path="/masterclass" element={<MasterClass />} />
-              <Route path="/Masterclass" element={<MasterClass />} />
+              {/* 2 Dec 2026 (Sumit): no Master Class for the B158 batch — sell the 21 Day Challenge directly.
+                  To bring the Master Class back, set MASTERCLASS_ON to true. */}
+              <Route path="/masterclass" element={MASTERCLASS_ON ? <MasterClass /> : <Navigate to="/Ultimate-21-day-weight-loss-challenge" replace />} />
+              <Route path="/Masterclass" element={MASTERCLASS_ON ? <MasterClass /> : <Navigate to="/Ultimate-21-day-weight-loss-challenge" replace />} />
               <Route
                 path="/Ultimate-21-Day-Weight-Loss-Challenge-Master-Class"
-                element={<MasterClass />}
+                element={MASTERCLASS_ON ? <MasterClass /> : <Navigate to="/Ultimate-21-day-weight-loss-challenge" replace />}
               />
 
               {/* Razorpay redirects here after a successful ₹49 payment.
