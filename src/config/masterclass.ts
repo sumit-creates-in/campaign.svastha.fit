@@ -124,8 +124,10 @@ export const BATCH_START_SHORT = "Monday, 7 December";
 export const INDIA_BATCH = {
   // B158 (Sumit, 25 Nov 2026): orientation Sun 6 Dec 9:30 AM, Day 1 Mon 7 Dec.
   // Previous: B157, group HpDgEeX7DtE22BsX4y4h4X, 22 Nov.
+  // Group link changed 2 Dec 2026 (Sumit): HgJSITXWVgwL9csvoD0rzi was the old
+  // Master Class / previous group, buyers were landing there.
   name: "B158",
-  whatsappGroupUrl: "https://chat.whatsapp.com/HgJSITXWVgwL9csvoD0rzi",
+  whatsappGroupUrl: "https://chat.whatsapp.com/IgRE8I880e7BVNlIDypVoL",
   /** Starting session (the Sunday live with Sumit). */
   sessionDateLabel: "6th December (Sunday)",
   sessionTimeLabel: "9:30 AM (India Time)",
