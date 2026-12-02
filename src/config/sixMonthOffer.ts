@@ -35,7 +35,7 @@ export interface SixMonthPlan {
   bestFor: string[];
 }
 
-export const SIX_MONTH_FLASH_ID = "b157w2";
+export const SIX_MONTH_FLASH_ID = "b158w2";
 
 export const SIX_MONTH_PLANS: readonly SixMonthPlan[] = [
   {
@@ -98,10 +98,10 @@ export const SIX_MONTH_PLANS: readonly SixMonthPlan[] = [
 
 /** The offer price is live all of the Week 2 Sunday and closes at midnight (IST).
  *  B156: Sun 1 Nov 2026. B157: opened early, Sat 28 Nov ~6:30 PM (Sumit: "make the sale live right now"),
- *  closes 12 midnight Sun 29 Nov. */
+ *  closes 12 midnight Sun 29 Nov. B158: Sun 13 Dec 2026, all day until midnight (Sumit 2 Dec). */
 export const SIX_MONTH_OFFER_WINDOW = {
-  opensAt: Date.parse("2026-11-28T00:00:00+05:30"),
-  closesAt: Date.parse("2026-11-30T00:00:00+05:30"),
+  opensAt: Date.parse("2026-12-13T00:00:00+05:30"),
+  closesAt: Date.parse("2026-12-14T00:00:00+05:30"),
 };
 
 export const SIX_MONTH_BONUS = "+1 month extra (7 months in total)";
