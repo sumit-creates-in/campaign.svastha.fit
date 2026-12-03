@@ -34,7 +34,7 @@ const APP_SIGNUP_URL = "https://svastha.fit/auth/signup?redirect=%2Fclasses&utm_
  * the app with ?pf=<code> and the app fills in the details and sends the WhatsApp code itself.
  * Never put the phone or name in the link (Meta Pixel and analytics read page addresses).
  */
-const SIGNUP_HANDOFF_URL = "";
+const SIGNUP_HANDOFF_URL = "https://swcubveqtvjhqwawgcks.supabase.co/functions/v1/signup-handoff"; // live 3 Dec 2026 (app chat)
 
 /** India-time slots (Mon–Fri in India). */
 const SLOTS: { ist: string; teachers: string }[] = [
@@ -254,6 +254,7 @@ const UsLiveYoga = () => {
   const [name, setName] = useState("");
   const [countryCode, setCountryCode] = useState<string>(TRIAL_COUNTRIES[0].code);
   const [ccOpen, setCcOpen] = useState(false);
+  const [prefilled, setPrefilled] = useState(false);
   const [phone, setPhone] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
@@ -410,7 +411,7 @@ const UsLiveYoga = () => {
         });
         clearTimeout(timer);
         const j = r.ok ? await r.json().catch(() => null) : null;
-        if (j && typeof j.code === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(j.code)) url += `&pf=${encodeURIComponent(j.code)}`;
+        if (j && typeof j.code === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(j.code)) { url += `&pf=${encodeURIComponent(j.code)}`; setPrefilled(true); }
       } catch {
         /* without the code the app simply asks for the number again */
       }
@@ -821,9 +822,15 @@ const UsLiveYoga = () => {
                 <div className="mt-4 rounded-2xl bg-emerald-50 p-4 text-left text-sm text-emerald-900">
                   <p className="font-bold">On the next page:</p>
                   <ol className="mt-2 list-decimal space-y-1 pl-5">
-                    <li>
-                      Confirm your number: <b>{countryCode} {phone.replace(/\D/g, "")}</b>
-                    </li>
+                    {prefilled ? (
+                      <li>
+                        Your number <b>{countryCode} {phone.replace(/\D/g, "")}</b> is already filled in for you.
+                      </li>
+                    ) : (
+                      <li>
+                        Confirm your number: <b>{countryCode} {phone.replace(/\D/g, "")}</b>
+                      </li>
+                    )}
                     <li>
                       Open <b>WhatsApp</b>: you'll get a 6-digit code from SVASTHA.
                     </li>
