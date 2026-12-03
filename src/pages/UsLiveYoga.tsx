@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMeta } from "@/hooks/useMeta";
 import { US_LEAD_WEBHOOK_URL, PHONE_COUNTRIES } from "@/config/usMasterclass";
+
+/** Countries offered on this US trial page (no India: Sumit 3 Dec). Flags are SVG files, because Windows shows flag emojis as letters. */
+const TRIAL_COUNTRIES = PHONE_COUNTRIES.filter((c) => c.code !== "+91").map((c) => ({
+  ...c,
+  iso: ({ "+1": "us", "+44": "gb", "+971": "ae", "+61": "au" } as Record<string, string>)[c.code] ?? "us",
+}));
 import { META_PIXEL_ID, saveMetaUserData } from "@/lib/metaUserData";
 import svasthaLogo from "@/assets/svastha.png";
 import tanviImage from "@/assets/TanviPanvar.jpeg";
@@ -246,7 +252,8 @@ const UsLiveYoga = () => {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
   const [name, setName] = useState("");
-  const [countryCode, setCountryCode] = useState<string>(PHONE_COUNTRIES[0].code);
+  const [countryCode, setCountryCode] = useState<string>(TRIAL_COUNTRIES[0].code);
+  const [ccOpen, setCcOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
@@ -292,7 +299,7 @@ const UsLiveYoga = () => {
   };
   const answerText = (qid: string) => (answers[qid] ?? []).join(", ") || "-";
 
-  const country = PHONE_COUNTRIES.find((c) => c.code === countryCode) ?? PHONE_COUNTRIES[0];
+  const country = TRIAL_COUNTRIES.find((c) => c.code === countryCode) ?? TRIAL_COUNTRIES[0];
 
   const submit = async () => {
     const cleanName = name.trim();
@@ -743,20 +750,51 @@ const UsLiveYoga = () => {
                         <input ref={nameRef} value={name} onChange={(e) => { setName(e.target.value); if (errors.name) setErrors((x) => ({ ...x, name: "" })); }} className="mt-1 w-full rounded-xl border px-4 py-3 text-lg" placeholder="Full name" autoComplete="name" />
                         {errors.name && <span className="text-sm text-red-600">{errors.name}</span>}
                       </label>
-                      <label className="block">
+                      <div className="block">
                         <span className="text-sm font-semibold">Your WhatsApp number</span>
-                        <div className="mt-1 flex gap-2">
-                          <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)} className="rounded-xl border px-2 py-3 text-lg">
-                            {PHONE_COUNTRIES.map((c) => (
-                              <option key={c.code} value={c.code}>
-                                {c.flag} {c.code}
-                              </option>
-                            ))}
-                          </select>
-                          <input value={phone} onChange={(e) => { setPhone(e.target.value); if (errors.phone) setErrors((x) => ({ ...x, phone: "" })); }} inputMode="tel" autoComplete="tel-national" className="w-full rounded-xl border px-4 py-3 text-lg" placeholder="WhatsApp number" />
+                        <div className="relative mt-1 flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setCcOpen((o) => !o)}
+                            aria-haspopup="listbox"
+                            aria-expanded={ccOpen}
+                            aria-label={`Country code ${country.label} ${country.code}`}
+                            className="flex shrink-0 items-center gap-2 rounded-xl border px-3 py-3 text-lg"
+                          >
+                            <img src={`/flags/${country.iso}.svg`} alt="" className="h-4 w-6 rounded-sm object-cover shadow-[0_0_0_1px_rgba(0,0,0,0.08)]" />
+                            <span>{country.code}</span>
+                            <span className="text-xs text-gray-500">▾</span>
+                          </button>
+                          {ccOpen && (
+                            <>
+                              <div className="fixed inset-0 z-10" onClick={() => setCcOpen(false)} />
+                              <ul role="listbox" className="absolute left-0 top-full z-20 mt-1 w-64 overflow-hidden rounded-xl border bg-white py-1 shadow-lg">
+                                {TRIAL_COUNTRIES.map((c) => (
+                                  <li key={c.code}>
+                                    <button
+                                      type="button"
+                                      role="option"
+                                      aria-selected={c.code === countryCode}
+                                      onClick={() => {
+                                        setCountryCode(c.code);
+                                        setCcOpen(false);
+                                        if (errors.phone) setErrors((x) => ({ ...x, phone: "" }));
+                                      }}
+                                      className={`flex w-full items-center gap-3 px-4 py-3 text-left text-base ${c.code === countryCode ? "bg-emerald-50 font-semibold text-emerald-900" : "hover:bg-gray-50"}`}
+                                    >
+                                      <img src={`/flags/${c.iso}.svg`} alt="" className="h-4 w-6 rounded-sm object-cover shadow-[0_0_0_1px_rgba(0,0,0,0.08)]" />
+                                      <span className="flex-1">{c.label}</span>
+                                      <span className="text-gray-500">{c.code}</span>
+                                    </button>
+                                  </li>
+                                ))}
+                              </ul>
+                            </>
+                          )}
+                          <input value={phone} onChange={(e) => { setPhone(e.target.value); if (errors.phone) setErrors((x) => ({ ...x, phone: "" })); }} inputMode="tel" autoComplete="tel-national" className="w-full rounded-xl border px-4 py-3 text-lg" placeholder="WhatsApp number" aria-label="WhatsApp number" />
                         </div>
                         {errors.phone && <span className="text-sm text-red-600">{errors.phone}</span>}
-                      </label>
+                      </div>
                       <div className="rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">
                         <p className="font-bold">📱 What happens next</p>
                         <ol className="mt-2 list-decimal space-y-1 pl-5">
