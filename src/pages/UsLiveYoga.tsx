@@ -21,7 +21,14 @@ import saumyaImage from "@/assets/Saumya.jpg";
  * so US daylight-saving changes are handled by the browser.
  */
 
-const APP_SIGNUP_URL = "https://svastha.fit/auth/signup?redirect=%2Fyoga-classes";
+const APP_SIGNUP_URL = "https://svastha.fit/auth/signup?redirect=%2Fclasses&utm_source=us-live-yoga";
+/**
+ * One-time hand-off so the visitor types name + number only once (Sumit, 3 Dec). When the app offers an
+ * endpoint that turns { name, phone } into a short one-time code, put its address here: the page then opens
+ * the app with ?pf=<code> and the app fills in the details and sends the WhatsApp code itself.
+ * Never put the phone or name in the link (Meta Pixel and analytics read page addresses).
+ */
+const SIGNUP_HANDOFF_URL = "";
 
 /** India-time slots (Mon–Fri in India). */
 const SLOTS: { ist: string; teachers: string }[] = [
@@ -177,9 +184,6 @@ const UsLiveYoga = () => {
   const [name, setName] = useState("");
   const [countryCode, setCountryCode] = useState<string>(PHONE_COUNTRIES[0].code);
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [experience, setExperience] = useState("");
-  const [age, setAge] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -210,14 +214,12 @@ const UsLiveYoga = () => {
   const submit = async () => {
     const cleanName = name.trim();
     const digits = phone.replace(/\D/g, "");
-    const cleanEmail = email.trim().toLowerCase();
     const found: Record<string, string> = {};
     if (cleanName.length < 2) found.name = "Please enter your name";
     const expected: readonly number[] = country.digits;
     if (!digits) found.phone = "Please enter your mobile number";
     else if (!expected.includes(digits.length))
       found.phone = `${country.label} numbers have ${expected.join(" or ")} digits — you've entered ${digits.length}`;
-    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) found.email = "That email doesn't look right";
     if (Object.keys(found).length) {
       setErrors(found);
       return;
@@ -235,7 +237,7 @@ const UsLiveYoga = () => {
         return "";
       }
     })();
-    const goal = ["FREE 14-DAY YOGA TRIAL (40+)", experience && `yoga: ${experience}`, age && `age ${age}`].filter(Boolean).join(" · ");
+    const goal = "FREE 14-DAY YOGA TRIAL (40+)";
     const lead = {
       event: "us_yoga_trial_lead",
       plan: "yoga_trial",
@@ -244,7 +246,7 @@ const UsLiveYoga = () => {
       test: false,
       lead_id: leadId,
       name: cleanName,
-      email: cleanEmail,
+      email: "",
       phone: fullPhone,
       country_code: country.code,
       phone_local: digits,
@@ -254,8 +256,6 @@ const UsLiveYoga = () => {
       amount: 0,
       currency: "USD",
       paid: false,
-      experience,
-      age_group: age,
       submitted_date: now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }),
       submitted_time: now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }),
       submitted_at: now.toISOString(),
@@ -280,12 +280,11 @@ const UsLiveYoga = () => {
     }
 
     // Advanced matching for the US (country us, phone with country code), then the conversion events.
-    saveMetaUserData({ name: cleanName, phone: fullPhone, email: cleanEmail });
+    saveMetaUserData({ name: cleanName, phone: fullPhone });
     try {
       const fbq = (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
       if (typeof fbq === "function") {
         const am: Record<string, string> = { country: "us", ph: fullPhone.replace(/\D/g, "") };
-        if (cleanEmail) am.em = cleanEmail;
         const fn = cleanName.split(/\s+/)[0]?.toLowerCase();
         if (fn) am.fn = fn;
         fbq("init", META_PIXEL_ID, am);
@@ -296,13 +295,38 @@ const UsLiveYoga = () => {
     trackPixel("Lead", { content_name: "us_live_yoga_trial", value: 0, currency: "USD" }, leadId);
     trackPixel("StartTrial", { value: "0.00", currency: "USD", predicted_ltv: "120.00" }, `${leadId}-t`);
 
+    // One-time hand-off code (when the app offers it), so the app can fill in name + number by itself.
+    let url = APP_SIGNUP_URL;
+    if (SIGNUP_HANDOFF_URL) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3000);
+        const r = await fetch(SIGNUP_HANDOFF_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: cleanName, phone: fullPhone, source: "us-live-yoga" }),
+          signal: ctrl.signal,
+        });
+        clearTimeout(timer);
+        const j = r.ok ? await r.json().catch(() => null) : null;
+        if (j && typeof j.code === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(j.code)) url += `&pf=${encodeURIComponent(j.code)}`;
+      } catch {
+        /* without the code the app simply asks for the number again */
+      }
+    }
+    appUrlRef.current = url;
     setSending(false);
     setDone(true);
+    window.setTimeout(() => goToApp(), 2500);
   };
 
+  const appUrlRef = useRef(APP_SIGNUP_URL);
+  const leftRef = useRef(false);
   const goToApp = () => {
+    if (leftRef.current) return;
+    leftRef.current = true;
     trackPixel("TrialAppSignup", { page: "us-live-yoga" }, undefined, true);
-    window.location.href = APP_SIGNUP_URL;
+    window.location.href = appUrlRef.current;
   };
 
   return (
@@ -561,8 +585,9 @@ const UsLiveYoga = () => {
               <>
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Step 1 of 2 · Free 14-day trial</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Step 1 of 2 · Takes 30 seconds</p>
                     <h3 className="mt-1 text-2xl font-extrabold">Start your free 14 days</h3>
+                    <p className="mt-1 text-sm text-gray-600">Just your name and WhatsApp number. Nothing else.</p>
                   </div>
                   <button onClick={() => setOpen(false)} className="text-2xl text-gray-400" aria-label="Close">
                     ×
@@ -588,51 +613,26 @@ const UsLiveYoga = () => {
                     </div>
                     {errors.phone && <span className="text-sm text-red-600">{errors.phone}</span>}
                   </label>
-                  <label className="block">
-                    <span className="text-sm font-semibold">
-                      Email <span className="font-normal text-gray-500">(optional, for class reminders)</span>
-                    </span>
-                    <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" className="mt-1 w-full rounded-xl border px-4 py-3 text-lg" placeholder="you@example.com" />
-                    {errors.email && <span className="text-sm text-red-600">{errors.email}</span>}
-                  </label>
-                  <div>
-                    <span className="text-sm font-semibold">Have you done yoga before?</span>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {["Never", "A little", "Regularly"].map((o) => (
-                        <button key={o} type="button" onClick={() => setExperience(o)} className={`rounded-full border px-4 py-2 ${experience === o ? "border-emerald-700 bg-emerald-700 text-white" : "border-gray-300"}`}>
-                          {o}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-sm font-semibold">Your age group</span>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {["Under 40", "40–49", "50–59", "60+"].map((o) => (
-                        <button key={o} type="button" onClick={() => setAge(o)} className={`rounded-full border px-4 py-2 ${age === o ? "border-emerald-700 bg-emerald-700 text-white" : "border-gray-300"}`}>
-                          {o}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                   <button onClick={submit} disabled={sending} className="w-full rounded-full bg-emerald-700 py-4 text-lg font-bold text-white disabled:opacity-60">
-                    {sending ? "Saving…" : "Continue →"}
+                    {sending ? "One moment…" : "Start my free 14 days →"}
                   </button>
-                  <p className="text-center text-xs text-gray-500">No card. Nothing is charged. We'll never share your number.</p>
+                  <p className="text-center text-xs text-gray-500">No card. Nothing to pay. We'll never share your number.</p>
                 </div>
               </>
             ) : (
               <div className="text-center">
                 <div className="text-5xl">🎉</div>
-                <p className="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-700">Step 2 of 2</p>
-                <h3 className="mt-1 text-2xl font-extrabold">Create your SVASTHA login</h3>
-                <p className="mt-3 text-gray-700">
-                  Use the <b>same mobile number</b> ({countryCode} {phone.replace(/\D/g, "")}). You'll get a code on WhatsApp. Your free 14 days start as soon as you're in.
-                </p>
-                <button onClick={goToApp} className="mt-6 w-full rounded-full bg-emerald-700 py-4 text-lg font-bold text-white">
-                  Create my login →
+                <p className="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-700">Step 2 of 2 · Last step</p>
+                <h3 className="mt-1 text-2xl font-extrabold">Thank you, {name.trim().split(/\s+/)[0]}!</h3>
+                <p className="mt-3 text-gray-700">We're opening the SVASTHA app for you. Log in with <b>this same number</b> ({countryCode} {phone.replace(/\D/g, "")}) and enter the code we send you on <b>WhatsApp</b>.</p>
+                <p className="mt-2 text-gray-700">That's it: your free 14 days start right away, and our team will message you on WhatsApp to help with your first class.</p>
+                <div className="mx-auto mt-5 h-1.5 w-40 overflow-hidden rounded-full bg-emerald-100">
+                  <div className="h-full w-full origin-left bg-emerald-600" style={{ animation: "svgrow 2.5s linear forwards" }} />
+                </div>
+                <style>{`@keyframes svgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
+                <button onClick={goToApp} className="mt-5 w-full rounded-full bg-emerald-700 py-4 text-lg font-bold text-white">
+                  Open the app now →
                 </button>
-                <p className="mt-4 text-sm text-gray-600">Then open Yoga Classes and tap Join at class time. Start with a gentle class.</p>
               </div>
             )}
           </div>
