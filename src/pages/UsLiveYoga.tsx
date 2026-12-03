@@ -147,6 +147,70 @@ const TEACHERS = [
   },
 ];
 
+type Question = { id: string; title: string; hint?: string; multi?: boolean; none?: string; options: { v: string; icon: string }[] };
+const QUESTIONS: Question[] = [
+  {
+    id: "age",
+    title: "First, which age group are you in?",
+    hint: "So your teacher can pick the right pace for you.",
+    options: [
+      { v: "Under 40", icon: "🌱" },
+      { v: "40-49", icon: "🌿" },
+      { v: "50-59", icon: "🌳" },
+      { v: "60+", icon: "🌺" },
+    ],
+  },
+  {
+    id: "experience",
+    title: "Have you done yoga before?",
+    hint: "Total beginners are very welcome. Most of our members started from zero.",
+    options: [
+      { v: "Never", icon: "🙋" },
+      { v: "A little", icon: "🧘" },
+      { v: "Regularly", icon: "💪" },
+    ],
+  },
+  {
+    id: "goals",
+    title: "What would you love yoga to do for you?",
+    hint: "Pick as many as you like.",
+    multi: true,
+    options: [
+      { v: "Feel more flexible", icon: "🤸" },
+      { v: "More energy", icon: "⚡" },
+      { v: "Calmer mind, better sleep", icon: "😌" },
+      { v: "Reach a healthy weight", icon: "⚖️" },
+      { v: "Stronger body and balance", icon: "🦵" },
+      { v: "Time just for me", icon: "☕" },
+    ],
+  },
+  {
+    id: "health",
+    title: "Anything your teacher should keep in mind?",
+    hint: "Optional. It stays private and helps us suggest gentle options for you.",
+    multi: true,
+    none: "Nothing, I'm fine",
+    options: [
+      { v: "Knee or joint pain", icon: "🦴" },
+      { v: "Back or neck pain", icon: "🧍" },
+      { v: "Blood pressure", icon: "❤️" },
+      { v: "Diabetes", icon: "🩸" },
+      { v: "Thyroid", icon: "🌀" },
+      { v: "Nothing, I'm fine", icon: "👍" },
+    ],
+  },
+  {
+    id: "time",
+    title: "Which class time suits you best?",
+    hint: "You can join any class during your 14 days.",
+    options: [
+      { v: "Mornings (7-9 AM Eastern)", icon: "🌅" },
+      { v: "Evenings (5-8 PM Pacific)", icon: "🌙" },
+      { v: "Not sure yet", icon: "🤔" },
+    ],
+  },
+];
+
 const FAQS = [
   {
     q: "I have never done yoga. Is this for me?",
@@ -186,6 +250,8 @@ const UsLiveYoga = () => {
   const [phone, setPhone] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
+  const [step, setStep] = useState(0); // 0..QUESTIONS.length-1 = caring questions, QUESTIONS.length = name + number
+  const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const nameRef = useRef<HTMLInputElement>(null);
   const tz = useMemo(localTzName, []);
 
@@ -206,8 +272,25 @@ const UsLiveYoga = () => {
   const openForm = (where: string) => {
     trackPixel("TrialClick", { page: "us-live-yoga", where }, undefined, true);
     setOpen(true);
-    setTimeout(() => nameRef.current?.focus(), 200);
   };
+
+  const contactStep = QUESTIONS.length;
+  const pick = (qid: string, value: string, multi: boolean, none?: string) => {
+    setAnswers((prev) => {
+      const cur = prev[qid] ?? [];
+      if (!multi) return { ...prev, [qid]: [value] };
+      if (value === none) return { ...prev, [qid]: cur.includes(value) ? [] : [value] };
+      const base = cur.filter((v) => v !== none);
+      return { ...prev, [qid]: base.includes(value) ? base.filter((v) => v !== value) : [...base, value] };
+    });
+    if (!multi) window.setTimeout(() => goStep(step + 1), 220);
+  };
+  const goStep = (n: number) => {
+    setStep(n);
+    trackPixel("TrialFormStep", { page: "us-live-yoga", step: n + 1 }, undefined, true);
+    if (n === contactStep) window.setTimeout(() => nameRef.current?.focus(), 200);
+  };
+  const answerText = (qid: string) => (answers[qid] ?? []).join(", ") || "-";
 
   const country = PHONE_COUNTRIES.find((c) => c.code === countryCode) ?? PHONE_COUNTRIES[0];
 
@@ -237,7 +320,14 @@ const UsLiveYoga = () => {
         return "";
       }
     })();
-    const goal = "FREE 14-DAY YOGA TRIAL (40+)";
+    const profile = [
+      `Age ${answerText("age")}`,
+      `Yoga before: ${answerText("experience")}`,
+      `Wants: ${answerText("goals")}`,
+      `Keep in mind: ${answerText("health")}`,
+      `Time: ${answerText("time")}`,
+    ].join(" · ");
+    const goal = `FREE 14-DAY YOGA TRIAL (40+) · ${profile}`;
     const lead = {
       event: "us_yoga_trial_lead",
       plan: "yoga_trial",
@@ -251,7 +341,11 @@ const UsLiveYoga = () => {
       country_code: country.code,
       phone_local: digits,
       goal,
-      conditions: [] as string[],
+      conditions: (answers.health ?? []).filter((v) => v !== "Nothing, I'm fine"),
+      age_group: answerText("age"),
+      experience: answerText("experience"),
+      goals: answers.goals ?? [],
+      preferred_time: answerText("time"),
       price_tier: "trial",
       amount: 0,
       currency: "USD",
@@ -317,7 +411,7 @@ const UsLiveYoga = () => {
     appUrlRef.current = url;
     setSending(false);
     setDone(true);
-    window.setTimeout(() => goToApp(), 2500);
+    window.setTimeout(() => goToApp(), 6000);
   };
 
   const appUrlRef = useRef(APP_SIGNUP_URL);
@@ -527,8 +621,8 @@ const UsLiveYoga = () => {
           <h2 className="text-center text-3xl font-extrabold md:text-4xl">Start in 3 easy steps</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {[
-              ["1", "Sign up here", "Your name and mobile number. No card."],
-              ["2", "Create your login", "Use the same number; you get a code on WhatsApp. Your 14 days start right away."],
+              ["1", "Tell us about you", "5 quick taps so your teacher knows you, then your name and WhatsApp number. No card."],
+              ["2", "Enter your WhatsApp code", "We send a 6-digit code to your WhatsApp. Type it on the next page and your 14 days start right away."],
               ["3", "Join your first class", "Open Yoga Classes, pick a gentle class and tap Join at class time."],
             ].map(([n, title, text]) => (
               <div key={n} className="rounded-2xl bg-white p-6 text-center shadow-sm">
@@ -583,55 +677,128 @@ const UsLiveYoga = () => {
           <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-6 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
             {!done ? (
               <>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Step 1 of 2 · Takes 30 seconds</p>
-                    <h3 className="mt-1 text-2xl font-extrabold">Start your free 14 days</h3>
-                    <p className="mt-1 text-sm text-gray-600">Just your name and WhatsApp number. Nothing else.</p>
-                  </div>
+                <div className="flex items-center justify-between">
+                  {step > 0 ? (
+                    <button onClick={() => goStep(step - 1)} className="text-sm font-semibold text-emerald-700">
+                      ← Back
+                    </button>
+                  ) : (
+                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Your free 14 days</span>
+                  )}
                   <button onClick={() => setOpen(false)} className="text-2xl text-gray-400" aria-label="Close">
                     ×
                   </button>
                 </div>
-                <div className="mt-5 space-y-4">
-                  <label className="block">
-                    <span className="text-sm font-semibold">Your name</span>
-                    <input ref={nameRef} value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-xl border px-4 py-3 text-lg" placeholder="Full name" autoComplete="name" />
-                    {errors.name && <span className="text-sm text-red-600">{errors.name}</span>}
-                  </label>
-                  <label className="block">
-                    <span className="text-sm font-semibold">Mobile number (WhatsApp)</span>
-                    <div className="mt-1 flex gap-2">
-                      <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)} className="rounded-xl border px-2 py-3 text-lg">
-                        {PHONE_COUNTRIES.map((c) => (
-                          <option key={c.code} value={c.code}>
-                            {c.flag} {c.code}
-                          </option>
-                        ))}
-                      </select>
-                      <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel-national" className="w-full rounded-xl border px-4 py-3 text-lg" placeholder="Mobile number" />
-                    </div>
-                    {errors.phone && <span className="text-sm text-red-600">{errors.phone}</span>}
-                  </label>
-                  <button onClick={submit} disabled={sending} className="w-full rounded-full bg-emerald-700 py-4 text-lg font-bold text-white disabled:opacity-60">
-                    {sending ? "One moment…" : "Start my free 14 days →"}
-                  </button>
-                  <p className="text-center text-xs text-gray-500">No card. Nothing to pay. We'll never share your number.</p>
+                <div className="mt-3 flex gap-1.5" aria-hidden>
+                  {Array.from({ length: contactStep + 1 }).map((_, i) => (
+                    <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-emerald-600" : "bg-emerald-100"}`} />
+                  ))}
                 </div>
+
+                {step < contactStep ? (
+                  (() => {
+                    const q = QUESTIONS[step];
+                    const chosen = answers[q.id] ?? [];
+                    return (
+                      <div className="mt-5">
+                        <p className="text-xs font-semibold text-gray-500">
+                          Question {step + 1} of {contactStep}
+                        </p>
+                        <h3 className="mt-1 text-2xl font-extrabold leading-snug">{q.title}</h3>
+                        {q.hint && <p className="mt-1 text-sm text-gray-600">{q.hint}</p>}
+                        <div className={`mt-4 grid gap-2.5 ${q.options.length > 4 ? "grid-cols-2" : "grid-cols-1"}`}>
+                          {q.options.map((o) => {
+                            const on = chosen.includes(o.v);
+                            return (
+                              <button
+                                key={o.v}
+                                onClick={() => pick(q.id, o.v, !!q.multi, q.none)}
+                                className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition ${
+                                  on ? "border-emerald-600 bg-emerald-50 text-emerald-900" : "border-gray-200 bg-white hover:border-emerald-300"
+                                }`}
+                              >
+                                <span className="text-2xl">{o.icon}</span>
+                                <span className="flex-1">{o.v}</span>
+                                {q.multi && <span className={`text-lg ${on ? "text-emerald-600" : "text-gray-300"}`}>{on ? "✓" : "○"}</span>}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {q.multi && (
+                          <button onClick={() => goStep(step + 1)} className="mt-5 w-full rounded-full bg-emerald-700 py-4 text-lg font-bold text-white">
+                            {chosen.length ? "Next →" : "Skip →"}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <div className="mt-5">
+                    <p className="text-xs font-semibold text-gray-500">Last step</p>
+                    <h3 className="mt-1 text-2xl font-extrabold leading-snug">Lovely! Where should we send your code?</h3>
+                    <p className="mt-1 text-sm text-gray-600">Your teacher will have your answers before your first class.</p>
+                    <div className="mt-4 space-y-4">
+                      <label className="block">
+                        <span className="text-sm font-semibold">Your name</span>
+                        <input ref={nameRef} value={name} onChange={(e) => { setName(e.target.value); if (errors.name) setErrors((x) => ({ ...x, name: "" })); }} className="mt-1 w-full rounded-xl border px-4 py-3 text-lg" placeholder="Full name" autoComplete="name" />
+                        {errors.name && <span className="text-sm text-red-600">{errors.name}</span>}
+                      </label>
+                      <label className="block">
+                        <span className="text-sm font-semibold">Your WhatsApp number</span>
+                        <div className="mt-1 flex gap-2">
+                          <select value={countryCode} onChange={(e) => setCountryCode(e.target.value)} className="rounded-xl border px-2 py-3 text-lg">
+                            {PHONE_COUNTRIES.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.flag} {c.code}
+                              </option>
+                            ))}
+                          </select>
+                          <input value={phone} onChange={(e) => { setPhone(e.target.value); if (errors.phone) setErrors((x) => ({ ...x, phone: "" })); }} inputMode="tel" autoComplete="tel-national" className="w-full rounded-xl border px-4 py-3 text-lg" placeholder="WhatsApp number" />
+                        </div>
+                        {errors.phone && <span className="text-sm text-red-600">{errors.phone}</span>}
+                      </label>
+                      <div className="rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">
+                        <p className="font-bold">📱 What happens next</p>
+                        <ol className="mt-2 list-decimal space-y-1 pl-5">
+                          <li>On the next page, confirm this same number.</li>
+                          <li>
+                            We send you a <b>6-digit code on WhatsApp</b>.
+                          </li>
+                          <li>Type that code in. Your free 14 days start right away.</li>
+                        </ol>
+                      </div>
+                      <button onClick={submit} disabled={sending} className="w-full rounded-full bg-emerald-700 py-4 text-lg font-bold text-white disabled:opacity-60">
+                        {sending ? "One moment…" : "Continue to get my code →"}
+                      </button>
+                      <p className="text-center text-xs text-gray-500">No card. Nothing to pay. We'll never share your number.</p>
+                    </div>
+                  </div>
+                )}
               </>
             ) : (
               <div className="text-center">
                 <div className="text-5xl">🎉</div>
-                <p className="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-700">Step 2 of 2 · Last step</p>
-                <h3 className="mt-1 text-2xl font-extrabold">Thank you, {name.trim().split(/\s+/)[0]}!</h3>
-                <p className="mt-3 text-gray-700">We're opening the SVASTHA app for you. Log in with <b>this same number</b> ({countryCode} {phone.replace(/\D/g, "")}) and enter the code we send you on <b>WhatsApp</b>.</p>
-                <p className="mt-2 text-gray-700">That's it: your free 14 days start right away, and our team will message you on WhatsApp to help with your first class.</p>
+                <h3 className="mt-2 text-2xl font-extrabold">Thank you, {name.trim().split(/\s+/)[0]}!</h3>
+                <p className="mt-2 text-gray-700">We're opening the SVASTHA page where your trial starts.</p>
+                <div className="mt-4 rounded-2xl bg-emerald-50 p-4 text-left text-sm text-emerald-900">
+                  <p className="font-bold">On the next page:</p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5">
+                    <li>
+                      Confirm your number: <b>{countryCode} {phone.replace(/\D/g, "")}</b>
+                    </li>
+                    <li>
+                      Open <b>WhatsApp</b>: you'll get a 6-digit code from SVASTHA.
+                    </li>
+                    <li>Type the code in. Your free 14 days start right away.</li>
+                  </ol>
+                </div>
+                <p className="mt-3 text-sm text-gray-600">Our team will also message you on WhatsApp to help with your first class.</p>
                 <div className="mx-auto mt-5 h-1.5 w-40 overflow-hidden rounded-full bg-emerald-100">
-                  <div className="h-full w-full origin-left bg-emerald-600" style={{ animation: "svgrow 2.5s linear forwards" }} />
+                  <div className="h-full w-full origin-left bg-emerald-600" style={{ animation: "svgrow 6s linear forwards" }} />
                 </div>
                 <style>{`@keyframes svgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
                 <button onClick={goToApp} className="mt-5 w-full rounded-full bg-emerald-700 py-4 text-lg font-bold text-white">
-                  Open the app now →
+                  Continue →
                 </button>
               </div>
             )}
