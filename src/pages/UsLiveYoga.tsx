@@ -11,7 +11,8 @@ import saumyaImage from "@/assets/Saumya.jpg";
  * US Group Yoga — free 14-day trial for Indian Americans 40+ (Sumit, 3 Dec 2026).
  *
  * Exceptions Sumit approved for THIS campaign only: the word "free" is allowed
- * (always with the price after the trial) and the page/ads carry the SVASTHA brand.
+ * and the page/ads carry the SVASTHA brand. No prices on this page (Sumit, 3 Dec):
+ * plans are explained after the trial, in the app and by the team.
  * No card: the visitor leaves name + mobile here (lead → automator sheet, Meta
  * Lead + StartTrial), then creates the app login with the same number (WhatsApp
  * OTP). The app grants the 14-day Group Yoga trial automatically on sign-up.
@@ -110,7 +111,7 @@ const Cta = ({ onClick, label = "Start my free 14 days", light = false }: { onCl
     >
       {label}
     </button>
-    <p className={`text-sm ${light ? "text-emerald-50" : "text-gray-600"}`}>No card needed · then from $19.99/month if you love it</p>
+    <p className={`text-sm ${light ? "text-emerald-50" : "text-gray-600"}`}>No card needed · Nothing to pay for 14 days</p>
   </div>
 );
 
@@ -146,7 +147,7 @@ const FAQS = [
   },
   {
     q: "Is it really free for 14 days?",
-    a: "Yes. You don't enter a card. For 14 days you can join every live group class and watch the recordings. Nothing is charged automatically. After the trial, if you want to continue, you choose a plan (Group Yoga from $19.99 a month).",
+    a: "Yes. You don't enter a card. For 14 days you can join every live group class and watch the recordings. Nothing is charged automatically. Near the end of your trial, our team will share the options to continue, and you decide only if you love it.",
   },
   {
     q: "What times are the classes in the US?",
@@ -370,6 +371,35 @@ const UsLiveYoga = () => {
         </div>
       </section>
 
+      {/* Benefits */}
+      <section className="bg-white px-4 pb-14">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-center text-3xl font-extrabold md:text-4xl">What gentle, regular yoga can do for you</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-gray-700">Small, steady practice adds up. This is what our members tell us they notice most.</p>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ["🤸", "Move more easily", "Loosen up stiff joints and feel more flexible in everyday life: bending, reaching, getting up from the floor."],
+              ["⚖️", "Better balance and posture", "Feel steadier on your feet and stand a little taller."],
+              ["💪", "Gentle strength", "Build strength in your legs, back and core, without strain or jumping."],
+              ["😌", "A calmer mind", "Pranayama and meditation in every class help you unwind and relax before bed."],
+              ["⚡", "More energy in your day", "A morning class to start fresh, or an evening class to let the day go."],
+              ["🤝", "A friendly community", "Practise with other Indians across the US. Same faces, same teachers, every week."],
+            ].map(([icon, title, text]) => (
+              <div key={title} className="flex gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+                <div className="text-3xl">{icon}</div>
+                <div>
+                  <h3 className="text-lg font-bold">{title}</h3>
+                  <p className="mt-1 text-gray-700">{text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-10 flex justify-center">
+            <Cta onClick={() => openForm("benefits")} />
+          </div>
+        </div>
+      </section>
+
       {/* Timetable */}
       <section className="bg-amber-50/60 px-4 py-14">
         <div className="mx-auto max-w-4xl">
@@ -441,6 +471,32 @@ const UsLiveYoga = () => {
         </div>
       </section>
 
+      {/* Who can join */}
+      <section className="px-4 py-14">
+        <div className="mx-auto max-w-4xl">
+          <h2 className="text-center text-3xl font-extrabold md:text-4xl">Who can join?</h2>
+          <p className="mt-3 text-center text-gray-700">If you can sit on a chair, you can start.</p>
+          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+            {[
+              ["40, 50, 60 or older", "and want to stay active, flexible and independent."],
+              ["Complete beginners", "who have never done yoga, or are coming back to it after many years."],
+              ["Anyone who finds the floor hard", "Chair options are shown in class, so you can follow along seated."],
+              ["Busy professionals", "Morning and evening classes on US time fit around work."],
+              ["Couples and friends", "Practise side by side from your living room."],
+              ["Anywhere in the US", "All you need is a mat, water and a phone, tablet or laptop with Zoom."],
+            ].map(([title, text]) => (
+              <li key={title} className="flex gap-3 rounded-2xl bg-emerald-50/60 p-5">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-sm font-bold text-white">✓</span>
+                <p className="text-gray-800">
+                  <span className="font-bold">{title}</span> {text}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-center text-sm text-gray-600">Have a health condition, recent surgery or are pregnant? Please check with your doctor first, and tell your teacher before class.</p>
+        </div>
+      </section>
+
       {/* How it works */}
       <section className="bg-emerald-50 px-4 py-14">
         <div className="mx-auto max-w-5xl">
@@ -457,36 +513,6 @@ const UsLiveYoga = () => {
                 <p className="mt-2 text-gray-700">{text}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* After the trial */}
-      <section className="px-4 py-14">
-        <div className="mx-auto max-w-4xl text-center">
-          <h2 className="text-3xl font-extrabold md:text-4xl">After your 14 days</h2>
-          <p className="mt-3 text-gray-700">Nothing is charged automatically. If you love it, choose a plan; cancel any time.</p>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border-2 border-emerald-600 p-6">
-              <h3 className="text-xl font-bold">Group Yoga</h3>
-              <p className="mt-2 text-3xl font-extrabold text-emerald-700">
-                $19.99<span className="text-base font-semibold text-gray-600">/month</span>
-              </p>
-              <p className="text-sm text-gray-500">
-                <s>$29.99</s> · or $179.99 a year ($15/month)
-              </p>
-              <p className="mt-3 text-gray-700">All live group classes, recordings, progress tracker.</p>
-            </div>
-            <div className="rounded-2xl border border-gray-200 p-6">
-              <h3 className="text-xl font-bold">AI Coach + Group Classes</h3>
-              <p className="mt-2 text-3xl font-extrabold text-emerald-700">
-                $29.99<span className="text-base font-semibold text-gray-600">/month</span>
-              </p>
-              <p className="text-sm text-gray-500">
-                <s>$39.99</s>
-              </p>
-              <p className="mt-3 text-gray-700">Everything in Group Yoga, plus a weekly plan and check-ins from your AI coach.</p>
-            </div>
           </div>
         </div>
       </section>
