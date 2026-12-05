@@ -402,11 +402,24 @@ const UsLiveYoga = () => {
     if (SIGNUP_HANDOFF_URL) {
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 3000);
+        const timer = setTimeout(() => ctrl.abort(), 6000); // 6 s (was 3 s: some sign-ups lost the code)
         const r = await fetch(SIGNUP_HANDOFF_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: cleanName, phone: fullPhone, source: "us-live-yoga" }),
+          // Time zone + form answers go to our own database only (never to Meta).
+          body: JSON.stringify({
+            name: cleanName,
+            phone: fullPhone,
+            source: "us-live-yoga",
+            timezone: visitorTz,
+            answers: {
+              age_group: answerText("age"),
+              experience: answerText("experience"),
+              goals: answers.goals ?? [],
+              conditions: (answers.health ?? []).filter((x) => x !== "Nothing, I'm fine"),
+              preferred_time: answerText("time"),
+            },
+          }),
           signal: ctrl.signal,
         });
         clearTimeout(timer);
