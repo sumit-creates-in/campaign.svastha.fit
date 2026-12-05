@@ -31,6 +31,7 @@ import SixMonthConfirmation from "./pages/SixMonthConfirmation";
 import UsMasterClass from "./pages/UsMasterClass";
 import UsWomenMasterClass from "./pages/UsWomenMasterClass";
 import UsLiveYoga from "./pages/UsLiveYoga";
+import UsChallengeCall from "./pages/UsChallengeCall";
 import UsMasterClassConfirmed from "./pages/UsMasterClassConfirmed";
 import UsPersonalPlanConfirmed from "./pages/UsPersonalPlanConfirmed";
 import NavFitChallenge from "./pages/NavFitChallenge";
@@ -108,6 +109,9 @@ function App() {
                   geo-guarded, so it can be previewed from India. */}
               {/* 20 Nov 2026: women-only US Master Class (India /masterclass design). The Sept page stays at /us-masterclass-2026-09. */}
               {/* 3 Dec 2026: US free 14-day live yoga trial for 40+ (Sumit). */}
+              {/* 5 Dec 2026: US lead page — book a 15-min call about the Personalized 21-Day Plan (Sumit). */}
+              <Route path="/us-21-day-call" element={<UsChallengeCall />} />
+              <Route path="/us-21day" element={<UsChallengeCall />} />
               <Route path="/us-live-yoga" element={<UsLiveYoga />} />
               <Route path="/us-yoga" element={<UsLiveYoga />} />
               <Route path="/us-masterclass" element={<UsWomenMasterClass />} />
