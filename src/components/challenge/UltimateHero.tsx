@@ -20,12 +20,14 @@ interface Props {
   videoId?: string;
   /** /21-day-free-consultation (Sumit, 26 Nov 2026): same hero, but no price — the button books a free call. */
   consult?: boolean;
+  /** /us-21-day-call (Sumit, 5 Dec 2026): US copy, "plans from $49", no WhatsApp button. Needs consult. */
+  us?: boolean;
 }
 
 const VIDEO_HINDI = "0zkAOy4AP38";
 const VIDEO_ENGLISH = "0NBiGEJodyc";
 
-export const UltimateHero = ({ onRegister, videoId = VIDEO_HINDI, consult = false }: Props) => {
+export const UltimateHero = ({ onRegister, videoId = VIDEO_HINDI, consult = false, us = false }: Props) => {
   const early = isEarlyBird();
   const group = CHALLENGE_PLANS.find((p) => p.id === "group")!;
   const price = early ? group.earlyPrice : group.regularPrice;
@@ -33,7 +35,16 @@ export const UltimateHero = ({ onRegister, videoId = VIDEO_HINDI, consult = fals
   const [videoModal, setVideoModal] = useState(false);
   const [modalVideoId, setModalVideoId] = useState<string | null>(null);
 
-  const details = [
+  const details = us
+    ? [
+        { icon: MessageCircle, label: "Your own coach on WhatsApp" },
+        { icon: UtensilsCrossed, label: "Personalised plan, home food" },
+        { icon: Video, label: "Live yoga on Zoom" },
+        { icon: Mic, label: "Weekly live sessions with Sumit" },
+        { icon: MonitorPlay, label: "Recordings of every class" },
+        { icon: Languages, label: "English + Hindi" },
+      ]
+    : [
     { icon: Video, label: "Daily live yoga on Zoom" },
     { icon: UtensilsCrossed, label: "Diet + fasting plan, home food" },
     { icon: Mic, label: "Weekly live sessions with Sumit" },
@@ -57,7 +68,7 @@ export const UltimateHero = ({ onRegister, videoId = VIDEO_HINDI, consult = fals
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
             </span>
-            {consult ? "Consultation call" : early ? `${EARLY_BIRD.name} · enrolling now` : "Enrolling now"}
+            {us ? "Consultation call · Indian women in the USA" : consult ? "Consultation call" : early ? `${EARLY_BIRD.name} · enrolling now` : "Enrolling now"}
           </span>
         </motion.div>
 
@@ -69,12 +80,21 @@ export const UltimateHero = ({ onRegister, videoId = VIDEO_HINDI, consult = fals
           className="mx-auto mt-5 max-w-3xl text-center"
         >
           <h1 className="text-[28px] font-extrabold leading-[1.15] text-gray-900 sm:text-4xl md:text-5xl">
-            {early ? "Start the New Year lighter — " : "Lose weight the natural way — "}
-            <span className="text-emerald-600">with the food you already eat.</span>
+            {us ? (
+              <>
+                Lose weight eating <span className="text-emerald-600">the Indian food you grew up with.</span>
+              </>
+            ) : (
+              <>
+                {early ? "Start the New Year lighter — " : "Lose weight the natural way — "}
+                <span className="text-emerald-600">with the food you already eat.</span>
+              </>
+            )}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-gray-600 md:text-lg">
-            21 days of daal, chawal, roti and sabji, the right fasting window and daily live
-            yoga — with Sumit and the SVASTHA team. No supplements. No starving. No gym.
+            {us
+              ? "For Indian women in the USA: daal, chawal, roti and sabji, an eating window that fits a US workday and your own coach on WhatsApp — with Sumit and the SVASTHA team. No supplements. No starving. No gym."
+              : "21 days of daal, chawal, roti and sabji, the right fasting window and daily live yoga — with Sumit and the SVASTHA team. No supplements. No starving. No gym."}
           </p>
         </motion.div>
 
@@ -152,11 +172,19 @@ export const UltimateHero = ({ onRegister, videoId = VIDEO_HINDI, consult = fals
             {consult ? (
               <div className="mt-6 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 px-5 py-4 text-center lg:text-left">
                 <p className="text-lg font-extrabold text-gray-900">Not sure if this challenge suits you?</p>
+                {us ? (
+                  <p className="mt-1 text-sm text-gray-700">
+                    Book a <b>15-minute call</b> with Sumit's team (no charge). The Personalized 21-Day Plan is a{" "}
+                    <b>paid program — plans from $49</b>. On the call we understand your goal, routine and health, and
+                    tell you honestly if it fits you. English or Hindi, no pressure to buy.
+                  </p>
+                ) : (
                 <p className="mt-1 text-sm text-gray-700">
                   Book a <b>15-minute call</b> with our team. Tell us your goal, routine and any health condition — we'll
                   tell you if the 21 Day Challenge is right for you and explain the plans and fees. Hindi or English, no
                   pressure to buy.
                 </p>
+                )}
               </div>
             ) : (
               <>
@@ -195,6 +223,7 @@ export const UltimateHero = ({ onRegister, videoId = VIDEO_HINDI, consult = fals
             <p className="mt-3 text-center text-sm font-semibold text-gray-700 lg:text-left">
               ⭐ Over 10,000 people helped by SVASTHA
             </p>
+            {!us && (
             <button
               type="button"
               onClick={() =>
@@ -207,6 +236,7 @@ export const UltimateHero = ({ onRegister, videoId = VIDEO_HINDI, consult = fals
             >
               <MessageCircle className="h-5 w-5" /> Have a question? Ask on WhatsApp first
             </button>
+            )}
 
           </motion.div>
         </div>

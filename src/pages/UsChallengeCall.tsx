@@ -3,12 +3,30 @@ import ReactCountryFlag from "react-country-flag";
 import { useMeta } from "@/hooks/useMeta";
 import { US_LEAD_WEBHOOK_URL, PHONE_COUNTRIES, isUsTestMode } from "@/config/usMasterclass";
 import { META_PIXEL_ID, saveMetaUserData } from "@/lib/metaUserData";
-import { AanchalTestimonialSection, MeetYourMentorSection } from "@/components/challenge";
-import sumitImage from "@/assets/sumit sharma.png";
+import { PhoneCall } from "lucide-react";
+import { UltimateHero } from "@/components/challenge/UltimateHero";
+import { SushilStorySection } from "@/components/challenge/SushilStorySection";
+import { KirtiStorySection } from "@/components/challenge/KirtiStorySection";
+import {
+  AanchalTestimonialSection,
+  BenefitsSection,
+  FAQSection,
+  HowItWorksSection,
+  JyotiTestimonialSection,
+  LeaderboardSection,
+  MeetYourMentorSection,
+  MoreMentorsSection,
+  TransformationsSection,
+  WhatYouGetSection,
+  WhoIsThisForSection,
+  YogaTeachersSection,
+} from "@/components/challenge";
 
 /**
  * US lead page: book a 15-minute call about the Personalized 21-Day Plan
  * (Sumit, 5 Dec 2026). Plan doc: claude/us-21day-leadgen-plan.md.
+ * Design = /21-day-free-consultation (Sumit, 5 Dec 19:32): same hero (English intro video,
+ * `UltimateHero consult us`), US member stories on top, then every section of that page.
  *
  * - For Indian women in the USA who want to lose weight. Brand: Sumit Sharma.
  * - The call costs nothing; the plan is PAID ("from $49") and the page says so
@@ -197,28 +215,36 @@ function scoreOf(a: Record<string, string[]>): Score {
 
 const FAQS = [
   {
-    q: "Is the 21-Day plan free?",
-    a: `No. The Personalized 21-Day Plan is a paid program, from ${PRICE_FROM}. Your coach builds it around you, so we first have a short call to understand your goal, routine and food.`,
+    question: "Is the 21-Day plan free?",
+    answer: `No. The Personalized 21-Day Plan is a paid program, from ${PRICE_FROM}. Your plan is built around you, so we first have a short call to understand your goal, routine and food.`,
   },
   {
-    q: "Do I pay anything for the call?",
-    a: "No, there's no charge for the 15-minute call. It's there to see if the plan fits you. If it does, we share the plan and price on the call and you decide. No pressure.",
+    question: "Do I pay anything for the call?",
+    answer: "No, there's no charge for the 15-minute call. It's there to see if the plan fits you. If it does, we share the plan and price on the call and you decide. No pressure.",
   },
   {
-    q: "Do I have to stop eating roti, rice or dal?",
-    a: "No. Your plan is built on the Indian food you already cook at home, with the right portions and a simple eating window that fits a US workday.",
+    question: "What will we talk about on the call?",
+    answer: "Your goal, your daily routine in the US, what you cook and eat, any health condition and what you have tried before. Then we explain how the 21 days would work for you.",
   },
   {
-    q: "I'm vegetarian. Is that OK?",
-    a: "Yes. Most of our members are vegetarian. Eggs, chicken or fish can be added if you eat them.",
+    question: "Do I have to stop eating roti, rice or dal?",
+    answer: "No. Your plan is built on the Indian food you already cook at home, with the right portions and a simple eating window that fits a US workday.",
   },
   {
-    q: "I have thyroid, PCOS or diabetes. Can I join?",
-    a: "Tell us on the call. Your coach plans around it. Keep taking the medicines your doctor prescribed and check with your doctor before changing your diet.",
+    question: "I have thyroid, PCOS or diabetes. Can I join?",
+    answer: "Tell us on the call. Many of our members have these conditions and the plan is adjusted for you. Keep taking the medicines your doctor prescribed and check with your doctor before changing your diet.",
   },
   {
-    q: "Who will call me, and how?",
-    a: "Samiksha from Sumit Sharma's team calls you on WhatsApp in the time window you pick. Times are shown in your own time zone.",
+    question: "I live in the US. How will the timings work?",
+    answer: "The call is in the time window you pick, shown in your own time zone. Live sessions are recorded, so you can watch them whenever it suits you.",
+  },
+  {
+    question: "Which language is the call in?",
+    answer: "English or Hindi, whichever you prefer.",
+  },
+  {
+    question: "Who should not join this program?",
+    answer: "Pregnant women, people with serious medical conditions, or those under 18 should consult their doctor first. Tell us on the call and we will guide you.",
   },
 ];
 
@@ -235,6 +261,13 @@ const UsChallengeCall = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+  const [showSticky, setShowSticky] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowSticky(window.scrollY > 700);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const nameRef = useRef<HTMLInputElement>(null);
   const tz = useMemo(localTzName, []);
   const slots = useMemo(() => buildSlots(), [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -405,219 +438,135 @@ const UsChallengeCall = () => {
     setDone(true);
   };
 
-  const Cta = ({ where, light = false }: { where: string; light?: boolean }) => (
-    <div className="flex flex-col items-center gap-2">
-      <button
-        onClick={() => openForm(where)}
-        className={`rounded-full px-8 py-4 text-lg font-bold shadow-lg transition hover:scale-[1.02] ${
-          light ? "bg-white text-orange-700" : "bg-orange-600 text-white hover:bg-orange-700"
-        }`}
-      >
-        Book my 15-minute call
-      </button>
-      <p className={`text-sm ${light ? "text-orange-50" : "text-gray-600"}`}>No charge for the call · Paid plans from {PRICE_FROM}</p>
-    </div>
-  );
+  const BOOK = "Book Consultation Call";
+  const NOTE = `English or Hindi · paid plans from ${PRICE_FROM}`;
+  const callSteps = [
+    { n: "1", t: "Tell us about you", d: "Your goal, your US routine, what you cook and any health condition." },
+    { n: "2", t: "Know if the plan suits you", d: "How the 21 days would work for you: your home food, an eating window for a US day, your own coach." },
+    { n: "3", t: "Decide in your own time", d: `If it fits, the Personalized 21-Day Plan is from ${PRICE_FROM}. No pressure.` },
+  ];
+  const UsFlag = () => <ReactCountryFlag countryCode="US" svg style={{ width: "0.9em", height: "0.9em" }} />;
 
   return (
-    <div className="min-h-screen bg-white pb-20 text-gray-900 md:pb-0">
+    <>
       {testMode && (
         <div className="bg-yellow-300 px-4 py-2 text-center text-sm font-bold text-yellow-900">TEST MODE — leads are marked [TEST], no Meta Pixel events</div>
       )}
+      <div className="ultimate-challenge-page min-h-screen overflow-x-hidden bg-white pb-20">
+        {/* Same top as /21-day-free-consultation, with the English intro video (Sumit, 5 Dec) */}
+        <UltimateHero consult us videoId="0NBiGEJodyc" onRegister={() => openForm("top")} />
 
-      {/* Top bar */}
-      <header className="sticky top-0 z-30 border-b border-orange-100 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <img src={sumitImage} alt="Sumit Sharma" className="h-9 w-9 rounded-full object-cover object-top" />
-            <span className="text-lg font-extrabold text-gray-900">Sumit Sharma</span>
-            <span className="ml-1 hidden items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-semibold text-orange-700 sm:inline-flex">
-              <ReactCountryFlag countryCode="US" svg style={{ width: "1em", height: "1em" }} /> 21-Day Challenge
-            </span>
+        {/* US member stories first (Sumit, 5 Dec) */}
+        <AanchalTestimonialSection
+          clean
+          eyebrow="Member story · USA"
+          heading={
+            <>
+              Shwetha from <UsFlag /> USA shares her journey
+            </>
+          }
+          subHeading="A Svastha member living in the US"
+          videoUrl="https://www.youtube.com/embed/E2wElxslK5E"
+          title="Member story - Shwetha (USA)"
+        />
+        <AanchalTestimonialSection
+          clean
+          eyebrow="Member stories · USA"
+          heading={
+            <>
+              Kavitha, Saritha &amp; Veena from <UsFlag /> USA
+            </>
+          }
+          subHeading="In their own words"
+          videoUrl="https://www.youtube.com/embed/o-H24IM-emE"
+          title="Member stories - USA"
+        />
+
+        <SushilStorySection page="us-21-day-call" ctaText={BOOK} onCta={() => openForm("sushil-video")} ctaNote={NOTE} />
+
+        {/* What the call is */}
+        <section className="bg-emerald-50/50 px-4 py-14">
+          <div className="container mx-auto max-w-5xl">
+            <p className="text-center text-xs font-bold uppercase tracking-wider text-emerald-700">Consultation call</p>
+            <h2 className="mt-2 text-center text-2xl font-extrabold text-gray-900 md:text-3xl">A 15-minute call about the 21-Day Plan</h2>
+            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {callSteps.map((s) => (
+                <div key={s.n} className="rounded-2xl border-2 border-emerald-100 bg-white p-5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-base font-extrabold text-white">{s.n}</div>
+                  <p className="mt-3 text-lg font-bold text-gray-900">{s.t}</p>
+                  <p className="mt-1 text-sm text-gray-600">{s.d}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => openForm("what-happens")}
+                className="no-heartbeat rounded-full bg-gradient-to-r from-green-600 to-lime-500 px-10 py-4 text-lg font-bold text-white shadow-xl hover:from-green-700 hover:to-lime-600"
+              >
+                {BOOK}
+              </button>
+              <p className="mt-2 text-xs text-gray-500">No charge for the call · {NOTE}</p>
+            </div>
           </div>
-          <button onClick={() => openForm("topbar")} className="rounded-full bg-orange-600 px-4 py-2 text-sm font-bold text-white hover:bg-orange-700">
-            Book a call
-          </button>
-        </div>
-      </header>
+        </section>
 
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-orange-50 via-amber-50 to-white px-4 pb-14 pt-10 md:pt-16">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
-          <div className="text-center md:text-left">
-            <span className="inline-flex items-center gap-2 rounded-full bg-orange-600 px-4 py-1 text-sm font-bold uppercase tracking-wider text-white">
-              <ReactCountryFlag countryCode="US" svg style={{ width: "1em", height: "1em" }} /> For Indian women in the USA
-            </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-tight md:text-5xl">
-              Lose weight eating the <span className="text-orange-600">Indian food you grew up with</span>
-            </h1>
-            <p className="mt-5 text-lg text-gray-700">
-              Sumit Sharma's <b>Personalized 21-Day Plan</b>: built around your home food, your US routine and a simple eating window, with your own coach on WhatsApp every day.
+        <KirtiStorySection page="us-21-day-call" ctaText={BOOK} onCta={() => openForm("kirti-video")} ctaNote={NOTE} />
+
+        {/* Same sections as the 21 Day Challenge consultation page */}
+        <LeaderboardSection clean />
+        <JyotiTestimonialSection clean />
+        <AanchalTestimonialSection clean heading="Aanchal lost 6.5 kg" subHeading="Watch her journey." />
+        <HowItWorksSection clean />
+        <WhatYouGetSection scrollToRegistration={() => openForm("what-you-get")} isInternational clean registerButtonText={BOOK} />
+        <MeetYourMentorSection scrollToRegistration={() => openForm("mentor")} clean registerButtonText="Book a Call with Sumit's Team" />
+        <MoreMentorsSection clean />
+        <BenefitsSection clean />
+        <TransformationsSection clean />
+        <WhoIsThisForSection clean />
+        <YogaTeachersSection clean />
+
+        {/* Booking block at the bottom */}
+        <section className="bg-gradient-to-b from-white to-emerald-50 px-4 py-14">
+          <div className="container mx-auto max-w-xl text-center">
+            <PhoneCall className="mx-auto h-10 w-10 text-emerald-600" />
+            <h2 className="mt-3 text-2xl font-extrabold text-gray-900 md:text-3xl">Talk to us before you join</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              Book your 15-minute call (no charge). The Personalized 21-Day Plan itself is a paid program, from {PRICE_FROM}: we explain it on the call and you decide.
             </p>
-            <ul className="mx-auto mt-5 max-w-md space-y-2 text-left text-gray-800 md:mx-0">
-              <li>✅ Dal, roti, rice and sabzi stay on your plate</li>
-              <li>✅ No gym, no salads-only diet, no special powders</li>
-              <li>✅ Fits long US workdays and family cooking</li>
-              <li>✅ Your own coach, one-on-one, on WhatsApp</li>
-            </ul>
-            <div className="mx-auto mt-6 max-w-md rounded-2xl border-2 border-orange-200 bg-white p-4 text-left text-sm text-gray-800 md:mx-0">
-              <p className="font-bold text-gray-900">💡 How it works</p>
-              <p className="mt-1">
-                This is a <b>paid, personalized program — plans from {PRICE_FROM}</b>. First, book a 15-minute call with Sumit's team (no charge) so we can see if the plan fits you.
-              </p>
-            </div>
-            <div className="mt-8 md:flex md:justify-start">
-              <Cta where="hero" />
-            </div>
+            <button
+              type="button"
+              onClick={() => openForm("bottom")}
+              className="no-heartbeat mt-6 w-full rounded-full bg-gradient-to-r from-green-600 to-lime-500 py-4 text-lg font-extrabold text-white shadow-xl hover:from-green-700 hover:to-lime-600"
+            >
+              {BOOK}
+            </button>
           </div>
-          {/* English intro video of the 21 Day Challenge (Sumit, 5 Dec: replaces the kitchen picture). */}
-          <div className="w-full">
-            <div className="relative w-full overflow-hidden rounded-2xl border-4 border-orange-100 shadow-2xl" style={{ paddingBottom: "56.25%" }}>
-              <iframe
-                className="absolute left-0 top-0 h-full w-full"
-                src="https://www.youtube.com/embed/0NBiGEJodyc?rel=0"
-                title="21-Day Challenge with Sumit Sharma (English)"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-            <p className="mt-3 text-center text-sm text-gray-600">▶ Watch: how the 21-Day Challenge works (English)</p>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Sound familiar */}
-      <section className="px-4 py-14">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-center text-3xl font-extrabold md:text-4xl">Does this sound like you?</h2>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {[
-              ["🍛", "You cook Indian food for the family", "and every diet you find online tells you to give it up."],
-              ["💼", "Long workdays, school runs, no time", "so the gym and meal prep never last more than a week."],
-              ["⚖️", "The weight crept up after 35 or 40", "and what worked in your 20s doesn't work any more."],
-              ["🔁", "You've tried keto, salads, apps", "lost a little, then it all came back."],
-            ].map(([icon, title, text]) => (
-              <div key={title} className="flex gap-4 rounded-2xl border border-orange-100 bg-orange-50/50 p-5">
-                <div className="text-3xl">{icon}</div>
-                <p className="text-gray-800">
-                  <span className="font-bold">{title}</span> {text}
-                </p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-8 text-center text-lg font-semibold text-gray-800">You don't need a new cuisine. You need a plan made for your food and your day.</p>
-        </div>
-      </section>
+        <FAQSection clean faqs={FAQS} />
 
-      {/* What you get */}
-      <section className="bg-amber-50/60 px-4 py-14">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="text-center text-3xl font-extrabold md:text-4xl">What's in your Personalized 21-Day Plan</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-gray-700">Paid plans from {PRICE_FROM}. Your coach starts your plan within 24 hours of joining.</p>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["👩‍💼", "Your own coach", "One person who knows your goal, your health and your routine, and checks in with you on WhatsApp."],
-              ["🍲", "A plan on your home food", "Built from the Indian meals you already cook, with portions that work."],
-              ["⏰", "An eating window for a US day", "Sumit's simple intermittent-fasting method, set around your work and family schedule."],
-              ["📲", "Daily support for 21 days", "Send your meals, ask questions, adjust the plan as you go."],
-            ].map(([icon, title, text]) => (
-              <div key={title} className="rounded-2xl bg-white p-6 text-center shadow-sm">
-                <div className="text-4xl">{icon}</div>
-                <h3 className="mt-3 text-lg font-bold">{title}</h3>
-                <p className="mt-2 text-gray-700">{text}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-10 flex justify-center">
-            <Cta where="what-you-get" />
-          </div>
-        </div>
-      </section>
-
-      {/* Member stories (US) */}
-      <AanchalTestimonialSection
-        clean
-        heading={
-          <>
-            Shwetha from <ReactCountryFlag countryCode="US" svg style={{ width: "0.9em", height: "0.9em" }} /> USA shares her journey
-          </>
-        }
-        subHeading="A Svastha member living in the US"
-        videoUrl="https://www.youtube.com/embed/E2wElxslK5E"
-        title="Member story - Shwetha (USA)"
-      />
-      <AanchalTestimonialSection
-        clean
-        heading={
-          <>
-            Kavitha, Saritha &amp; Veena from <ReactCountryFlag countryCode="US" svg style={{ width: "0.9em", height: "0.9em" }} /> USA
-          </>
-        }
-        subHeading="In their own words"
-        videoUrl="https://www.youtube.com/embed/o-H24IM-emE"
-        title="Member stories - USA"
-      />
-
-      {/* 3 steps */}
-      <section className="bg-orange-50 px-4 py-14">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-center text-3xl font-extrabold md:text-4xl">3 simple steps</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {[
-              ["1", "Book your call", "Answer 4 quick questions and pick a time. It takes a minute."],
-              ["2", "15-minute WhatsApp call", "Samiksha from Sumit's team understands your goal, food and routine, and tells you honestly if the plan fits you. No charge for the call."],
-              ["3", "Start within 24 hours", `If you decide to join (plans from ${PRICE_FROM}), your coach starts your personalized plan within 24 hours.`],
-            ].map(([n, title, text]) => (
-              <div key={n} className="rounded-2xl bg-white p-6 text-center shadow-sm">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-orange-600 text-xl font-extrabold text-white">{n}</div>
-                <h3 className="mt-4 text-lg font-bold">{title}</h3>
-                <p className="mt-2 text-gray-700">{text}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-10 flex justify-center">
-            <Cta where="steps" />
-          </div>
-        </div>
-      </section>
-
-      <MeetYourMentorSection clean scrollToRegistration={() => openForm("mentor")} registerButtonText="Book my 15-minute call" />
-
-      {/* FAQ */}
-      <section className="bg-gray-50 px-4 py-14">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="text-center text-3xl font-extrabold md:text-4xl">Questions</h2>
-          <div className="mt-8 space-y-3">
-            {FAQS.map((f) => (
-              <details key={f.q} className="group rounded-xl bg-white p-5 shadow-sm">
-                <summary className="cursor-pointer list-none text-lg font-semibold">
-                  {f.q} <span className="float-right text-orange-600 group-open:rotate-45">+</span>
-                </summary>
-                <p className="mt-3 text-gray-700">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Final CTA */}
-      <section className="bg-orange-700 px-4 py-14 text-center text-white">
-        <h2 className="text-3xl font-extrabold md:text-4xl">Your food. Your routine. Your plan.</h2>
-        <p className="mx-auto mt-3 max-w-xl text-orange-50">Book a 15-minute call with Sumit Sharma's team and find out if the Personalized 21-Day Plan fits you.</p>
-        <div className="mt-8 flex justify-center">
-          <Cta where="footer" light />
-        </div>
-        <p className="mx-auto mt-10 max-w-2xl text-xs text-orange-200">
-          Sumit Sharma · SVASTHA. Results vary from person to person. This program does not replace medical advice; keep taking the medicines your doctor prescribed and consult your doctor before changing your diet.
+        <p className="px-6 pb-6 text-center text-[11px] text-gray-400">
+          Results vary from person to person. SVASTHA programmes do not replace medical advice — keep taking the medicines your doctor has prescribed.
         </p>
-      </section>
+      </div>
 
-      {/* Sticky mobile button */}
-      {!open && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-orange-100 bg-white/95 p-3 md:hidden">
-          <button onClick={() => openForm("sticky")} className="w-full rounded-full bg-orange-600 py-3 text-lg font-bold text-white">
-            Book my 15-minute call
-          </button>
+      {/* Sticky bar */}
+      {showSticky && !open && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur">
+          <div className="mx-auto flex max-w-3xl items-center gap-3">
+            <div className="hidden flex-1 sm:block">
+              <p className="text-sm font-bold text-gray-900">21-Day Challenge for Indian women in the USA</p>
+              <p className="text-xs text-gray-500">15-minute call · no charge · plans from {PRICE_FROM}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => openForm("sticky bar")}
+              className="no-heartbeat flex-1 rounded-full bg-gradient-to-r from-green-600 to-lime-500 py-3 text-base font-extrabold text-white shadow-lg sm:flex-none sm:px-8"
+            >
+              {BOOK}
+            </button>
+          </div>
         </div>
       )}
 
@@ -629,11 +578,11 @@ const UsChallengeCall = () => {
               <>
                 <div className="flex items-center justify-between">
                   {step > 0 ? (
-                    <button onClick={() => goStep(step === CONTACT_STEP && !needsSlot ? QUESTIONS.length - 1 : step - 1)} className="text-sm font-semibold text-orange-700">
+                    <button onClick={() => goStep(step === CONTACT_STEP && !needsSlot ? QUESTIONS.length - 1 : step - 1)} className="text-sm font-semibold text-emerald-700">
                       ← Back
                     </button>
                   ) : (
-                    <span className="text-xs font-bold uppercase tracking-wider text-orange-700">Book your 15-minute call</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Book your 15-minute call</span>
                   )}
                   <button onClick={() => setOpen(false)} className="text-2xl text-gray-400" aria-label="Close">
                     ×
@@ -641,7 +590,7 @@ const UsChallengeCall = () => {
                 </div>
                 <div className="mt-3 flex gap-1.5" aria-hidden>
                   {Array.from({ length: totalSteps }).map((_, i) => (
-                    <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= shownStep ? "bg-orange-500" : "bg-orange-100"}`} />
+                    <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= shownStep ? "bg-emerald-600" : "bg-emerald-100"}`} />
                   ))}
                 </div>
 
@@ -664,18 +613,18 @@ const UsChallengeCall = () => {
                                 key={o.v}
                                 onClick={() => pick(q.id, o.v, !!q.multi, q.none)}
                                 className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition ${
-                                  on ? "border-orange-500 bg-orange-50 text-orange-900" : "border-gray-200 bg-white hover:border-orange-300"
+                                  on ? "border-emerald-500 bg-emerald-50 text-emerald-900" : "border-gray-200 bg-white hover:border-emerald-300"
                                 }`}
                               >
                                 <span className="text-2xl">{o.icon}</span>
                                 <span className="flex-1">{o.v}</span>
-                                {q.multi && <span className={`text-lg ${on ? "text-orange-600" : "text-gray-300"}`}>{on ? "✓" : "○"}</span>}
+                                {q.multi && <span className={`text-lg ${on ? "text-emerald-600" : "text-gray-300"}`}>{on ? "✓" : "○"}</span>}
                               </button>
                             );
                           })}
                         </div>
                         {q.multi && (
-                          <button onClick={() => goStep(step + 1)} className="mt-5 w-full rounded-full bg-orange-600 py-4 text-lg font-bold text-white">
+                          <button onClick={() => goStep(step + 1)} className="mt-5 w-full rounded-full bg-emerald-600 py-4 text-lg font-bold text-white">
                             {chosen.length ? "Next →" : "Skip →"}
                           </button>
                         )}
@@ -699,7 +648,7 @@ const UsChallengeCall = () => {
                               window.setTimeout(() => goStep(CONTACT_STEP), 220);
                             }}
                             className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition ${
-                              on ? "border-orange-500 bg-orange-50" : "border-gray-200 bg-white hover:border-orange-300"
+                              on ? "border-emerald-500 bg-emerald-50" : "border-gray-200 bg-white hover:border-emerald-300"
                             }`}
                           >
                             <span className="text-2xl">{s.window === "morning" ? "🌅" : "🌙"}</span>
@@ -775,7 +724,7 @@ const UsChallengeCall = () => {
                                         setCcOpen(false);
                                         if (errors.phone) setErrors((x) => ({ ...x, phone: "" }));
                                       }}
-                                      className={`flex w-full items-center gap-3 px-4 py-3 text-left text-base ${c.code === countryCode ? "bg-orange-50 font-semibold text-orange-900" : "hover:bg-gray-50"}`}
+                                      className={`flex w-full items-center gap-3 px-4 py-3 text-left text-base ${c.code === countryCode ? "bg-emerald-50 font-semibold text-emerald-900" : "hover:bg-gray-50"}`}
                                     >
                                       <img src={`/flags/${c.iso}.svg`} alt="" className="h-4 w-6 rounded-sm object-cover shadow-[0_0_0_1px_rgba(0,0,0,0.08)]" />
                                       <span className="flex-1">{c.label}</span>
@@ -802,14 +751,14 @@ const UsChallengeCall = () => {
                         {errors.phone && <span className="text-sm text-red-600">{errors.phone}</span>}
                       </div>
                       {needsSlot && slot && (
-                        <div className="rounded-2xl bg-orange-50 p-4 text-sm text-orange-900">
+                        <div className="rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">
                           <p className="font-bold">📞 Your call</p>
                           <p className="mt-1">
                             {slot.dayLabel} ({slotDate(slot)}), {timeRange(slot)} {tz}. About 15 minutes, on WhatsApp. No charge for the call; plans from {PRICE_FROM} if you decide to join.
                           </p>
                         </div>
                       )}
-                      <button onClick={submit} disabled={sending} className="w-full rounded-full bg-orange-600 py-4 text-lg font-bold text-white disabled:opacity-60">
+                      <button onClick={submit} disabled={sending} className="w-full rounded-full bg-emerald-600 py-4 text-lg font-bold text-white disabled:opacity-60">
                         {sending ? "One moment…" : needsSlot ? "Book my call →" : "Send →"}
                       </button>
                       <p className="text-center text-xs text-gray-500">We'll never share your number.</p>
@@ -824,7 +773,7 @@ const UsChallengeCall = () => {
                 {needsSlot && slot ? (
                   <>
                     <p className="mt-2 text-gray-700">Your call is booked.</p>
-                    <div className="mt-4 rounded-2xl bg-orange-50 p-4 text-left text-sm text-orange-900">
+                    <div className="mt-4 rounded-2xl bg-emerald-50 p-4 text-left text-sm text-emerald-900">
                       <p>
                         <b>When:</b> {slot.dayLabel} ({slotDate(slot)}), {timeRange(slot)} {tz}
                       </p>
@@ -839,7 +788,7 @@ const UsChallengeCall = () => {
                       href={googleCalendarUrl(slot)}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-5 block w-full rounded-full border-2 border-orange-600 py-3 text-base font-bold text-orange-700"
+                      className="mt-5 block w-full rounded-full border-2 border-emerald-600 py-3 text-base font-bold text-emerald-700"
                     >
                       📅 Add to my calendar
                     </a>
@@ -848,7 +797,7 @@ const UsChallengeCall = () => {
                 ) : (
                   <p className="mt-2 text-gray-700">We'll keep you posted about Sumit's live sessions for Indian women in the US.</p>
                 )}
-                <button onClick={() => setOpen(false)} className="mt-5 w-full rounded-full bg-orange-600 py-4 text-lg font-bold text-white">
+                <button onClick={() => setOpen(false)} className="mt-5 w-full rounded-full bg-emerald-600 py-4 text-lg font-bold text-white">
                   Done
                 </button>
               </div>
@@ -856,7 +805,7 @@ const UsChallengeCall = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 
