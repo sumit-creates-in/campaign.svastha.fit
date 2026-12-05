@@ -470,8 +470,18 @@ const UsChallengeCall = () => {
               <Cta where="hero" />
             </div>
           </div>
-          <div className="mx-auto w-full max-w-md overflow-hidden rounded-3xl shadow-2xl ring-1 ring-black/5">
-            <img src="/ads/us21-kitchen.jpg" alt="An Indian woman cooking dal and roti at home in the USA" className="w-full" />
+          {/* English intro video of the 21 Day Challenge (Sumit, 5 Dec: replaces the kitchen picture). */}
+          <div className="w-full">
+            <div className="relative w-full overflow-hidden rounded-2xl border-4 border-orange-100 shadow-2xl" style={{ paddingBottom: "56.25%" }}>
+              <iframe
+                className="absolute left-0 top-0 h-full w-full"
+                src="https://www.youtube.com/embed/0NBiGEJodyc?rel=0"
+                title="21-Day Challenge with Sumit Sharma (English)"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+            <p className="mt-3 text-center text-sm text-gray-600">▶ Watch: how the 21-Day Challenge works (English)</p>
           </div>
         </div>
       </section>
