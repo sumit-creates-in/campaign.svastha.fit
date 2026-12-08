@@ -73,9 +73,9 @@ export const MasterClassHero = ({ onRegister }: Props) => {
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-gray-600 md:text-lg">
-            In 90 minutes I&apos;ll walk you through the exact 21-day plan
-            behind thousands of transformations — built on daal, chawal, roti
-            and sabji. No supplements. No starving. No gym.
+            In 90 minutes I&apos;ll walk you through the exact plan behind
+            thousands of transformations — built on daal, chawal, roti and
+            sabji. No supplements. No starving. No gym.
           </p>
         </motion.div>
 
@@ -122,7 +122,7 @@ export const MasterClassHero = ({ onRegister }: Props) => {
               <iframe
                 className="absolute left-0 top-0 h-full w-full"
                 src="https://www.youtube.com/embed/KyVBhvfzolQ"
-                title="Ultimate 21 Day Weight Loss Challenge Master Class"
+                title="New Year Weight Loss Master Class"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />

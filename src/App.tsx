@@ -5,8 +5,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-// Master Class page on/off (2 Dec 2026: off — no Master Class for B158).
-const MASTERCLASS_ON = false;
+// Master Class page on/off (2 Dec 2026: off — no Master Class for B158;
+// 8 Dec 2026 Sumit: back on for the Sun 13 Dec 11:00 AM Master Class).
+const MASTERCLASS_ON = true;
+// /join = the 12-week offer (Sumit, 8 Dec 2026: only 12-Week Group + 12-Week
+// Personalized, no 21-day offer). false = the old 21-day /join (MasterClassOffer).
+const JOIN_IS_12_WEEK = true;
 
 // Pages
 import Index from "./pages/Index";
@@ -28,6 +32,8 @@ import PersonalizedOffer from "./pages/PersonalizedOffer";
 import AiCoachPaymentConfirmation from "./pages/AiCoachPaymentConfirmation";
 import SixMonthOffer from "./pages/SixMonthOffer";
 import SixMonthConfirmation from "./pages/SixMonthConfirmation";
+import TwelveWeekOffer from "./pages/TwelveWeekOffer";
+import TwelveWeekConfirmation from "./pages/TwelveWeekConfirmation";
 import UsMasterClass from "./pages/UsMasterClass";
 import UsWomenMasterClass from "./pages/UsWomenMasterClass";
 import UsLiveYoga from "./pages/UsLiveYoga";
@@ -127,15 +133,19 @@ function App() {
               <Route path="/navfit" element={<NavFitChallenge />} />
               <Route path="/navratri" element={<NavFitChallenge />} />
               <Route path="/nav-fit-challenge-confirmed" element={<NavFitChallengeConfirmed />} />
-              <Route path="/join" element={<MasterClassOffer />} />
+              <Route path="/join" element={JOIN_IS_12_WEEK ? <TwelveWeekOffer /> : <MasterClassOffer />} />
+              <Route path="/12-week-offer" element={<TwelveWeekOffer />} />
+              <Route path="/12-weeks" element={<TwelveWeekOffer />} />
+              <Route path="/12-week-confirm-group" element={<TwelveWeekConfirmation plan="group" />} />
+              <Route path="/12-week-confirm-personalized" element={<TwelveWeekConfirmation plan="personalized" />} />
               <Route path="/join-personalized" element={<PersonalizedOffer />} />
               <Route path="/personalized-offer" element={<PersonalizedOffer />} />
               <Route path="/reg-confirm-ai-coach" element={<AiCoachPaymentConfirmation />} />
               <Route path="/6-month-offer" element={<SixMonthOffer />} />
               <Route path="/6-months" element={<SixMonthOffer />} />
               <Route path="/6-month-confirm" element={<SixMonthConfirmation />} />
-              <Route path="/Join" element={<MasterClassOffer />} />
-              <Route path="/masterclass-offer" element={<MasterClassOffer />} />
+              <Route path="/Join" element={JOIN_IS_12_WEEK ? <TwelveWeekOffer /> : <MasterClassOffer />} />
+              <Route path="/masterclass-offer" element={JOIN_IS_12_WEEK ? <TwelveWeekOffer /> : <MasterClassOffer />} />
               <Route
                 path="/join-21-day-weight-loss-challenge"
                 element={<MasterClassOffer />}

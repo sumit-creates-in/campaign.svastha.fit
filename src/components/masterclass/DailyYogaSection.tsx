@@ -124,7 +124,7 @@ export const DailyYogaSection = () => (
 
       <p className="mt-4 text-center text-sm text-gray-500">
         Come to either one, or both. More class timings through the day are open
-        to members of the 21 Day Challenge.
+        to SVASTHA members.
       </p>
 
       {/* Practical reassurance */}

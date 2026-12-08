@@ -37,6 +37,11 @@ import {
 } from "@/config/masterclass";
 
 const OFFER_SEEN_KEY = "svastha_pers_popup_seen";
+/**
+ * The 21-day Personalized "start now" section and its ₹500-off popup.
+ * Off from the 13 Dec 2026 Master Class: Sumit sells only the 12-week plans (8 Dec).
+ */
+const SHOW_START_NOW_21DAY = false;
 const CONSULT_SEEN_KEY = "svastha_consult_popup_seen";
 
 function seen(key: string) {
@@ -116,7 +121,7 @@ const MasterClass = () => {
 
       if (busy) return;
 
-      if (ratio >= PERSONALIZED_START_NOW.popupAtScroll && !seen(OFFER_SEEN_KEY)) {
+      if (SHOW_START_NOW_21DAY && ratio >= PERSONALIZED_START_NOW.popupAtScroll && !seen(OFFER_SEEN_KEY)) {
         markSeen(OFFER_SEEN_KEY);
         setOverlay("offer");
         return;
@@ -139,9 +144,9 @@ const MasterClass = () => {
 
   useMeta({
     title: `${MASTERCLASS.name} — ${MASTERCLASS.subtitle} | ${MASTERCLASS.dateLabel}`,
-    description: `Live 90-minute Master Class with Sumit Sharma on ${MASTERCLASS.dateLabel}, ${MASTERCLASS.timeLabel}. The 5 Golden Rules, the right way to fast, and the full 21-day Indian diet & fasting plan. ${PRICING.price} only.`,
+    description: `Live 90-minute Master Class with Sumit Sharma on ${MASTERCLASS.dateLabel}, ${MASTERCLASS.timeLabel}. The 5 Golden Rules, the right way to fast, and the Indian diet & fasting plan. ${PRICING.price} only.`,
     ogTitle: `${MASTERCLASS.name} — ${MASTERCLASS.subtitle}`,
-    ogDescription: `${MASTERCLASS.dateLabel} · ${MASTERCLASS.timeLabel} · Live on Zoom. Learn the 5 Golden Rules and the 21-day Indian diet & fasting plan. ${PRICING.price} only.`,
+    ogDescription: `${MASTERCLASS.dateLabel} · ${MASTERCLASS.timeLabel} · Live on Zoom. Learn the 5 Golden Rules and the Indian diet & fasting plan. ${PRICING.price} only.`,
     // Absolute URL from /public so WhatsApp and Facebook can actually resolve
     // it — the challenge page points at a /src/assets/ path that 404s once built.
     ogImage: "https://campaign.svastha.fit/masterclass-og.jpg",
@@ -173,8 +178,12 @@ const MasterClass = () => {
       <Gap />
 
       {/* Second path (Sumit, 15 Nov): start the Personalized plan without the class */}
-      <PersonalizedStartNowSection onStart={() => startPersonalized("regular", false)} />
-      <Gap />
+      {SHOW_START_NOW_21DAY && (
+        <>
+          <PersonalizedStartNowSection onStart={() => startPersonalized("regular", false)} />
+          <Gap />
+        </>
+      )}
 
       {/* What you actually do every day, and who you'll do it with */}
       <DailyYogaSection />

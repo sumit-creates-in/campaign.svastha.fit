@@ -78,6 +78,15 @@ export const SESSIONS: readonly MasterClassSession[] = [
     timeLabel: "7:30 PM IST",
     whatsappGroupUrl: "https://chat.whatsapp.com/HgJSITXWVgwL9csvoD0rzi",
   },
+  {
+    // Sunday Master Class (Sumit, 8 Dec 2026): 11:00 AM, after the B157 closing
+    // (8:30) and B158 Week 2 (9:30). Sells only the two 12-week plans (/join).
+    // Own WhatsApp group (Sumit, 8 Dec 2026).
+    startsAt: "2026-12-13T11:00:00+05:30",
+    dateLabel: "Sunday, 13 December 2026",
+    timeLabel: "11:00 AM IST",
+    whatsappGroupUrl: "https://chat.whatsapp.com/HYdO3tS890zLS7ogkgqkr6",
+  },
 ];
 
 /** How long after the start a session still counts as the current one. */
@@ -95,7 +104,9 @@ const SESSION = currentSession();
 
 // ─── Session ──────────────────────────────────────────────────────────────────
 export const MASTERCLASS = {
-  name: "Ultimate 21 Day Weight Loss Challenge",
+  // Until 8 Dec 2026: "Ultimate 21 Day Weight Loss Challenge". From 13 Dec the
+  // class pitches the 12-week plans (Sumit, 8 Dec), so the event has its own name.
+  name: "New Year Weight Loss Master Class",
   subtitle: "Master Class",
   /** Shown as the event-name banner under the headline. */
   eventName: "MASTER CLASS",
@@ -109,7 +120,7 @@ export const MASTERCLASS = {
   languageLabel: "Hindi + English",
 
   /** Batch that the Master Class pitches into. */
-  challengeStartLabel: "Monday, 7 December 2026",
+  challengeStartLabel: "Sunday, 3 January 2027",
 } as const;
 
 /** Short form used on the offer page ("Batch starts Monday, 26 October"). */
@@ -140,8 +151,10 @@ export const PRICING = {
   anchor: "₹999",
   // ₹49 until 19 Nov 2026; Sumit raised the registration fee to ₹99 from the
   // 22 Nov class. The Automator registration branch accepts ₹49 to ₹99.
-  price: "₹99",
-  priceNumeric: 99,
+  // 13 Dec 2026 (Sumit, 8 Dec): back to ₹49 — the Automator Master Class branch
+  // matches exactly ₹49 (4900 paise) and the ₹49 page still works.
+  price: "₹49",
+  priceNumeric: 49,
 } as const;
 
 // ─── Payment ──────────────────────────────────────────────────────────────────
@@ -153,8 +166,8 @@ export const PRICING = {
  * but DROPS the entire query string, so every prefill value is lost. That was
  * why registrants had to retype their details.
  */
-export const RAZORPAY_URL = "https://pages.razorpay.com/pl_U25cQ5uz3bHL3v/view";
-// Previous ₹49 page (still active, not linked any more): pl_TOmYLhPmv9SfhQ.
+export const RAZORPAY_URL = "https://pages.razorpay.com/pl_TOmYLhPmv9SfhQ/view";
+// ₹49 page again from 13 Dec 2026. The ₹99 page pl_U25cQ5uz3bHL3v (19 Nov – 2 Dec) stays active, unlinked.
 
 export interface PrefillDetails {
   name: string;
@@ -237,7 +250,7 @@ export const SOCIAL = {
 export const WHATSAPP_GROUP_URL = SESSION.whatsappGroupUrl;
 
 export const CHAT_MESSAGE =
-  "Hi, I want to know more about Ultimate 21 Day Weight Loss Challenge - Master Class.";
+  "Hi, I want to know more about the New Year Weight Loss Master Class.";
 
 // ─── The offer ────────────────────────────────────────────────────────────────
 /**

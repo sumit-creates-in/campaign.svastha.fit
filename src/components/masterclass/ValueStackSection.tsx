@@ -17,7 +17,7 @@ const INCLUDED = [
     body: `Live yoga and fat-burn classes at ${DAILY_PRACTICE.morning} and ${DAILY_PRACTICE.evening}, ${DAILY_PRACTICE.days}, with Svastha's own teachers.`,
   },
   {
-    title: "The 21-Day Indian Diet & Fasting Starter Plan",
+    title: "The Indian Diet & Fasting Starter Plan",
     body: "Sent to your WhatsApp the moment you register, so you can begin before the session even starts.",
   },
   {

@@ -24,7 +24,7 @@ const FAQS = [
   {
     question: "Will you try to sell me something at the end?",
     answer:
-      "Yes — and it's fair that you know beforehand. In the last few minutes Sumit explains the 21 Day Challenge and how to join it. You are under no obligation. Plenty of people take the plan from the session, follow it on their own, and get results. That's a perfectly good outcome and the plan is yours either way.",
+      "Yes — and it's fair that you know beforehand. In the last few minutes Sumit explains the 12-week plans and how to join them. You are under no obligation. Plenty of people take the plan from the session, follow it on their own, and get results. That's a perfectly good outcome and the plan is yours either way.",
   },
   {
     question: `Why charge ${PRICING.price} if it's a master class?`,
@@ -54,7 +54,7 @@ const FAQS = [
   {
     question: "How do I get the Zoom link?",
     answer:
-      "It comes to the WhatsApp number you register with, along with the 21-Day Starter Plan. You'll get a reminder on the day of the session too, so please use a number you actually check.",
+      "It comes to the WhatsApp number you register with, along with the Starter Plan. You'll get a reminder on the day of the session too, so please use a number you actually check.",
   },
   {
     question: "I live outside India. Can I join?",

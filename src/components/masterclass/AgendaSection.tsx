@@ -58,9 +58,9 @@ const AGENDA: Item[] = [
   {
     icon: UtensilsCrossed,
     minutes: "20 min",
-    title: "Your 21-day diet plan",
-    body: "The actual structure of the challenge. Daal, chawal, roti, sabji — food already in your kitchen. No supplements, no imported ingredients, no cooking separately.",
-    takeaway: "The full 21-day structure",
+    title: "Your diet plan",
+    body: "The actual structure of the plan. Daal, chawal, roti, sabji — food already in your kitchen. No supplements, no imported ingredients, no cooking separately.",
+    takeaway: "The full week-by-week structure",
     accent: "from-sky-500 to-blue-500",
     chip: "bg-sky-50 text-sky-700 border-sky-200",
   },
