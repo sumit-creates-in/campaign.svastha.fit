@@ -327,7 +327,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
                 <ErrorText>{errors.phone}</ErrorText>
               ) : (
                 <p className="mt-1 text-[11px] text-gray-500">
-                  Your Zoom link is sent here — please use your WhatsApp number.
+                  Your Zoom link comes here 15 minutes before the class — please use your WhatsApp number.
                 </p>
               )}
             </div>

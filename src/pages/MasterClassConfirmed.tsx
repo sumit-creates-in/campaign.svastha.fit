@@ -45,7 +45,7 @@ function calendarUrl() {
     text: `${MASTERCLASS.name} — ${MASTERCLASS.subtitle}`,
     dates: `${fmt(start)}/${fmt(end)}`,
     details:
-      "Live on Zoom with Sumit Sharma. The joining link is shared in the WhatsApp group.",
+      "Live on Zoom with Sumit Sharma. The Zoom link comes on WhatsApp and email 15 minutes before the class.",
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
@@ -65,7 +65,7 @@ const MasterClassConfirmed = () => {
 
   useMeta({
     title: `You're registered — ${MASTERCLASS.name} ${MASTERCLASS.subtitle}`,
-    description: `Your seat is confirmed for ${MASTERCLASS.dateLabel} at ${MASTERCLASS.timeLabel}. Join the WhatsApp group to get your Zoom link.`,
+    description: `Your seat is confirmed for ${MASTERCLASS.dateLabel} at ${MASTERCLASS.timeLabel}. Join the WhatsApp group now. Your Zoom link comes on WhatsApp and email 15 minutes before the class.`,
   });
 
   return (
@@ -128,9 +128,10 @@ const MasterClassConfirmed = () => {
               Join the WhatsApp group
             </h2>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-gray-600 md:text-base">
-              Your <strong>Zoom link</strong>, the starter plan and your
-              reminders are all sent there. If you don&apos;t join, you
-              won&apos;t receive them.
+              The starter plan and your reminders are all sent there. If
+              you don&apos;t join, you won&apos;t receive them. Your{" "}
+              <strong>Zoom link</strong> comes on WhatsApp and email 15
+              minutes before the class.
             </p>
 
             <ArrowDown className="nudge mx-auto mt-5 h-6 w-6 text-emerald-600" />

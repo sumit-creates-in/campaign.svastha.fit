@@ -276,7 +276,6 @@ const BioLinkHub = () => {
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gray-900 px-6 py-4 text-base font-bold text-white shadow-md transition-transform active:scale-[0.98]"
             >
               Reserve my seat ·
-              <span className="text-sm font-medium text-gray-400 line-through">{PRICING.anchor}</span>
               {PRICING.price}
               <ArrowRight className="h-5 w-5" />
             </button>

@@ -54,7 +54,7 @@ const FAQS = [
   {
     question: "How do I get the Zoom link?",
     answer:
-      "It comes to the WhatsApp number you register with, along with the Starter Plan. You'll get a reminder on the day of the session too, so please use a number you actually check.",
+      "It comes on WhatsApp and email 15 minutes before the class starts, to the WhatsApp number and email you register with, so please use ones you actually check. You'll get reminders before the session too.",
   },
   {
     question: "I live outside India. Can I join?",

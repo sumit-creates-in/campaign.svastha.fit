@@ -148,7 +148,7 @@ export const INDIA_BATCH = {
 
 // ─── Pricing ──────────────────────────────────────────────────────────────────
 export const PRICING = {
-  anchor: "₹999",
+  // No struck-out "was" price (Sumit, 8 Dec 2026): the page shows ₹49 only.
   // ₹49 until 19 Nov 2026; Sumit raised the registration fee to ₹99 from the
   // 22 Nov class. The Automator registration branch accepts ₹49 to ₹99.
   // 13 Dec 2026 (Sumit, 8 Dec): back to ₹49 — the Automator Master Class branch

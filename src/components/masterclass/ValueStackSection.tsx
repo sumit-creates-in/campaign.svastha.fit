@@ -80,9 +80,6 @@ export const ValueStackSection = ({ onRegister }: Props) => (
 
           <div className="mt-7 border-t-2 border-dashed border-gray-200 pt-6">
             <div className="flex items-baseline justify-center gap-3">
-              <span className="text-xl font-medium text-gray-400 line-through">
-                {PRICING.anchor}
-              </span>
               <span className="text-4xl font-extrabold text-gray-900">
                 {PRICING.price}
               </span>
@@ -96,8 +93,8 @@ export const ValueStackSection = ({ onRegister }: Props) => (
             </Button>
 
             <p className="mt-3 text-center text-xs text-gray-500">
-              Takes about 40 seconds. Your Zoom link arrives on WhatsApp
-              straight away.
+              Takes about 40 seconds. Your Zoom link comes on WhatsApp and
+              email 15 minutes before the class.
             </p>
           </div>
         </div>

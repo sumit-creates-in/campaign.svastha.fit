@@ -3,7 +3,10 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Video, Languages, Hourglass } from "lucide-react";
 import { MASTERCLASS, PRICING } from "@/config/masterclass";
-import sumitSharmaImage from "@/assets/sumit sharma.png";
+
+// Self-hosted intro (re-edited 8 Dec 2026, no 21-day mentions).
+const INTRO_VIDEO = "/videos/mc-intro-no21day-web.mp4";
+const INTRO_POSTER = "/videos/mc-intro-no21day-poster.jpg";
 
 interface Props {
   onRegister: () => void;
@@ -40,6 +43,7 @@ const DETAILS = [
 
 export const MasterClassHero = ({ onRegister }: Props) => {
   const countdown = useCountdown(MASTERCLASS.startsAt);
+  const [played, setPlayed] = useState(false);
 
   return (
     <section className="bg-white px-4 pb-16 pt-6 md:pb-24 md:pt-10">
@@ -117,25 +121,33 @@ export const MasterClassHero = ({ onRegister }: Props) => {
             className="order-first w-full lg:order-last"
           >
             {/*
-              8 Dec 2026: the YouTube video here (KyVBhvfzolQ) is titled
-              "Master Class - Ultimate 21 Day Weight Loss Challenge" and YouTube
-              shows that title on the player. Sunday sells only the 12-week
-              plans, so Sumit's photo stands here until a 21-day-free video exists.
+              8 Dec 2026: the old YouTube intro (KyVBhvfzolQ) said "21 Day" in
+              its title and speech. Sunday sells only the 12-week plans, so this
+              is a re-edit of it with every 21-day mention removed, hosted here
+              (no YouTube title bar). Tap to play: never autoplay with sound.
             */}
             <div
-              className="relative w-full overflow-hidden rounded-2xl border-4 border-emerald-100 shadow-2xl"
-              // Same orange as the photo's own background, so its edges blend.
-              style={{ paddingBottom: "56.25%", backgroundColor: "#F5AA15" }}
+              className="relative w-full overflow-hidden rounded-2xl border-4 border-emerald-100 bg-black shadow-2xl"
+              style={{ paddingBottom: "56.25%" }}
             >
-              <img
-                src={sumitSharmaImage}
-                alt="Sumit Sharma, Yoga & Nutrition Coach"
-                className="absolute inset-0 h-full w-full object-contain"
+              <video
+                className="absolute inset-0 h-full w-full bg-black object-contain"
+                src={INTRO_VIDEO}
+                poster={INTRO_POSTER}
+                title="Master Class intro with Sumit Sharma"
+                controls
+                playsInline
+                preload="metadata"
+                onPlay={() => setPlayed(true)}
               />
-              <div className="absolute bottom-3 left-3 rounded-lg bg-white/90 px-3 py-1.5 text-left shadow">
-                <p className="text-sm font-bold text-gray-900">Live with Sumit Sharma</p>
-                <p className="text-xs text-gray-600">Yoga &amp; Nutrition Coach</p>
-              </div>
+              {/* Name tag sits at the top so it never covers the player controls;
+                  it goes away once the video starts. */}
+              {!played && (
+                <div className="pointer-events-none absolute left-3 top-3 rounded-lg bg-white/90 px-3 py-1.5 text-left shadow">
+                  <p className="text-sm font-bold text-gray-900">Live with Sumit Sharma</p>
+                  <p className="text-xs text-gray-600">Yoga &amp; Nutrition Coach</p>
+                </div>
+              )}
             </div>
           </motion.div>
 
@@ -161,9 +173,6 @@ export const MasterClassHero = ({ onRegister }: Props) => {
 
             {/* Price */}
             <div className="mt-6 flex items-baseline justify-center gap-3 lg:justify-start">
-              <span className="text-xl font-medium text-gray-400 line-through">
-                {PRICING.anchor}
-              </span>
               <span className="text-4xl font-extrabold text-gray-900">
                 {PRICING.price}
               </span>
