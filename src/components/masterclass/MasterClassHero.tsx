@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Video, Languages, Hourglass } from "lucide-react";
 import { MASTERCLASS, PRICING } from "@/config/masterclass";
+import sumitSharmaImage from "@/assets/sumit sharma.png";
 
 interface Props {
   onRegister: () => void;
@@ -67,15 +68,14 @@ export const MasterClassHero = ({ onRegister }: Props) => {
           className="mx-auto mt-5 max-w-3xl text-center"
         >
           <h1 className="text-[28px] leading-[1.15] font-extrabold text-gray-900 sm:text-4xl md:text-5xl">
-            Tried Everything to Lose Weight?{" "}
+            Weight Loss With the Food You Already Cook.{" "}
             <span className="text-emerald-600">
-              Here&apos;s the Plan That Actually Works.
+              Here&apos;s the Plan.
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-gray-600 md:text-lg">
-            In 90 minutes I&apos;ll walk you through the exact plan behind
-            thousands of transformations — built on daal, chawal, roti and
-            sabji. No supplements. No starving. No gym.
+            In 90 minutes I&apos;ll walk you through the whole plan — built on
+            daal, chawal, roti and sabji. No supplements. No starving. No gym.
           </p>
         </motion.div>
 
@@ -94,7 +94,8 @@ export const MasterClassHero = ({ onRegister }: Props) => {
           </p>
         </motion.div>
 
-        {/* Result promise — pinned to the bottom edge of the event box */}
+        {/* Pinned to the bottom edge of the event box. No result promise here
+            (8 Dec 2026): Meta also reviews the page the ad opens. */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -102,7 +103,7 @@ export const MasterClassHero = ({ onRegister }: Props) => {
           className="relative z-10 -mt-5 text-center"
         >
           <span className="inline-block rounded-full bg-yellow-300 px-7 py-2.5 text-2xl font-extrabold uppercase tracking-wide text-gray-900 shadow-xl ring-4 ring-white md:px-10 md:py-3 md:text-4xl">
-            Lose up to 10 Kg
+            Home Food + Yoga
           </span>
         </motion.div>
 
@@ -115,17 +116,26 @@ export const MasterClassHero = ({ onRegister }: Props) => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="order-first w-full lg:order-last"
           >
+            {/*
+              8 Dec 2026: the YouTube video here (KyVBhvfzolQ) is titled
+              "Master Class - Ultimate 21 Day Weight Loss Challenge" and YouTube
+              shows that title on the player. Sunday sells only the 12-week
+              plans, so Sumit's photo stands here until a 21-day-free video exists.
+            */}
             <div
               className="relative w-full overflow-hidden rounded-2xl border-4 border-emerald-100 shadow-2xl"
-              style={{ paddingBottom: "56.25%" }}
+              // Same orange as the photo's own background, so its edges blend.
+              style={{ paddingBottom: "56.25%", backgroundColor: "#F5AA15" }}
             >
-              <iframe
-                className="absolute left-0 top-0 h-full w-full"
-                src="https://www.youtube.com/embed/KyVBhvfzolQ"
-                title="New Year Weight Loss Master Class"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
+              <img
+                src={sumitSharmaImage}
+                alt="Sumit Sharma, Yoga & Nutrition Coach"
+                className="absolute inset-0 h-full w-full object-contain"
               />
+              <div className="absolute bottom-3 left-3 rounded-lg bg-white/90 px-3 py-1.5 text-left shadow">
+                <p className="text-sm font-bold text-gray-900">Live with Sumit Sharma</p>
+                <p className="text-xs text-gray-600">Yoga &amp; Nutrition Coach</p>
+              </div>
             </div>
           </motion.div>
 

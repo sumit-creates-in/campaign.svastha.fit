@@ -14,6 +14,8 @@ import { SectionTitle } from "./SectionTitle";
 
 const PREVIEW = "/videos/kirti-13kg-preview.mp4";
 const FULL = "/videos/kirti-13kg.mp4";
+/** No before/after picture: the member and the coach only (Master Class page, 8 Dec 2026). */
+const COVER = "/videos/kirti-story-cover.jpg";
 const POSTER = "/videos/kirti-13kg-poster.jpg";
 
 const QUOTES = [
@@ -38,9 +40,11 @@ interface Props {
   onCta: () => void;
   ctaNote?: string;
   eyebrow?: string;
+  /** Hide the before/after numbers, picture and preview loop (Meta review). */
+  noBeforeAfter?: boolean;
 }
 
-export const KirtiStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "Member story" }: Props) => {
+export const KirtiStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "Member story", noBeforeAfter = false }: Props) => {
   const [full, setFull] = useState(false);
   const [near, setNear] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -91,6 +95,7 @@ export const KirtiStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "Me
         />
 
         {/* The numbers, readable before the video even loads */}
+        {!noBeforeAfter && (
         <div className="mx-auto mb-6 flex max-w-xl flex-nowrap items-center justify-center gap-1.5 md:gap-3">
           <span className="whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-[13px] font-bold sm:px-4 sm:py-2 sm:text-sm text-gray-800 shadow md:text-base">
             Pehle 80.7 kg
@@ -105,6 +110,7 @@ export const KirtiStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "Me
             −13 kg
           </span>
         </div>
+        )}
 
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
@@ -122,7 +128,7 @@ export const KirtiStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "Me
               <video
                 className="absolute left-0 top-0 h-full w-full bg-black"
                 src={FULL}
-                poster={POSTER}
+                poster={noBeforeAfter ? COVER : POSTER}
                 title="Kirti lost 13 kg – member review"
                 controls
                 autoPlay
@@ -144,7 +150,7 @@ export const KirtiStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "Me
                 aria-label="Play Kirti's story with sound"
                 className="no-heartbeat group absolute left-0 top-0 block h-full w-full cursor-pointer"
               >
-                {near && !reduceMotion ? (
+                {near && !reduceMotion && !noBeforeAfter ? (
                   <video
                     className="absolute left-0 top-0 h-full w-full object-cover"
                     src={PREVIEW}
@@ -157,7 +163,7 @@ export const KirtiStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "Me
                     aria-hidden="true"
                   />
                 ) : (
-                  <img src={POSTER} alt="Kirti before (80.7 kg) and after (67.6 kg)" className="absolute left-0 top-0 h-full w-full object-cover" loading="lazy" />
+                  <img src={noBeforeAfter ? COVER : POSTER} alt={noBeforeAfter ? "Kirti's story" : "Kirti before (80.7 kg) and after (67.6 kg)"} className={`absolute left-0 top-0 h-full w-full ${noBeforeAfter ? "object-contain" : "object-cover"}`} loading="lazy" />
                 )}
                                 <span className="absolute left-1/2 top-[40%] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-red-600 shadow-2xl ring-8 ring-white/40 transition-transform group-hover:scale-110 md:h-24 md:w-24 sm:h-20 sm:w-20">
                   <span className="absolute inset-0 animate-ping rounded-full bg-red-600/40" />

@@ -4,7 +4,6 @@ import { useMeta } from "@/hooks/useMeta";
 import { MasterClassHero } from "@/components/masterclass/MasterClassHero";
 import { AgendaSection } from "@/components/masterclass/AgendaSection";
 import { DailyYogaSection } from "@/components/masterclass/DailyYogaSection";
-import { ConditionsSection } from "@/components/masterclass/ConditionsSection";
 import { ValueStackSection } from "@/components/masterclass/ValueStackSection";
 import { MasterClassFAQ } from "@/components/masterclass/MasterClassFAQ";
 import { MasterClassStickyBar } from "@/components/masterclass/MasterClassStickyBar";
@@ -25,7 +24,6 @@ import { KirtiStorySection } from "@/components/challenge/KirtiStorySection";
 import {
   JyotiTestimonialSection,
   MeetYourMentorSection,
-  TransformationsSection,
   WhoIsThisForSection,
 } from "@/components/challenge";
 
@@ -158,23 +156,25 @@ const MasterClass = () => {
       <MasterClassHero onRegister={openModal} />
 
       {/* Proof first: Sushil's 40 kg story (Sumit approved 28 Nov 2026) */}
-      <SushilStorySection page="masterclass" ctaText={`Reserve My Seat — ${PRICING.price}`} onCta={openModal} />
+      <SushilStorySection page="masterclass" noBeforeAfter ctaText={`Reserve My Seat — ${PRICING.price}`} onCta={openModal} />
       <Gap />
 
       <AgendaSection onRegister={openModal} />
       <Gap />
 
       {/* Kirti's 13 kg story (Sumit approved 1 Dec 2026) */}
-      <KirtiStorySection page="masterclass" ctaText={`Reserve My Seat — ${PRICING.price}`} onCta={openModal} />
+      <KirtiStorySection page="masterclass" noBeforeAfter ctaText={`Reserve My Seat — ${PRICING.price}`} onCta={openModal} />
       <Gap />
 
-      <JyotiTestimonialSection />
+      {/*
+        Meta reviews the page an ad opens (8 Dec 2026): no kg with a time frame,
+        no list of health conditions, no before/after photo cards on this page.
+        `clean` drops "in just 6 days" from the video titles.
+      */}
+      <JyotiTestimonialSection clean />
       <div className="h-16 bg-white md:h-24" aria-hidden="true" />
 
-      <WhoIsThisForSection />
-      <Gap />
-
-      <ConditionsSection onRegister={openModal} />
+      <WhoIsThisForSection noHealth />
       <Gap />
 
       {/* Second path (Sumit, 15 Nov): start the Personalized plan without the class */}
@@ -195,8 +195,6 @@ const MasterClass = () => {
       />
       <Gap />
 
-      <TransformationsSection />
-      <Gap />
 
       <ValueStackSection onRegister={openModal} />
       <Gap />

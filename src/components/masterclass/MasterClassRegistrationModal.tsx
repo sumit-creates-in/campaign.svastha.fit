@@ -18,6 +18,15 @@ const GOALS = [
   "Reverse a health condition",
 ];
 
+/**
+ * What the button says, when it differs from the saved value (8 Dec 2026: no
+ * cure wording on the page). The saved goal stays "Reverse a health condition"
+ * so the CRM and automator steps that read it keep working.
+ */
+const GOAL_LABELS: Record<string, string> = {
+  "Reverse a health condition": "Feel healthier and more energetic",
+};
+
 const CONDITION_OPTIONS = [
   "PCOS / PCOD",
   "Thyroid",
@@ -364,7 +373,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
                         : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
                       }`}
                   >
-                    {option}
+                    {GOAL_LABELS[option] ?? option}
                   </button>
                 ))}
               </div>

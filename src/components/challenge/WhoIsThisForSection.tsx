@@ -2,8 +2,14 @@ import { motion } from "framer-motion";
 import { SectionTitle } from "./SectionTitle";
 import { Frown, Scale, Cookie, Activity, Plus, Scale as Balance, Briefcase, Home, Users } from "lucide-react";
 
-export const WhoIsThisForSection = ({ clean = false }: { clean?: boolean } = {}) => {
-  const audiences = [
+/** Health-condition tiles; `noHealth` leaves them out (Master Class page, 8 Dec 2026). */
+const HEALTH_TITLES = ["Gut Issues", "Chronic Diseases", "Hormonal Imbalance"];
+
+export const WhoIsThisForSection = ({
+  clean = false,
+  noHealth = false,
+}: { clean?: boolean; noHealth?: boolean } = {}) => {
+  const allAudiences = [
     {
       icon: Frown,
       title: "Tried Losing Weight but Failed",
@@ -41,6 +47,9 @@ export const WhoIsThisForSection = ({ clean = false }: { clean?: boolean } = {})
       title: "For Parents",
     },
   ];
+  const audiences = noHealth
+    ? allAudiences.filter((a) => !HEALTH_TITLES.includes(a.title))
+    : allAudiences;
 
   return (
     <section className="py-20 px-4 bg-white">
