@@ -42,7 +42,7 @@ function calendarUrl() {
   const fmt = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: `${MASTERCLASS.name} — ${MASTERCLASS.subtitle}`,
+    text: MASTERCLASS.name,
     dates: `${fmt(start)}/${fmt(end)}`,
     details:
       "Live on Zoom with Sumit Sharma. The Zoom link comes on WhatsApp and email 15 minutes before the class.",
@@ -64,7 +64,7 @@ const MasterClassConfirmed = () => {
   }, []);
 
   useMeta({
-    title: `You're registered — ${MASTERCLASS.name} ${MASTERCLASS.subtitle}`,
+    title: `You're registered — ${MASTERCLASS.name}`,
     description: `Your seat is confirmed for ${MASTERCLASS.dateLabel} at ${MASTERCLASS.timeLabel}. Join the WhatsApp group now. Your Zoom link comes on WhatsApp and email 15 minutes before the class.`,
   });
 
@@ -160,7 +160,7 @@ const MasterClassConfirmed = () => {
           >
             <div className="bg-gray-900 px-5 py-4 text-center">
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-400">
-                {MASTERCLASS.eventName}
+                🎉 {MASTERCLASS.tag}
               </p>
               <p className="mt-0.5 text-base font-bold text-white md:text-lg">
                 {MASTERCLASS.name}

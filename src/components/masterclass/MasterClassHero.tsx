@@ -3,10 +3,13 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Video, Languages, Hourglass } from "lucide-react";
 import { MASTERCLASS, PRICING } from "@/config/masterclass";
+import { StandoutVideo } from "./StandoutVideo";
 
-// Self-hosted intro (re-edited 8 Dec 2026, no 21-day mentions).
-const INTRO_VIDEO = "/videos/mc-intro-no21day-web.mp4";
-const INTRO_POSTER = "/videos/mc-intro-no21day-poster.jpg";
+// 9 Dec 2026 (Sumit): Kirti's review leads the page; the intro moved to
+// IntroVideoSection, right under the hero.
+const KIRTI_VIDEO = "/videos/kirti-13kg.mp4";
+/** No before/after picture: the member and the coach only (Meta review). */
+const KIRTI_COVER = "/videos/kirti-story-cover.jpg";
 
 interface Props {
   onRegister: () => void;
@@ -43,7 +46,6 @@ const DETAILS = [
 
 export const MasterClassHero = ({ onRegister }: Props) => {
   const countdown = useCountdown(MASTERCLASS.startsAt);
-  const [played, setPlayed] = useState(false);
 
   return (
     <section className="bg-white px-4 pb-16 pt-6 md:pb-24 md:pt-10">
@@ -90,24 +92,29 @@ export const MasterClassHero = ({ onRegister }: Props) => {
           transition={{ duration: 0.5, delay: 0.15 }}
           className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border-2 border-emerald-500 bg-gradient-to-r from-emerald-600 to-green-600 px-5 pb-9 pt-4 text-center shadow-lg md:pb-10"
         >
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-emerald-100 md:text-base">
-            {MASTERCLASS.eventName}
-          </p>
-          <p className="mt-1 text-2xl font-extrabold leading-tight text-white md:text-3xl">
+          {/* 9 Dec 2026: "New Year" is a tag; the name says Master Class once. */}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.15em] text-emerald-700 shadow md:text-sm">
+            🎉 {MASTERCLASS.tag}
+          </span>
+          <p className="mt-2 text-[26px] font-extrabold leading-tight text-white md:text-4xl">
             {MASTERCLASS.name}
           </p>
         </motion.div>
 
-        {/* Pinned to the bottom edge of the event box. No result promise here
-            (8 Dec 2026): Meta also reviews the page the ad opens. */}
+        {/* Pinned to the bottom edge of the event box. No kg or time frame here
+            (8 Dec 2026): Meta also reviews the page the ad opens. 9 Dec 2026
+            (Sumit): "Home Food + Yoga" made people think yoga is a must, so
+            the line is about the food only. */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4, delay: 0.3 }}
-          className="relative z-10 -mt-5 text-center"
+          className="relative z-10 -mt-5 px-2 text-center"
         >
-          <span className="inline-block rounded-full bg-yellow-300 px-7 py-2.5 text-2xl font-extrabold uppercase tracking-wide text-gray-900 shadow-xl ring-4 ring-white md:px-10 md:py-3 md:text-4xl">
-            Home Food + Yoga
+          <span className="inline-block rounded-3xl bg-yellow-300 px-6 py-2.5 text-xl font-extrabold uppercase leading-tight tracking-wide text-gray-900 shadow-xl ring-4 ring-white md:px-10 md:py-3 md:text-3xl">
+            <span className="whitespace-nowrap">Eat Dal Chawal,</span>{" "}
+            <span className="whitespace-nowrap">Roti Sabzi</span>
+            <span className="mt-0.5 block text-lg text-emerald-700 md:text-2xl">&amp; Lose Weight</span>
           </span>
         </motion.div>
 
@@ -120,35 +127,18 @@ export const MasterClassHero = ({ onRegister }: Props) => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="order-first w-full lg:order-last"
           >
-            {/*
-              8 Dec 2026: the old YouTube intro (KyVBhvfzolQ) said "21 Day" in
-              its title and speech. Sunday sells only the 12-week plans, so this
-              is a re-edit of it with every 21-day mention removed, hosted here
-              (no YouTube title bar). Tap to play: never autoplay with sound.
-            */}
-            <div
-              className="relative w-full overflow-hidden rounded-2xl border-4 border-emerald-100 bg-black shadow-2xl"
-              style={{ paddingBottom: "56.25%" }}
-            >
-              <video
-                className="absolute inset-0 h-full w-full bg-black object-contain"
-                src={INTRO_VIDEO}
-                poster={INTRO_POSTER}
-                title="Master Class intro with Sumit Sharma"
-                controls
-                playsInline
-                preload="metadata"
-                onPlay={() => setPlayed(true)}
-              />
-              {/* Name tag sits at the top so it never covers the player controls;
-                  it goes away once the video starts. */}
-              {!played && (
-                <div className="pointer-events-none absolute left-3 top-3 rounded-lg bg-white/90 px-3 py-1.5 text-left shadow">
-                  <p className="text-sm font-bold text-gray-900">Live with Sumit Sharma</p>
-                  <p className="text-xs text-gray-600">Yoga &amp; Nutrition Coach</p>
-                </div>
-              )}
-            </div>
+            {/* 9 Dec 2026 (Sumit): Kirti's review leads; the intro is the next section. */}
+            <StandoutVideo
+              src={KIRTI_VIDEO}
+              poster={KIRTI_COVER}
+              posterFit="contain"
+              tag="Member review · 1:17 🔊"
+              caption="Kirti lost 13 kg with home food"
+              captionSub="Hear it in her own words"
+              title="Kirti lost 13 kg – member review"
+              trackPrefix="KirtiVideo"
+              page="masterclass-hero"
+            />
           </motion.div>
 
           <motion.div

@@ -130,7 +130,7 @@ const MasterClassOffer = () => {
       {/* ── Event bar ─────────────────────────────────────────────────────── */}
       <div className="bg-gray-950 px-4 py-3 text-center">
         <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gray-400">
-          {MASTERCLASS.eventName}
+          🎉 {MASTERCLASS.tag}
         </p>
         <p className="mt-0.5 text-sm font-bold text-white md:text-base">
           {MASTERCLASS.name}

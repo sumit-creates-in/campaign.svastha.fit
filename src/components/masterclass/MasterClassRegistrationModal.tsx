@@ -253,7 +253,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
               {MASTERCLASS.name}
             </h2>
             <p className="text-sm font-semibold text-gray-600">
-              {MASTERCLASS.subtitle}
+              🎉 {MASTERCLASS.tag} · Live with Sumit Sharma
             </p>
             <p className="mt-2 text-sm text-gray-600">
               {MASTERCLASS.dateLabel} · {MASTERCLASS.timeLabel}

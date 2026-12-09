@@ -106,7 +106,11 @@ const SESSION = currentSession();
 export const MASTERCLASS = {
   // Until 8 Dec 2026: "Ultimate 21 Day Weight Loss Challenge". From 13 Dec the
   // class pitches the 12-week plans (Sumit, 8 Dec), so the event has its own name.
-  name: "New Year Weight Loss Master Class",
+  // 9 Dec 2026 (Sumit): just "Weight Loss Master Class"; "New Year" is a tag
+  // next to the name, so "Master Class" no longer shows twice in the hero.
+  name: "Weight Loss Master Class",
+  /** Small tag shown on the event-name banner. */
+  tag: "New Year",
   subtitle: "Master Class",
   /** Shown as the event-name banner under the headline. */
   eventName: "MASTER CLASS",
@@ -250,7 +254,7 @@ export const SOCIAL = {
 export const WHATSAPP_GROUP_URL = SESSION.whatsappGroupUrl;
 
 export const CHAT_MESSAGE =
-  "Hi, I want to know more about the New Year Weight Loss Master Class.";
+  "Hi, I want to know more about the Weight Loss Master Class.";
 
 // ─── The offer ────────────────────────────────────────────────────────────────
 /**

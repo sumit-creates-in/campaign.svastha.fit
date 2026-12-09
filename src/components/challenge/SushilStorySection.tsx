@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Play } from "lucide-react";
 import { SectionTitle } from "./SectionTitle";
+import { StandoutVideo } from "@/components/masterclass/StandoutVideo";
 
 /**
  * Sushil's 40 kg story (Sumit approved the video 28 Nov 2026).
@@ -42,9 +43,11 @@ interface Props {
   eyebrow?: string;
   /** Hide the before/after numbers, picture and preview loop (Meta review). */
   noBeforeAfter?: boolean;
+  /** Master Class page (9 Dec 2026): the same eye-catching player as Kirti and the intro. */
+  standout?: boolean;
 }
 
-export const SushilStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "Member story", noBeforeAfter = false }: Props) => {
+export const SushilStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "Member story", noBeforeAfter = false, standout = false }: Props) => {
   const [full, setFull] = useState(false);
   const [near, setNear] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -112,6 +115,28 @@ export const SushilStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "M
         </div>
         )}
 
+        {standout ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="mx-auto max-w-3xl"
+          >
+            <StandoutVideo
+              src={FULL}
+              poster={noBeforeAfter ? COVER : POSTER}
+              posterFit={noBeforeAfter ? "contain" : "cover"}
+              tag="Member review · 1:19 🔊"
+              caption="Sushil lost 40 kg with home food"
+              captionSub="Hear it in his own words"
+              title="Sushil lost 40 kg – member review"
+              frameClass="ring-emerald-400 shadow-[0_0_40px_rgba(52,211,153,0.55)]"
+              trackPrefix="SushilVideo"
+              page={page}
+            />
+          </motion.div>
+        ) : (
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -182,6 +207,7 @@ export const SushilStorySection = ({ page, ctaText, onCta, ctaNote, eyebrow = "M
             </button>
           )}
         </motion.div>
+        )}
 
         {/* His own words */}
         <div className="mx-auto mt-6 grid max-w-3xl grid-cols-1 gap-3 md:grid-cols-3">

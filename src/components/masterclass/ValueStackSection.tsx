@@ -52,7 +52,7 @@ export const ValueStackSection = ({ onRegister }: Props) => (
             {MASTERCLASS.name}
           </h3>
           <p className="text-sm font-semibold opacity-95">
-            {MASTERCLASS.subtitle}
+            🎉 {MASTERCLASS.tag} · Live with Sumit Sharma
           </p>
           <p className="mt-1.5 text-xs opacity-90">
             {MASTERCLASS.dateLabel} · {MASTERCLASS.timeLabel}

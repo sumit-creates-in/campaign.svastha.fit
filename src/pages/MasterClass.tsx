@@ -19,7 +19,8 @@ import {
 } from "@/components/masterclass/PersonalizedLeadModal";
 import { FreeConsultationModal } from "@/components/masterclass/FreeConsultationModal";
 import { SushilStorySection } from "@/components/challenge/SushilStorySection";
-import { KirtiStorySection } from "@/components/challenge/KirtiStorySection";
+import { IntroVideoSection } from "@/components/masterclass/IntroVideoSection";
+import { BeforeAfterStrip } from "@/components/masterclass/BeforeAfterStrip";
 
 import {
   JyotiTestimonialSection,
@@ -141,9 +142,9 @@ const MasterClass = () => {
   const isModalOpen = overlay !== null;
 
   useMeta({
-    title: `${MASTERCLASS.name} — ${MASTERCLASS.subtitle} | ${MASTERCLASS.dateLabel}`,
+    title: `${MASTERCLASS.tag} ${MASTERCLASS.name} | ${MASTERCLASS.dateLabel}`,
     description: `Live 90-minute Master Class with Sumit Sharma on ${MASTERCLASS.dateLabel}, ${MASTERCLASS.timeLabel}. The 5 Golden Rules, the right way to fast, and the Indian diet & fasting plan. ${PRICING.price} only.`,
-    ogTitle: `${MASTERCLASS.name} — ${MASTERCLASS.subtitle}`,
+    ogTitle: `${MASTERCLASS.tag} ${MASTERCLASS.name} with Sumit Sharma`,
     ogDescription: `${MASTERCLASS.dateLabel} · ${MASTERCLASS.timeLabel} · Live on Zoom. Learn the 5 Golden Rules and the Indian diet & fasting plan. ${PRICING.price} only.`,
     // Absolute URL from /public so WhatsApp and Facebook can actually resolve
     // it — the challenge page points at a /src/assets/ path that 404s once built.
@@ -153,18 +154,22 @@ const MasterClass = () => {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-white pb-24 md:pb-20">
+      {/* 9 Dec 2026 (Sumit): before/after photos back, first thing on the page.
+          (Removed 8 Dec for Meta's landing-page review; Sumit's call to return them.) */}
+      <BeforeAfterStrip />
       <MasterClassHero onRegister={openModal} />
 
-      {/* Proof first: Sushil's 40 kg story (Sumit approved 28 Nov 2026) */}
-      <SushilStorySection page="masterclass" noBeforeAfter ctaText={`Reserve My Seat — ${PRICING.price}`} onCta={openModal} />
+      {/* 9 Dec 2026 (Sumit): Kirti's review now leads in the hero; then the
+          intro, then Sushil's 40 kg story (approved 28 Nov 2026). */}
+      <IntroVideoSection ctaText={`Reserve My Seat — ${PRICING.price}`} onCta={openModal} />
+      <Gap />
+
+      <SushilStorySection page="masterclass" noBeforeAfter standout ctaText={`Reserve My Seat — ${PRICING.price}`} onCta={openModal} />
       <Gap />
 
       <AgendaSection onRegister={openModal} />
       <Gap />
 
-      {/* Kirti's 13 kg story (Sumit approved 1 Dec 2026) */}
-      <KirtiStorySection page="masterclass" noBeforeAfter ctaText={`Reserve My Seat — ${PRICING.price}`} onCta={openModal} />
-      <Gap />
 
       {/*
         Meta reviews the page an ad opens (8 Dec 2026): no kg with a time frame,
