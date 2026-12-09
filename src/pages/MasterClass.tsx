@@ -20,7 +20,6 @@ import {
 import { FreeConsultationModal } from "@/components/masterclass/FreeConsultationModal";
 import { SushilStorySection } from "@/components/challenge/SushilStorySection";
 import { IntroVideoSection } from "@/components/masterclass/IntroVideoSection";
-import { BeforeAfterStrip } from "@/components/masterclass/BeforeAfterStrip";
 
 import {
   JyotiTestimonialSection,
@@ -154,9 +153,6 @@ const MasterClass = () => {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-white pb-24 md:pb-20">
-      {/* 9 Dec 2026 (Sumit): before/after photos back, first thing on the page.
-          (Removed 8 Dec for Meta's landing-page review; Sumit's call to return them.) */}
-      <BeforeAfterStrip />
       <MasterClassHero onRegister={openModal} />
 
       {/* 9 Dec 2026 (Sumit): Kirti's review now leads in the hero; then the

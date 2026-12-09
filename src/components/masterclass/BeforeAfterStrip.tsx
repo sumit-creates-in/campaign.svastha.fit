@@ -1,20 +1,22 @@
+import { useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { memberPhotoTransformations, type Transformation } from "@/components/challenge/TransformationsSection";
 
 /**
- * Before/after photos at the very top of /masterclass (Sumit, 9 Dec 2026:
- * "place them on the top so the viewer sees them as soon as they land").
+ * Before/after photos right under the hero headline (Sumit, 9 Dec 2026). They
+ * replace the "In 90 minutes…" line. No auto-scroll: the visitor swipes, with a
+ * hint that hides after the first swipe.
  * Only members who allowed social-media sharing in the app
- * (`memberPhotoTransformations`); names, photos and kg only — no quotes, so
- * no time frames or health claims can slip in. Slides by itself (CSS only),
- * pauses while touched or hovered.
+ * (`memberPhotoTransformations`); names, photos and kg only — no quotes, so no
+ * time frames or health claims can slip in.
  */
 
 const kgLost = (t: Transformation) =>
   t.beforeWeight && t.afterWeight ? +(t.beforeWeight - t.afterWeight).toFixed(1) : null;
 
 const Card = ({ t, eager }: { t: Transformation; eager: boolean }) => (
-  <div className="w-[210px] flex-shrink-0 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md md:w-[240px]">
-    <div className="grid h-40 grid-cols-2 md:h-48">
+  <div className="w-[230px] flex-shrink-0 snap-start overflow-hidden rounded-2xl border border-gray-100 bg-white text-left shadow-md md:w-[250px]">
+    <div className="grid h-44 grid-cols-2 md:h-48">
       <div className="relative overflow-hidden">
         <img
           src={t.beforeImage}
@@ -51,26 +53,47 @@ const Card = ({ t, eager }: { t: Transformation; eager: boolean }) => (
 
 export const BeforeAfterStrip = () => {
   const list = memberPhotoTransformations;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [swiped, setSwiped] = useState(false);
   if (!list.length) return null;
 
+  const nudge = () => scrollRef.current?.scrollBy({ left: 240, behavior: "smooth" });
+
   return (
-    <section className="bg-gradient-to-b from-emerald-50 to-white pb-4 pt-4 md:pt-6" aria-label="Member before and after photos">
+    <div className="mt-5" aria-label="Member before and after photos">
       <style>{`
-        @keyframes ba-strip-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        .ba-strip-track { animation: ba-strip-slide ${list.length * 7}s linear infinite; }
-        .ba-strip:hover .ba-strip-track, .ba-strip:active .ba-strip-track { animation-play-state: paused; }
-        @media (prefers-reduced-motion: reduce) { .ba-strip-track { animation: none; } }
+        @keyframes ba-hint { 0%,100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+        .ba-hint-arrow { animation: ba-hint 1.2s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .ba-hint-arrow { animation: none; } }
       `}</style>
-      <p className="mb-3 px-4 text-center text-sm font-extrabold uppercase tracking-wider text-emerald-700 md:text-base">
-        Real members · Real results 👇
-      </p>
-      <div className="ba-strip overflow-hidden">
-        <div className="ba-strip-track flex w-max gap-3 px-3 md:gap-4">
-          {[...list, ...list].map((t, i) => (
-            <Card key={`${t.name}-${i}`} t={t} eager={i < 3} />
-          ))}
-        </div>
+      <div className="flex items-center justify-between gap-2 px-1">
+        <p className="whitespace-nowrap text-[11px] font-extrabold uppercase tracking-normal text-emerald-700 md:text-sm">
+          Real members, real results
+        </p>
+        <button
+          type="button"
+          onClick={nudge}
+          className={`no-heartbeat inline-flex flex-shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white shadow transition-opacity md:text-sm ${swiped ? "opacity-60" : "opacity-100"}`}
+          aria-label="See more before and after photos"
+        >
+          Swipe for more
+          <ChevronRight className="ba-hint-arrow h-4 w-4" />
+        </button>
       </div>
-    </section>
+      <div
+        ref={scrollRef}
+        onScroll={(e) => {
+          if (!swiped && e.currentTarget.scrollLeft > 20) setSwiped(true);
+        }}
+        className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+      >
+        {list.map((t, i) => (
+          <Card key={t.name} t={t} eager={i < 3} />
+        ))}
+      </div>
+      <p className="mt-1 text-center text-[11px] text-gray-500">
+        {list.length} members · swipe left to see all →
+      </p>
+    </div>
   );
 };

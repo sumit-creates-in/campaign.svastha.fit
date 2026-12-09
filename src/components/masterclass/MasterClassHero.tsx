@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Video, Languages, Hourglass } from "lucide-react";
 import { MASTERCLASS, PRICING } from "@/config/masterclass";
 import { StandoutVideo } from "./StandoutVideo";
+import { BeforeAfterStrip } from "./BeforeAfterStrip";
 
 // 9 Dec 2026 (Sumit): Kirti's review leads the page; the intro moved to
 // IntroVideoSection, right under the hero.
@@ -79,10 +80,10 @@ export const MasterClassHero = ({ onRegister }: Props) => {
               Here&apos;s the Plan.
             </span>
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-gray-600 md:text-lg">
-            In 90 minutes I&apos;ll walk you through the whole plan — built on
-            daal, chawal, roti and sabji. No supplements. No starving. No gym.
-          </p>
+          {/* 9 Dec 2026 (Sumit): before/after photos replace the "In 90 minutes…"
+              line. (Removed 8 Dec for Meta's landing-page review; Sumit's call
+              to bring them back.) */}
+          <BeforeAfterStrip />
         </motion.div>
 
         {/* Event name — the thing they are actually registering for */}

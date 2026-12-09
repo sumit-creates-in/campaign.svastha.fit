@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, Loader2, ShieldCheck, AlertCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MASTERCLASS, PRICING, buildRazorpayUrl } from "@/config/masterclass";
@@ -55,6 +55,21 @@ function trackPixel(event: string, data?: Record<string, unknown>) {
   }
 }
 
+/**
+ * 9 Dec 2026 (Sumit): see where people drop between "Reserve" and paying.
+ * MCFormOpen (form shown) → MCFormStart (typed anything) → MCFormError (pressed
+ * the button with something missing) → Lead/InitiateCheckout (sent to Razorpay),
+ * or MCFormClose (closed it without going to pay).
+ */
+function trackCustom(event: string, data?: Record<string, unknown>) {
+  try {
+    const fbq = (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
+    if (typeof fbq === "function") fbq("trackCustom", event, data);
+  } catch {
+    /* tracking must never block the user */
+  }
+}
+
 export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -68,8 +83,28 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
   const phoneRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const goalRef = useRef<HTMLDivElement>(null);
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    startedRef.current = false;
+    trackCustom("MCFormOpen", { page: "masterclass" });
+  }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const markStarted = () => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    trackCustom("MCFormStart", { page: "masterclass" });
+  };
+
+  const handleClose = () => {
+    if (!isSubmitting) {
+      trackCustom("MCFormClose", { page: "masterclass", started: startedRef.current });
+    }
+    onClose();
+  };
 
   const toggleCondition = (value: string) => {
     setConditions((prev) => {
@@ -113,6 +148,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
 
     if (Object.keys(found).length > 0) {
       setErrors(found);
+      trackCustom("MCFormError", { page: "masterclass", fields: Object.keys(found).join(",") });
       // Take them straight to the first thing that needs fixing.
       const target = found.name
         ? nameRef.current
@@ -228,7 +264,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-3 backdrop-blur-sm md:items-center md:p-4">
       <div className="relative my-4 w-full max-w-md rounded-2xl bg-white shadow-2xl">
         <button
-          onClick={onClose}
+          onClick={handleClose}
           className="absolute right-3 top-3 z-10 text-gray-500 transition-colors hover:text-gray-900"
           aria-label="Close"
         >
@@ -269,7 +305,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <form onSubmit={handleSubmit} onInput={markStarted} onClick={markStarted} noValidate className="space-y-4">
             <div>
               <label htmlFor="mc-name" className="mb-1.5 block text-xs font-semibold text-gray-700">
                 Your name <span className="text-red-500">*</span>
