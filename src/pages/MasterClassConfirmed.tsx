@@ -27,8 +27,10 @@ function trackPurchase() {
         currency: "INR",
         content_name: "Master Class Registration",
       };
+      // Only with the payment id (Sumit, 9 Dec 2026): the Razorpay webhook already sends every seat to Meta
+      // from the server with event_id = payment id. A browser Purchase without that id can't be merged with
+      // it, so Meta counted those seats twice (10 for 6 real seats on 8-9 Dec).
       if (pid) fbq("track", "Purchase", data, { eventID: pid });
-      else fbq("track", "Purchase", data);
     }
   } catch {
     /* tracking must never break the page */
