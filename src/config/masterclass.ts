@@ -22,6 +22,11 @@ export interface MasterClassSession {
   /** Optional — defaults to "9:30 AM IST" (the Sunday-morning slot). */
   timeLabel?: string;
   whatsappGroupUrl: string;
+  /**
+   * Optional (ISO 8601, IST). The date shows in Register only from this moment,
+   * so a push can go live early and the date appears by itself.
+   */
+  bookableFrom?: string;
 }
 
 export const SESSIONS: readonly MasterClassSession[] = [
@@ -95,6 +100,16 @@ export const SESSIONS: readonly MasterClassSession[] = [
     timeLabel: "7:30 PM IST",
     whatsappGroupUrl: "https://chat.whatsapp.com/LiyfGLCmkNv0QygcGcw4L2",
   },
+  {
+    // Sunday-morning Master Class (Sumit, 10 Dec 2026): offered in Register
+    // next to Wed 16 Dec once the Sun 13 Dec class is over. Own WhatsApp group.
+    // The time lives only in startsAt + timeLabel below.
+    startsAt: "2026-12-20T09:30:00+05:30",
+    dateLabel: "Sunday, 20 December 2026",
+    timeLabel: "9:30 AM IST",
+    whatsappGroupUrl: "https://chat.whatsapp.com/HmD39skcVoyEPVmZORnX6E",
+    bookableFrom: "2026-12-13T12:30:00+05:30",
+  },
 ];
 
 /** How long after the start a session still counts as the current one. */
@@ -116,7 +131,11 @@ const SESSION = currentSession();
  * cut-off as the rollover, so a class stays bookable until an hour in.
  */
 export function openSessions(now: number = Date.now()): MasterClassSession[] {
-  const open = SESSIONS.filter((s) => now < new Date(s.startsAt).getTime() + ROLLOVER_AFTER_MS);
+  const open = SESSIONS.filter(
+    (s) =>
+      now < new Date(s.startsAt).getTime() + ROLLOVER_AFTER_MS &&
+      (!s.bookableFrom || now >= new Date(s.bookableFrom).getTime()),
+  );
   return open.length ? open : [SESSIONS[SESSIONS.length - 1]];
 }
 
