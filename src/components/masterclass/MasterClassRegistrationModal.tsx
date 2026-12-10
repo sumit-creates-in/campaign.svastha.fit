@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, Loader2, ShieldCheck, AlertCircle, ArrowLeft, CalendarDays } from "lucide-react";
+import { X, Loader2, ShieldCheck, AlertCircle, ArrowLeft, ArrowRight, CalendarDays, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   MASTERCLASS,
@@ -44,6 +44,14 @@ const CONDITION_OPTIONS = [
   "Joint Pain",
   "None of these",
 ];
+
+type Step = "date" | "goal" | "details";
+
+const STEP_TITLES: Record<Step, string> = {
+  date: "When will you join?",
+  goal: "What is your goal?",
+  details: "Where should we send your Zoom link?",
+};
 
 type FieldErrors = {
   session?: string;
@@ -94,20 +102,33 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // 10 Dec 2026 (Sumit): the one long form was too long on a phone. Now short
+  // steps, one question each: date (only when there is a choice) → goal → details.
+  const steps: Step[] = sessions.length > 1 ? ["date", "goal", "details"] : ["goal", "details"];
+  const [stepIndex, setStepIndex] = useState(0);
+  const step = steps[Math.min(stepIndex, steps.length - 1)];
+
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
-  const goalRef = useRef<HTMLDivElement>(null);
-  const sessionRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
 
   useEffect(() => {
     if (!isOpen) return;
     startedRef.current = false;
+    setStepIndex(0);
     trackCustom("MCFormOpen", { page: "masterclass" });
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const goToStep = (index: number) => {
+    setStepIndex(index);
+    trackCustom("MCFormStep", { page: "masterclass", step: steps[index] });
+    if (steps[index] === "details") setTimeout(() => nameRef.current?.focus(), 250);
+  };
+  const next = () => goToStep(Math.min(stepIndex + 1, steps.length - 1));
+  const back = () => goToStep(Math.max(stepIndex - 1, 0));
 
   const markStarted = () => {
     if (startedRef.current) return;
@@ -167,17 +188,17 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
       setErrors(found);
       trackCustom("MCFormError", { page: "masterclass", fields: Object.keys(found).join(",") });
       // Take them straight to the first thing that needs fixing.
-      const target = found.session
-        ? sessionRef.current
-        : found.name
-        ? nameRef.current
-        : found.phone
-          ? phoneRef.current
-          : found.email
-            ? emailRef.current
-            : goalRef.current;
+      if (found.session && steps.includes("date")) {
+        setStepIndex(steps.indexOf("date"));
+        return;
+      }
+      if (found.goal) {
+        setStepIndex(steps.indexOf("goal"));
+        return;
+      }
+      const target = found.name ? nameRef.current : found.phone ? phoneRef.current : emailRef.current;
       target?.scrollIntoView({ behavior: "smooth", block: "center" });
-      if (target instanceof HTMLInputElement) setTimeout(() => target.focus(), 300);
+      setTimeout(() => target?.focus(), 300);
       return;
     }
 
@@ -283,59 +304,84 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
     </p>
   );
 
+  const dayTime = chosen ? shortSessionLabel(chosen).split(" · ") : [];
+  const goalLabel = goal ? GOAL_LABELS[goal] ?? goal : "";
+  const optionClass = (picked: boolean, hasError?: boolean) =>
+    `no-heartbeat w-full rounded-2xl border-2 text-left transition-all active:scale-[0.98] ${picked
+      ? "border-emerald-500 bg-emerald-50 text-emerald-900 shadow-sm"
+      : hasError
+        ? "border-red-300 bg-red-50 text-gray-800"
+        : "border-gray-200 bg-white text-gray-800 hover:border-emerald-300"
+    }`;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-3 backdrop-blur-sm md:items-center md:p-4">
-      <div className="relative my-4 w-full max-w-md rounded-2xl bg-white shadow-2xl">
-        <button
-          onClick={handleClose}
-          className="absolute right-3 top-3 z-10 text-gray-500 transition-colors hover:text-gray-900"
-          aria-label="Close"
-        >
-          <X className="h-5 w-5" strokeWidth={2} />
-        </button>
-
-        <div className="px-5 py-6 md:px-7 md:py-7">
-          {onBack && (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
+      <div className="relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+        {/* Header: always small, so the question fits on one phone screen */}
+        <div className="border-b border-gray-100 px-5 pb-3 pt-4">
+          <div className="flex items-center justify-between gap-3">
+            {stepIndex > 0 ? (
+              <button
+                type="button"
+                onClick={back}
+                className="no-heartbeat inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-gray-900"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Back
+              </button>
+            ) : onBack ? (
+              <button
+                type="button"
+                onClick={onBack}
+                className="no-heartbeat inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-gray-900"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Back to options
+              </button>
+            ) : (
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">
+                Reserve your seat · {PRICING.price}
+              </span>
+            )}
             <button
-              type="button"
-              onClick={onBack}
-              className="no-heartbeat mb-2 inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-gray-900"
+              onClick={handleClose}
+              className="text-gray-400 transition-colors hover:text-gray-900"
+              aria-label="Close"
             >
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to options
+              <X className="h-5 w-5" strokeWidth={2} />
             </button>
-          )}
-          <div className="mb-5 text-center">
-            <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-600">
-              Reserve your seat
-            </p>
-            <h2 className="text-lg font-bold leading-snug text-gray-900 md:text-xl">
-              {MASTERCLASS.name}
-            </h2>
-            <p className="text-sm font-semibold text-gray-600">
-              🎉 {MASTERCLASS.tag} · Live with Sumit Sharma
-            </p>
-            <p className="mt-2 text-sm text-gray-600">
-              {MASTERCLASS.durationLabel} · {MASTERCLASS.platformLabel} · {MASTERCLASS.languageLabel}
-            </p>
           </div>
-
-          {Object.keys(errors).length > 0 && (
-            <div className="mb-4 flex items-start gap-2 rounded-xl border-2 border-red-200 bg-red-50 px-3.5 py-2.5">
-              <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
-              <p className="text-xs font-medium text-red-700">
-                Please complete the highlighted {Object.keys(errors).length === 1 ? "field" : "fields"} below.
-              </p>
+          <p className="mt-2 text-sm font-semibold text-gray-900">
+            {MASTERCLASS.name} <span className="font-normal text-gray-500">· Live with Sumit Sharma</span>
+          </p>
+          <div className="mt-2.5 flex items-center gap-2">
+            <div className="flex flex-1 gap-1.5">
+              {steps.map((s, i) => (
+                <span
+                  key={s}
+                  className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i <= stepIndex ? "bg-emerald-500" : "bg-gray-200"}`}
+                />
+              ))}
             </div>
-          )}
+            <span className="text-[11px] font-semibold text-gray-500">
+              Step {stepIndex + 1} of {steps.length}
+            </span>
+          </div>
+        </div>
 
-          <form onSubmit={handleSubmit} onInput={markStarted} onClick={markStarted} noValidate className="space-y-4">
-            <div ref={sessionRef}>
-              <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
-                <CalendarDays className="h-3.5 w-3.5 text-emerald-600" />
-                {sessions.length > 1 ? "Choose your date" : "Your Master Class"}{" "}
-                <span className="text-red-500">*</span>
+        <form
+          onSubmit={handleSubmit}
+          onInput={markStarted}
+          onClick={markStarted}
+          noValidate
+          className="flex-1 overflow-y-auto px-5 pb-5 pt-4"
+        >
+          <h3 className="mb-1 text-xl font-bold leading-snug text-gray-900">{STEP_TITLES[step]}</h3>
+
+          {step === "date" && (
+            <div key="date" className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <p className="mb-4 text-sm text-gray-500">
+                {MASTERCLASS.durationLabel} · {MASTERCLASS.platformLabel} · {MASTERCLASS.languageLabel}
               </p>
-              <div className={`grid gap-2 ${sessions.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+              <div className="space-y-3">
                 {sessions.map((option) => {
                   const [day, time] = shortSessionLabel(option).split(" · ");
                   const picked = option.startsAt === sessionIso;
@@ -343,141 +389,54 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
                     <button
                       key={option.startsAt}
                       type="button"
+                      aria-pressed={picked}
                       onClick={() => {
                         setSessionIso(option.startsAt);
                         clearError("session");
+                        setTimeout(next, 220);
                       }}
-                      aria-pressed={picked}
-                      className={`no-heartbeat rounded-xl border-2 px-2.5 py-2.5 text-center transition-all ${picked
-                        ? "border-emerald-500 bg-emerald-50 text-emerald-800"
-                        : errors.session
-                          ? "border-red-300 bg-red-50 text-gray-700"
-                          : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
-                        }`}
+                      className={`${optionClass(picked, !!errors.session)} flex items-center gap-3 px-4 py-4`}
                     >
-                      <span className="block text-sm font-bold">{day}</span>
-                      <span className="block text-xs font-medium">{time}</span>
+                      <CalendarDays className="h-6 w-6 flex-shrink-0 text-emerald-600" />
+                      <span className="flex-1">
+                        <span className="block text-base font-bold">{day}</span>
+                        <span className="block text-sm text-gray-600">{time}</span>
+                      </span>
+                      <ArrowRight className="h-5 w-5 text-gray-400" />
                     </button>
                   );
                 })}
               </div>
               {errors.session && <ErrorText>{errors.session}</ErrorText>}
-            </div>
-
-            <div>
-              <label htmlFor="mc-name" className="mb-1.5 block text-xs font-semibold text-gray-700">
-                Your name <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="mc-name"
-                ref={nameRef}
-                type="text"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  clearError("name");
-                }}
-                autoComplete="name"
-                placeholder="Full name"
-                aria-invalid={!!errors.name}
-                className={fieldClass(!!errors.name)}
-              />
-              {errors.name && <ErrorText>{errors.name}</ErrorText>}
-            </div>
-
-            <div>
-              <label htmlFor="mc-phone" className="mb-1.5 block text-xs font-semibold text-gray-700">
-                WhatsApp number <span className="text-red-500">*</span>
-              </label>
-              <div
-                className={`flex items-stretch overflow-hidden rounded-xl border-2 transition-colors ${errors.phone
-                  ? "border-red-400 bg-red-50 focus-within:border-red-500"
-                  : "border-gray-200 focus-within:border-emerald-500"
-                  }`}
-              >
-                <span
-                  className={`flex items-center border-r-2 px-3 text-base font-medium text-gray-600 ${errors.phone ? "border-red-400 bg-red-100/60" : "border-gray-200 bg-gray-50"
-                    }`}
-                >
-                  🇮🇳 +91
-                </span>
-                <input
-                  id="mc-phone"
-                  ref={phoneRef}
-                  type="tel"
-                  inputMode="numeric"
-                  value={phone}
-                  onChange={(e) => {
-                    setPhone(e.target.value.replace(/\D/g, "").slice(0, 10));
-                    clearError("phone");
-                  }}
-                  autoComplete="tel"
-                  placeholder="10-digit number"
-                  aria-invalid={!!errors.phone}
-                  className="w-full bg-transparent px-3.5 py-2.5 text-base text-gray-900 outline-none"
-                />
-              </div>
-              {errors.phone ? (
-                <ErrorText>{errors.phone}</ErrorText>
-              ) : (
-                <p className="mt-1 text-[11px] text-gray-500">
-                  Your Zoom link comes here 15 minutes before the class — please use your WhatsApp number.
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="mc-email" className="mb-1.5 block text-xs font-semibold text-gray-700">
-                Email <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="mc-email"
-                ref={emailRef}
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  clearError("email");
-                }}
-                autoComplete="email"
-                placeholder="you@example.com"
-                aria-invalid={!!errors.email}
-                className={fieldClass(!!errors.email)}
-              />
-              {errors.email && <ErrorText>{errors.email}</ErrorText>}
-            </div>
-
-            <div ref={goalRef}>
-              <p className="mb-2 block text-xs font-semibold text-gray-700">
-                What do you want to achieve? <span className="text-red-500">*</span>
+              <p className="mt-4 text-center text-xs text-gray-500">
+                Can't make it live? Pick any date — the recording comes to you.
               </p>
-              <div className="grid grid-cols-2 gap-2">
+            </div>
+          )}
+
+          {step === "goal" && (
+            <div key="goal" className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <p className="mb-4 text-sm text-gray-500">So Sumit's team can help you better.</p>
+              <div className="grid grid-cols-2 gap-2.5">
                 {GOALS.map((option) => (
                   <button
                     key={option}
                     type="button"
+                    aria-pressed={goal === option}
                     onClick={() => {
-                      setGoal(goal === option ? "" : option);
+                      setGoal(option);
                       clearError("goal");
                     }}
-                    className={`no-heartbeat rounded-xl border-2 px-2.5 py-2 text-xs font-medium transition-all ${goal === option
-                      ? "border-emerald-500 bg-emerald-50 text-emerald-800"
-                      : errors.goal
-                        ? "border-red-300 bg-red-50 text-gray-600"
-                        : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
-                      }`}
+                    className={`${optionClass(goal === option, !!errors.goal)} px-3 py-3.5 text-center text-sm font-semibold`}
                   >
                     {GOAL_LABELS[option] ?? option}
                   </button>
                 ))}
               </div>
               {errors.goal && <ErrorText>{errors.goal}</ErrorText>}
-            </div>
 
-            <div>
-              <p className="mb-2 block text-xs font-semibold text-gray-700">
-                Anything we should know about?{" "}
-                <span className="font-normal text-gray-400">(optional)</span>
+              <p className="mb-2 mt-5 text-xs font-semibold text-gray-700">
+                Anything we should know about? <span className="font-normal text-gray-400">(optional)</span>
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {CONDITION_OPTIONS.map((option) => (
@@ -494,29 +453,141 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
                   </button>
                 ))}
               </div>
+
+              <Button
+                type="button"
+                onClick={() => {
+                  if (!goal) {
+                    setErrors({ goal: "Please pick one so we can help you better" });
+                    trackCustom("MCFormError", { page: "masterclass", fields: "goal" });
+                    return;
+                  }
+                  next();
+                }}
+                className="no-heartbeat mt-6 w-full rounded-full bg-gradient-to-r from-green-600 to-lime-500 py-6 text-base font-bold text-white shadow-lg hover:from-green-700 hover:to-lime-600"
+              >
+                Next <ArrowRight className="ml-1 h-4 w-4" />
+              </Button>
             </div>
+          )}
 
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="no-heartbeat w-full rounded-full bg-gradient-to-r from-green-600 to-lime-500 py-6 text-base font-bold text-white shadow-lg transition-all hover:from-green-700 hover:to-lime-600 disabled:opacity-70"
-            >
-              {isSubmitting ? (
-                <span className="flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Taking you to payment…
-                </span>
-              ) : (
-                <>Pay {PRICING.price} &amp; Confirm My Seat</>
-              )}
-            </Button>
+          {step === "details" && (
+            <div key="details" className="animate-in fade-in slide-in-from-right-4 duration-300 space-y-4">
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {chosen && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                    <Check className="h-3.5 w-3.5" /> {dayTime[0]} · {dayTime[1]}
+                  </span>
+                )}
+                {goalLabel && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                    <Check className="h-3.5 w-3.5" /> {goalLabel}
+                  </span>
+                )}
+              </div>
 
-            <p className="flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              Secure payment via Razorpay. Your details carry over — no retyping.
-            </p>
-          </form>
-        </div>
+              <div>
+                <label htmlFor="mc-name" className="mb-1.5 block text-xs font-semibold text-gray-700">
+                  Your name
+                </label>
+                <input
+                  id="mc-name"
+                  ref={nameRef}
+                  type="text"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    clearError("name");
+                  }}
+                  autoComplete="name"
+                  enterKeyHint="next"
+                  placeholder="Full name"
+                  aria-invalid={!!errors.name}
+                  className={fieldClass(!!errors.name)}
+                />
+                {errors.name && <ErrorText>{errors.name}</ErrorText>}
+              </div>
+
+              <div>
+                <label htmlFor="mc-phone" className="mb-1.5 block text-xs font-semibold text-gray-700">
+                  WhatsApp number <span className="font-normal text-gray-400">(Zoom link comes here)</span>
+                </label>
+                <div
+                  className={`flex items-stretch overflow-hidden rounded-xl border-2 transition-colors ${errors.phone
+                    ? "border-red-400 bg-red-50 focus-within:border-red-500"
+                    : "border-gray-200 focus-within:border-emerald-500"
+                    }`}
+                >
+                  <span
+                    className={`flex items-center whitespace-nowrap border-r-2 px-3 text-base font-medium text-gray-600 ${errors.phone ? "border-red-400 bg-red-100/60" : "border-gray-200 bg-gray-50"
+                      }`}
+                  >
+                    +91
+                  </span>
+                  <input
+                    id="mc-phone"
+                    ref={phoneRef}
+                    type="tel"
+                    inputMode="numeric"
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value.replace(/\D/g, "").slice(0, 10));
+                      clearError("phone");
+                    }}
+                    autoComplete="tel-national"
+                    enterKeyHint="next"
+                    placeholder="10-digit number"
+                    aria-invalid={!!errors.phone}
+                    className="w-full bg-transparent px-3.5 py-2.5 text-base text-gray-900 outline-none"
+                  />
+                </div>
+                {errors.phone && <ErrorText>{errors.phone}</ErrorText>}
+              </div>
+
+              <div>
+                <label htmlFor="mc-email" className="mb-1.5 block text-xs font-semibold text-gray-700">
+                  Email
+                </label>
+                <input
+                  id="mc-email"
+                  ref={emailRef}
+                  type="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearError("email");
+                  }}
+                  autoComplete="email"
+                  enterKeyHint="go"
+                  placeholder="you@example.com"
+                  aria-invalid={!!errors.email}
+                  className={fieldClass(!!errors.email)}
+                />
+                {errors.email && <ErrorText>{errors.email}</ErrorText>}
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="no-heartbeat w-full rounded-full bg-gradient-to-r from-green-600 to-lime-500 py-6 text-base font-bold text-white shadow-lg transition-all hover:from-green-700 hover:to-lime-600 disabled:opacity-70"
+              >
+                {isSubmitting ? (
+                  <span className="flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Taking you to payment…
+                  </span>
+                ) : (
+                  <>Pay {PRICING.price} &amp; Confirm My Seat</>
+                )}
+              </Button>
+
+              <p className="flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                Secure payment via Razorpay. Your details carry over — no retyping.
+              </p>
+            </div>
+          )}
+        </form>
       </div>
     </div>
   );
