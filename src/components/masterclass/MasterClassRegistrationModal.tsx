@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { X, Loader2, ShieldCheck, AlertCircle, ArrowLeft } from "lucide-react";
+import { X, Loader2, ShieldCheck, AlertCircle, ArrowLeft, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MASTERCLASS, PRICING, buildRazorpayUrl } from "@/config/masterclass";
+import {
+  MASTERCLASS,
+  PRICING,
+  buildRazorpayUrl,
+  openSessions,
+  rememberChosenSession,
+  shortSessionLabel,
+} from "@/config/masterclass";
 import { applyMetaUserData, saveMetaUserData } from "@/lib/metaUserData";
 
 interface Props {
@@ -39,6 +46,7 @@ const CONDITION_OPTIONS = [
 ];
 
 type FieldErrors = {
+  session?: string;
   name?: string;
   phone?: string;
   email?: string;
@@ -75,6 +83,13 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [goal, setGoal] = useState("");
+  // 10 Dec 2026 (Sumit): the page shows no date; the visitor picks one here.
+  // With a single open date it is picked already.
+  const sessions = openSessions();
+  const [sessionIso, setSessionIso] = useState(() =>
+    sessions.length === 1 ? sessions[0].startsAt : "",
+  );
+  const chosen = sessions.find((x) => x.startsAt === sessionIso);
   const [conditions, setConditions] = useState<string[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -83,6 +98,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
   const phoneRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const goalRef = useRef<HTMLDivElement>(null);
+  const sessionRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
 
   useEffect(() => {
@@ -133,6 +149,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
     const digits = phone.replace(/\D/g, "");
 
     const found: FieldErrors = {};
+    if (!chosen) found.session = "Please pick the date you want to join";
     if (!cleanName) found.name = "Please enter your name";
     else if (cleanName.length < 2) found.name = "That name looks too short";
 
@@ -150,7 +167,9 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
       setErrors(found);
       trackCustom("MCFormError", { page: "masterclass", fields: Object.keys(found).join(",") });
       // Take them straight to the first thing that needs fixing.
-      const target = found.name
+      const target = found.session
+        ? sessionRef.current
+        : found.name
         ? nameRef.current
         : found.phone
           ? phoneRef.current
@@ -179,7 +198,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
           goal,
           conditions,
           source: "masterclass-landing",
-          webinarDate: MASTERCLASS.startsAt,
+          webinarDate: chosen!.startsAt,
         }),
       });
     } catch {
@@ -211,7 +230,8 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
           body: JSON.stringify({
             event: "masterclass_lead",
             source: "masterclass-landing",
-            webinar_date: MASTERCLASS.startsAt,
+            webinar_date: chosen!.startsAt,
+            webinar_label: shortSessionLabel(chosen!),
             name: cleanName,
             email: cleanEmail,
             phone: digits,
@@ -240,10 +260,13 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
 
     // Same-tab navigation: window.open is blocked by mobile browsers often
     // enough that it silently loses registrations.
+    rememberChosenSession(chosen!);
     window.location.href = buildRazorpayUrl({
       name: cleanName,
       email: cleanEmail,
       phone: digits,
+      // Plain text for Razorpay notes / the Automator ("Wed, 16 Dec, 7:30 PM IST").
+      classDate: shortSessionLabel(chosen!).replace(" · ", ", "),
     });
   };
 
@@ -292,7 +315,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
               🎉 {MASTERCLASS.tag} · Live with Sumit Sharma
             </p>
             <p className="mt-2 text-sm text-gray-600">
-              {MASTERCLASS.dateLabel} · {MASTERCLASS.timeLabel}
+              {MASTERCLASS.durationLabel} · {MASTERCLASS.platformLabel} · {MASTERCLASS.languageLabel}
             </p>
           </div>
 
@@ -306,6 +329,41 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
           )}
 
           <form onSubmit={handleSubmit} onInput={markStarted} onClick={markStarted} noValidate className="space-y-4">
+            <div ref={sessionRef}>
+              <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-gray-700">
+                <CalendarDays className="h-3.5 w-3.5 text-emerald-600" />
+                {sessions.length > 1 ? "Choose your date" : "Your Master Class"}{" "}
+                <span className="text-red-500">*</span>
+              </p>
+              <div className={`grid gap-2 ${sessions.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+                {sessions.map((option) => {
+                  const [day, time] = shortSessionLabel(option).split(" · ");
+                  const picked = option.startsAt === sessionIso;
+                  return (
+                    <button
+                      key={option.startsAt}
+                      type="button"
+                      onClick={() => {
+                        setSessionIso(option.startsAt);
+                        clearError("session");
+                      }}
+                      aria-pressed={picked}
+                      className={`no-heartbeat rounded-xl border-2 px-2.5 py-2.5 text-center transition-all ${picked
+                        ? "border-emerald-500 bg-emerald-50 text-emerald-800"
+                        : errors.session
+                          ? "border-red-300 bg-red-50 text-gray-700"
+                          : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                        }`}
+                    >
+                      <span className="block text-sm font-bold">{day}</span>
+                      <span className="block text-xs font-medium">{time}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.session && <ErrorText>{errors.session}</ErrorText>}
+            </div>
+
             <div>
               <label htmlFor="mc-name" className="mb-1.5 block text-xs font-semibold text-gray-700">
                 Your name <span className="text-red-500">*</span>

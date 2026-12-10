@@ -26,10 +26,10 @@ export const MasterClassStickyBar = ({ onRegister, hidden }: Props) => {
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-bold leading-tight text-gray-900">
-            {MASTERCLASS.subtitle} · {MASTERCLASS.timeLabel}
+            Live {MASTERCLASS.subtitle} · {MASTERCLASS.durationLabel}
           </p>
           <p className="truncate text-xs text-gray-600">
-            {MASTERCLASS.dateLabel}
+            Pick your date when you register
           </p>
         </div>
         <Button

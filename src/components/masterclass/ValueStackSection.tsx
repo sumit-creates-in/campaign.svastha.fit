@@ -22,7 +22,7 @@ const INCLUDED = [
   },
   {
     title: "The recording",
-    body: `Can't make ${MASTERCLASS.timeLabel.replace(" IST", "")}? Register anyway. The recording comes to you.`,
+    body: "Can't make it live? Register anyway. The recording comes to you.",
   },
 ];
 
@@ -55,7 +55,7 @@ export const ValueStackSection = ({ onRegister }: Props) => (
             🎉 {MASTERCLASS.tag} · Live with Sumit Sharma
           </p>
           <p className="mt-1.5 text-xs opacity-90">
-            {MASTERCLASS.dateLabel} · {MASTERCLASS.timeLabel}
+            {MASTERCLASS.durationLabel} · {MASTERCLASS.platformLabel} · Pick your date when you register
           </p>
         </div>
 

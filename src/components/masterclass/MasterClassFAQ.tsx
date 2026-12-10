@@ -19,7 +19,7 @@ const FAQS = [
   },
   {
     question: "Is this really live, or a recording?",
-    answer: `Really live. Sumit runs the session himself on Zoom on ${MASTERCLASS.dateLabel} at ${MASTERCLASS.timeLabel}, and the last stretch is an open Q&A where you can ask about your own situation.`,
+    answer: `Really live. Sumit runs the session himself on Zoom on the date you pick when you register, and the last stretch is an open Q&A where you can ask about your own situation.`,
   },
   {
     question: "Will you try to sell me something at the end?",
@@ -37,7 +37,7 @@ const FAQS = [
       "Yes. The session is built for beginners. Sumit starts from what fasting actually is and how to do it safely around normal Indian meal timings — no prior experience needed.",
   },
   {
-    question: `What if I can't attend at ${MASTERCLASS.timeLabel}?`,
+    question: "What if I can't attend live?",
     answer:
       "Register anyway. The recording is sent to everyone who registers, so you can watch when it suits you. The live Q&A is the part worth showing up for, but you won't lose the content.",
   },
@@ -58,7 +58,7 @@ const FAQS = [
   },
   {
     question: "I live outside India. Can I join?",
-    answer: `Yes. ${MASTERCLASS.timeLabel} works comfortably across the Gulf, and everyone gets the recording. The live yoga classes run on India time, and many of our members abroad join the morning slot or use the recordings.`,
+    answer: `Yes. Pick the date that suits your time zone when you register — there are morning and evening classes — and everyone gets the recording. The live yoga classes run on India time, and many of our members abroad join the morning slot or use the recordings.`,
   },
 ];
 

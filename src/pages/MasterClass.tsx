@@ -141,10 +141,10 @@ const MasterClass = () => {
   const isModalOpen = overlay !== null;
 
   useMeta({
-    title: `${MASTERCLASS.tag} ${MASTERCLASS.name} | ${MASTERCLASS.dateLabel}`,
-    description: `Live 90-minute Master Class with Sumit Sharma on ${MASTERCLASS.dateLabel}, ${MASTERCLASS.timeLabel}. The 5 Golden Rules, the right way to fast, and the Indian diet & fasting plan. ${PRICING.price} only.`,
+    title: `${MASTERCLASS.tag} ${MASTERCLASS.name} with Sumit Sharma`,
+    description: `Live 90-minute Master Class with Sumit Sharma on Zoom — pick the date that suits you. The 5 Golden Rules, the right way to fast, and the Indian diet & fasting plan. ${PRICING.price} only.`,
     ogTitle: `${MASTERCLASS.tag} ${MASTERCLASS.name} with Sumit Sharma`,
-    ogDescription: `${MASTERCLASS.dateLabel} · ${MASTERCLASS.timeLabel} · Live on Zoom. Learn the 5 Golden Rules and the Indian diet & fasting plan. ${PRICING.price} only.`,
+    ogDescription: `Live on Zoom with Sumit Sharma — pick your date. Learn the 5 Golden Rules and the Indian diet & fasting plan. ${PRICING.price} only.`,
     // Absolute URL from /public so WhatsApp and Facebook can actually resolve
     // it — the challenge page points at a /src/assets/ path that 404s once built.
     ogImage: "https://campaign.svastha.fit/masterclass-og.jpg",

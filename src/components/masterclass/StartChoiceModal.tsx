@@ -73,7 +73,7 @@ export const StartChoiceModal = ({ onClose, onPersonalized, onMasterClass, onCon
             <Point>
               <span>
                 <CalendarCheck className="mr-1 inline h-3.5 w-3.5 align-[-2px] text-gray-500" />
-                <b>{MASTERCLASS.dateLabel}</b>, {MASTERCLASS.timeLabel}
+                <b>Pick your date</b> when you register
               </span>
             </Point>
             <Point>

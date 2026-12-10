@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, Video, Languages, Hourglass } from "lucide-react";
+import { Calendar, Video, Languages, Hourglass } from "lucide-react";
 import { MASTERCLASS, PRICING } from "@/config/masterclass";
 import { StandoutVideo } from "./StandoutVideo";
 import { BeforeAfterStrip } from "./BeforeAfterStrip";
@@ -16,37 +15,15 @@ interface Props {
   onRegister: () => void;
 }
 
-function useCountdown(targetIso: string) {
-  const [left, setLeft] = useState(() => new Date(targetIso).getTime() - Date.now());
-
-  useEffect(() => {
-    const target = new Date(targetIso).getTime();
-    const tick = () => setLeft(target - Date.now());
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [targetIso]);
-
-  if (left <= 0) return null;
-
-  return {
-    days: Math.floor(left / 86_400_000),
-    hours: Math.floor((left % 86_400_000) / 3_600_000),
-    minutes: Math.floor((left % 3_600_000) / 60_000),
-    seconds: Math.floor((left % 60_000) / 1000),
-  };
-}
-
 const DETAILS = [
-  { icon: Calendar, label: MASTERCLASS.dateLabel },
-  { icon: Clock, label: MASTERCLASS.timeLabel },
+  // 10 Dec 2026 (Sumit): no date or time on the page; it is picked in Register.
+  { icon: Calendar, label: "Pick your date" },
   { icon: Hourglass, label: MASTERCLASS.durationLabel },
   { icon: Video, label: MASTERCLASS.platformLabel },
   { icon: Languages, label: MASTERCLASS.languageLabel },
 ];
 
 export const MasterClassHero = ({ onRegister }: Props) => {
-  const countdown = useCountdown(MASTERCLASS.startsAt);
 
   return (
     <section className="bg-white px-4 pb-16 pt-6 md:pb-24 md:pt-10">
@@ -183,19 +160,6 @@ export const MasterClassHero = ({ onRegister }: Props) => {
               Reserve My Seat — {PRICING.price}
             </Button>
 
-            {/* Countdown */}
-            {countdown && (
-              <div className="mt-4 flex items-center justify-center gap-2 lg:justify-start">
-                <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  Registration closes in
-                </span>
-                <span className="font-mono text-sm font-bold text-red-600">
-                  {countdown.days}d {String(countdown.hours).padStart(2, "0")}h{" "}
-                  {String(countdown.minutes).padStart(2, "0")}m{" "}
-                  {String(countdown.seconds).padStart(2, "0")}s
-                </span>
-              </div>
-            )}
           </motion.div>
         </div>
       </div>

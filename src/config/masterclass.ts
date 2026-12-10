@@ -87,6 +87,14 @@ export const SESSIONS: readonly MasterClassSession[] = [
     timeLabel: "11:00 AM IST",
     whatsappGroupUrl: "https://chat.whatsapp.com/HYdO3tS890zLS7ogkgqkr6",
   },
+  {
+    // Wednesday-evening Master Class (Sumit, 10 Dec 2026). Offered as a date
+    // choice inside Register next to 13 Dec. Own WhatsApp group.
+    startsAt: "2026-12-16T19:30:00+05:30",
+    dateLabel: "Wednesday, 16 December 2026",
+    timeLabel: "7:30 PM IST",
+    whatsappGroupUrl: "https://chat.whatsapp.com/LiyfGLCmkNv0QygcGcw4L2",
+  },
 ];
 
 /** How long after the start a session still counts as the current one. */
@@ -101,6 +109,46 @@ export function currentSession(now: number = Date.now()): MasterClassSession {
 }
 
 const SESSION = currentSession();
+
+/**
+ * Every session a visitor can still pick in Register (10 Dec 2026, Sumit: the
+ * page and the ads show no date; the visitor chooses one of these). Same
+ * cut-off as the rollover, so a class stays bookable until an hour in.
+ */
+export function openSessions(now: number = Date.now()): MasterClassSession[] {
+  const open = SESSIONS.filter((s) => now < new Date(s.startsAt).getTime() + ROLLOVER_AFTER_MS);
+  return open.length ? open : [SESSIONS[SESSIONS.length - 1]];
+}
+
+/** "Sun 13 Dec · 11:00 AM IST", used on the date buttons and sent to Razorpay. */
+export function shortSessionLabel(s: MasterClassSession): string {
+  const d = new Date(s.startsAt);
+  const day = d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+  return `${day} · ${s.timeLabel ?? "9:30 AM IST"}`;
+}
+
+const CHOSEN_SESSION_KEY = "svastha_mc_session";
+
+/** Remember the picked session on this device for the confirmation page. */
+export function rememberChosenSession(s: MasterClassSession): void {
+  try {
+    localStorage.setItem(CHOSEN_SESSION_KEY, s.startsAt);
+  } catch {
+    /* private mode: the confirmation page falls back to the next session */
+  }
+}
+
+/** The session picked on this device, or the next one if none / it is unknown. */
+export function chosenSession(now: number = Date.now()): MasterClassSession {
+  try {
+    const iso = localStorage.getItem(CHOSEN_SESSION_KEY);
+    const found = iso && SESSIONS.find((s) => s.startsAt === iso);
+    if (found) return found;
+  } catch {
+    /* ignore */
+  }
+  return currentSession(now);
+}
 
 // ─── Session ──────────────────────────────────────────────────────────────────
 export const MASTERCLASS = {
@@ -173,11 +221,20 @@ export const PRICING = {
 export const RAZORPAY_URL = "https://pages.razorpay.com/pl_TOmYLhPmv9SfhQ/view";
 // ₹49 page again from 13 Dec 2026. The ₹99 page pl_U25cQ5uz3bHL3v (19 Nov – 2 Dec) stays active, unlinked.
 
+/** Key of the "Master Class date" field on the ₹49 Razorpay page (added 10 Dec 2026). */
+export const RAZORPAY_CLASS_DATE_FIELD = "class_date";
+
 export interface PrefillDetails {
   name: string;
   email: string;
   /** 10-digit Indian mobile, no country code. */
   phone: string;
+  /**
+   * The picked date, e.g. "Wed 16 Dec · 7:30 PM IST". Fills the Razorpay page's
+   * "Master Class date" field (key `class_date`), so it lands in the payment
+   * notes and the Automator sends that date's WhatsApp group link.
+   */
+  classDate?: string;
 }
 
 /**
@@ -191,12 +248,14 @@ export function buildRazorpayUrl({
   name,
   email,
   phone,
+  classDate,
 }: PrefillDetails): string {
   const params = new URLSearchParams({
     name: name.trim(),
     email: email.trim(),
     mobile: phone.trim(),
   });
+  if (classDate) params.set(RAZORPAY_CLASS_DATE_FIELD, classDate);
   return `${RAZORPAY_URL}?${params.toString()}`;
 }
 

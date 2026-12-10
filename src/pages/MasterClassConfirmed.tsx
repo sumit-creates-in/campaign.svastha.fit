@@ -6,7 +6,8 @@ import { applyMetaUserData } from "@/lib/metaUserData";
 import {
   MASTERCLASS,
   PRICING,
-  WHATSAPP_GROUP_URL,
+  chosenSession,
+  type MasterClassSession,
 } from "@/config/masterclass";
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
@@ -38,8 +39,8 @@ function trackPurchase() {
 }
 
 /** Google Calendar link so the session lands in their calendar in one tap. */
-function calendarUrl() {
-  const start = new Date(MASTERCLASS.startsAt);
+function calendarUrl(session: MasterClassSession) {
+  const start = new Date(session.startsAt);
   const end = new Date(start.getTime() + 90 * 60 * 1000);
   const fmt = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
   const params = new URLSearchParams({
@@ -52,14 +53,20 @@ function calendarUrl() {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-const DETAILS = [
-  { icon: Calendar, label: "Date", value: MASTERCLASS.dateLabel },
-  { icon: Clock, label: "Time", value: MASTERCLASS.timeLabel },
+/**
+ * 10 Dec 2026: the visitor picks a date in Register; it is kept on this device
+ * (falls back to the next class), so the group link matches the date they paid for.
+ */
+const detailsFor = (session: MasterClassSession) => [
+  { icon: Calendar, label: "Date", value: session.dateLabel },
+  { icon: Clock, label: "Time", value: session.timeLabel ?? "9:30 AM IST" },
   { icon: Video, label: "Where", value: MASTERCLASS.platformLabel },
   { icon: Languages, label: "Language", value: MASTERCLASS.languageLabel },
 ];
 
 const MasterClassConfirmed = () => {
+  const session = chosenSession();
+  const DETAILS = detailsFor(session);
   useEffect(() => {
     window.scrollTo(0, 0);
     trackPurchase();
@@ -67,7 +74,7 @@ const MasterClassConfirmed = () => {
 
   useMeta({
     title: `You're registered — ${MASTERCLASS.name}`,
-    description: `Your seat is confirmed for ${MASTERCLASS.dateLabel} at ${MASTERCLASS.timeLabel}. Join the WhatsApp group now. Your Zoom link comes on WhatsApp and email 15 minutes before the class.`,
+    description: `Your seat is confirmed for ${session.dateLabel} at ${session.timeLabel ?? "9:30 AM IST"}. Join the WhatsApp group now. Your Zoom link comes on WhatsApp and email 15 minutes before the class.`,
   });
 
   return (
@@ -139,7 +146,7 @@ const MasterClassConfirmed = () => {
             <ArrowDown className="nudge mx-auto mt-5 h-6 w-6 text-emerald-600" />
 
             <a
-              href={WHATSAPP_GROUP_URL}
+              href={session.whatsappGroupUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="join-btn mt-4 flex w-full items-center justify-center gap-3 rounded-full bg-[#25D366] px-6 py-5 text-lg font-extrabold text-white transition-transform duration-200 md:text-xl"
@@ -194,7 +201,7 @@ const MasterClassConfirmed = () => {
             className="mt-6 text-center"
           >
             <a
-              href={calendarUrl()}
+              href={calendarUrl(session)}
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm font-semibold text-gray-500 underline underline-offset-4 transition-colors hover:text-gray-900"
@@ -202,7 +209,7 @@ const MasterClassConfirmed = () => {
               Add to my calendar
             </a>
             <p className="mt-6 text-sm text-gray-400">
-              See you on {MASTERCLASS.dateLabel.split(",")[1]?.trim()} — Sumit
+              See you on {session.dateLabel.split(",")[1]?.trim()} — Sumit
             </p>
           </motion.div>
         </div>

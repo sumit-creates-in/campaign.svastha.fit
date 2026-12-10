@@ -138,7 +138,7 @@ export const PersonalizedOfferPopup = ({
 
       <div className="mt-4 border-t border-gray-100 pt-4">
         <p className="text-sm text-gray-600">
-          Prefer to learn first? Live Master Class · {MASTERCLASS.dateLabel}
+          Prefer to learn first? Join the live Master Class on a date that suits you.
         </p>
         <button
           type="button"
