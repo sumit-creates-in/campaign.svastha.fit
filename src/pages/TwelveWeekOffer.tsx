@@ -13,7 +13,9 @@ import { TransformationsSection } from "@/components/challenge";
 import {
   TWELVE_WEEK_PLANS as PERSONAL_PLANS,
   TWELVE_WEEK_FLASH_ID,
+  TWELVE_WEEK_FLASH_BONUS_LABEL,
   isTwelveWeekOfferLive as isPersonalOfferLive,
+  twelveWeekScheduledFlashSecondsLeft,
   twelveWeekCheckoutUrl as planCheckoutUrl,
   type TwelveWeekPlan as PersonalPlan,
 } from "@/config/twelveWeekOffer";
@@ -23,19 +25,28 @@ import { useFlashOffer, formatMmSs } from "@/hooks/useFlashOffer";
  * /join (and /12-week-offer) — the offer at the end of the Master Class from
  * 13 Dec 2026: 12-Week Group (batch starts Sun 3 Jan) or 12-Week Personalized
  * (own dietitian, starts any time). Copied from /6-month-offer. Master Class
- * price inside the window, Sumit's 15-minute flash price when he presses the
- * button (row TWELVE_WEEK_FLASH_ID), regular price otherwise.
+ * price inside the window (from each class start to midnight), the 15-minute
+ * flash price in the last 15 minutes of each class or when Sumit presses the
+ * button (row TWELVE_WEEK_FLASH_ID), regular price otherwise. Flash buyers get
+ * 14 weeks (12 + 2 bonus weeks).
  * See src/config/twelveWeekOffer.ts.
  */
 
-function useLiveNow(): boolean {
-  const [live, setLive] = useState(() => isPersonalOfferLive());
+/** Re-checks the clock every second, so the page switches by itself at the class start, the flash and midnight. */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (!live) return;
-    const id = setInterval(() => setLive(isPersonalOfferLive()), 15_000);
+    const id = setInterval(() => setNow(Date.now()), 1_000);
     return () => clearInterval(id);
-  }, [live]);
-  return live;
+  }, []);
+  return now;
+}
+
+/** Flash = the scheduled last 15 minutes of a class OR Sumit's button, whichever has more time left. */
+function useTwelveWeekFlash(live: boolean, now: number) {
+  const button = useFlashOffer(live, TWELVE_WEEK_FLASH_ID);
+  const secondsLeft = live ? Math.max(button.secondsLeft, twelveWeekScheduledFlashSecondsLeft(now)) : 0;
+  return { active: secondsLeft > 0, secondsLeft };
 }
 
 function trackCheckout(plan: PersonalPlan, price: string) {
@@ -77,8 +88,9 @@ const FAQS = [
 ] as const;
 
 const TwelveWeekOffer = () => {
-  const live = useLiveNow();
-  const flash = useFlashOffer(live, TWELVE_WEEK_FLASH_ID);
+  const now = useNow();
+  const live = isPersonalOfferLive(now);
+  const flash = useTwelveWeekFlash(live, now);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -97,7 +109,7 @@ const TwelveWeekOffer = () => {
   const priceOf = (p: PersonalPlan) =>
     flash.active ? p.flashPrice : live ? p.offerPrice : p.regularPrice;
   const urlOf = (p: PersonalPlan) =>
-    planCheckoutUrl(p, flash.active ? p.flashPage : live ? p.offerPage : p.regularPage);
+    planCheckoutUrl(p, flash.active ? p.flashPage : live ? p.offerPage : p.regularPage, flash.active);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-white pb-28">
@@ -154,9 +166,12 @@ const TwelveWeekOffer = () => {
               <p className="mt-2 text-xl font-extrabold leading-snug text-gray-950 md:text-2xl">
                 Ends in <span className="tabular-nums">{formatMmSs(flash.secondsLeft)}</span>
               </p>
+              <p className="mt-2 text-base font-extrabold leading-snug text-gray-950">
+                🎁 Join now and get 2 bonus weeks: {TWELVE_WEEK_FLASH_BONUS_LABEL}.
+              </p>
               <p className="mt-2 text-sm leading-relaxed text-amber-950">
                 Only for the people in the live session right now. When the timer
-                hits zero, the price goes back up.
+                hits zero, the price goes back up and the bonus weeks close.
               </p>
             </div>
           ) : live ? (
@@ -215,8 +230,8 @@ const TwelveWeekOffer = () => {
                     </span>
                   </div>
                   <p className={`mt-1.5 text-sm font-semibold ${dark ? "text-gray-400" : "text-gray-500"}`}>
-                    12 weeks
-                    {flash.active ? " · Live flash price" : live && " · Today\u2019s price"}
+                    {flash.active ? TWELVE_WEEK_FLASH_BONUS_LABEL + " · Live flash price" : "12 weeks"}
+                    {!flash.active && live && " · Today\u2019s price"}
                   </p>
 
                   <a

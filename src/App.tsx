@@ -138,6 +138,8 @@ function App() {
               <Route path="/12-weeks" element={<TwelveWeekOffer />} />
               <Route path="/12-week-confirm-group" element={<TwelveWeekConfirmation plan="group" />} />
               <Route path="/12-week-confirm-personalized" element={<TwelveWeekConfirmation plan="personalized" />} />
+              <Route path="/12-week-confirm-group-flash" element={<TwelveWeekConfirmation plan="group" bonus />} />
+              <Route path="/12-week-confirm-personalized-flash" element={<TwelveWeekConfirmation plan="personalized" bonus />} />
               <Route path="/join-personalized" element={<PersonalizedOffer />} />
               <Route path="/personalized-offer" element={<PersonalizedOffer />} />
               <Route path="/reg-confirm-ai-coach" element={<AiCoachPaymentConfirmation />} />

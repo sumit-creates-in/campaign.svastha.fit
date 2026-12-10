@@ -17,7 +17,12 @@
  * prefills it through the query string. Pages and their ids are listed in
  * marketing/project-brain/claude/events/2026-12-13-masterclass.md.
  *
- * Flash: Supabase row `mc13dec` (campaign_flash_offers), only inside the window.
+ * Flash (Sumit, 10 Dec 2026: same offer for the 13, 16 and 20 Dec classes): the flash price shows by
+ * itself in the last 15 minutes of each class (TWELVE_WEEK_CLASSES[].flashFrom/flashUntil), or when
+ * Sumit presses the Flash Offer Button (Supabase row `mc13dec`, campaign_flash_offers), whichever is on.
+ * Flash buyers get 2 bonus weeks (14 weeks). The flash pages carry their own marker
+ * (`plan_12w_group_flash` / `plan_12w_personalized_flash`) so the app's ops card, the automator
+ * and the CRM can see the bonus.
  */
 
 export interface TwelveWeekPlan {
@@ -34,6 +39,9 @@ export interface TwelveWeekPlan {
   offerPage: string;
   flashPrice: string;
   flashPage: string;
+  /** Marker of the flash page (its own key, so the 2 bonus weeks can be seen downstream). */
+  flashPlanField: "plan_12w_group_flash" | "plan_12w_personalized_flash";
+  flashPlanValue: string;
   features: string[];
   bestFor: string[];
 }
@@ -62,11 +70,13 @@ export const TWELVE_WEEK_PLANS: readonly TwelveWeekPlan[] = [
     planField: "plan_12w_group",
     planValue: "12 Week Group",
     regularPrice: "₹4,999",
-    regularPage: page("__RZP_12W_GROUP_REGULAR__"),
+    regularPage: page("pl_UAHvfGMxiBpliJ"),
     offerPrice: "₹3,490",
-    offerPage: page("__RZP_12W_GROUP_OFFER__"),
+    offerPage: page("pl_UAHtQc2DOhOr1F"),
     flashPrice: "₹2,990",
-    flashPage: page("__RZP_12W_GROUP_FLASH__"),
+    flashPage: page("pl_UAHq1CofwVdX3P"),
+    flashPlanField: "plan_12w_group_flash",
+    flashPlanValue: "12 Week Group + 2 bonus weeks",
     features: [
       "12 weeks with the New Year batch — starts " + TWELVE_WEEK_GROUP_START,
       "The group weekly diet plan: daal, chawal, roti, sabji",
@@ -91,11 +101,13 @@ export const TWELVE_WEEK_PLANS: readonly TwelveWeekPlan[] = [
     planField: "plan_12w_personalized",
     planValue: "12 Week Personalized",
     regularPrice: "₹6,999",
-    regularPage: page("__RZP_12W_PERS_REGULAR__"),
+    regularPage: page("pl_UAI3042oufeQLY"),
     offerPrice: "₹6,490",
-    offerPage: page("__RZP_12W_PERS_OFFER__"),
+    offerPage: page("pl_UAI0nixhX4HME7"),
     flashPrice: "₹5,990",
-    flashPage: page("__RZP_12W_PERS_FLASH__"),
+    flashPage: page("pl_UAHxzvzuR3GZrN"),
+    flashPlanField: "plan_12w_personalized_flash",
+    flashPlanValue: "12 Week Personalized + 2 bonus weeks",
     features: [
       "A dedicated dietitian from the Svastha team",
       "Weekly diet plans built around your body, routine and food",
@@ -113,28 +125,78 @@ export const TWELVE_WEEK_PLANS: readonly TwelveWeekPlan[] = [
   },
 ] as const;
 
+/** Weeks a flash buyer gets (12 + 2 bonus weeks). */
+export const TWELVE_WEEK_FLASH_BONUS_LABEL = "14 weeks (12 + 2 bonus weeks)";
+
 /**
- * Master Class price: from the start of the class (Sun 13 Dec, 11:00 AM IST)
- * until 12 midnight (IST). Sumit's 15-minute flash runs inside this window.
- * Outside it /join shows the regular prices.
+ * One entry per Master Class (Sumit, 10 Dec 2026: the same offer for all three).
+ * - Master Class price: from the class start until 12 midnight IST that day.
+ * - Flash price: the last 15 minutes of the 90-minute class (class plan: Sumit pitches at the end).
+ *   If Sumit runs late he can still press the Flash Offer Button (row `mc13dec`), which gives a
+ *   fresh 15 minutes inside the Master Class window.
+ * Outside every window /join shows the regular prices.
+ * To add a class: one more line here (and its time in the after-class BotPlus posts).
  */
+export const TWELVE_WEEK_CLASSES: readonly {
+  label: string;
+  opensAt: number;
+  flashFrom: number;
+  flashUntil: number;
+  closesAt: number;
+}[] = [
+  {
+    label: "Sun 13 Dec, 11:00 AM",
+    opensAt: Date.parse("2026-12-13T11:00:00+05:30"),
+    flashFrom: Date.parse("2026-12-13T12:15:00+05:30"),
+    flashUntil: Date.parse("2026-12-13T12:30:00+05:30"),
+    closesAt: Date.parse("2026-12-14T00:00:00+05:30"),
+  },
+  {
+    label: "Wed 16 Dec, 7:30 PM",
+    opensAt: Date.parse("2026-12-16T19:30:00+05:30"),
+    flashFrom: Date.parse("2026-12-16T20:45:00+05:30"),
+    flashUntil: Date.parse("2026-12-16T21:00:00+05:30"),
+    closesAt: Date.parse("2026-12-17T00:00:00+05:30"),
+  },
+  {
+    label: "Sun 20 Dec, 9:30 AM",
+    opensAt: Date.parse("2026-12-20T09:30:00+05:30"),
+    flashFrom: Date.parse("2026-12-20T10:45:00+05:30"),
+    flashUntil: Date.parse("2026-12-20T11:00:00+05:30"),
+    closesAt: Date.parse("2026-12-21T00:00:00+05:30"),
+  },
+];
+
+/** Kept for older imports: the first class's window. */
 export const TWELVE_WEEK_OFFER_WINDOW = {
-  opensAt: Date.parse("2026-12-13T11:00:00+05:30"),
-  closesAt: Date.parse("2026-12-14T00:00:00+05:30"),
+  opensAt: TWELVE_WEEK_CLASSES[0].opensAt,
+  closesAt: TWELVE_WEEK_CLASSES[0].closesAt,
 };
 
 export function isTwelveWeekOfferLive(now: number = Date.now()): boolean {
-  return now >= TWELVE_WEEK_OFFER_WINDOW.opensAt && now < TWELVE_WEEK_OFFER_WINDOW.closesAt;
+  return TWELVE_WEEK_CLASSES.some((c) => now >= c.opensAt && now < c.closesAt);
+}
+
+/** Seconds left in a scheduled flash (last 15 min of a class), or 0. */
+export function twelveWeekScheduledFlashSecondsLeft(now: number = Date.now()): number {
+  const c = TWELVE_WEEK_CLASSES.find((k) => now >= k.flashFrom && now < k.flashUntil);
+  return c ? Math.ceil((c.flashUntil - now) / 1000) : 0;
 }
 
 /** Adds the plan marker to a Razorpay page URL (%20, not "+": Razorpay shows "+" literally). */
-export function twelveWeekCheckoutUrl(plan: TwelveWeekPlan, pageUrl: string): string {
+export function twelveWeekCheckoutUrl(plan: TwelveWeekPlan, pageUrl: string, flash = false): string {
   if (!pageUrl) {
     const text = `Hi, I want to join the ${plan.name} plan.`;
     return `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(text)}`;
   }
-  return `${pageUrl}?${plan.planField}=${encodeURIComponent(plan.planValue)}`;
+  const field = flash ? plan.flashPlanField : plan.planField;
+  const value = flash ? plan.flashPlanValue : plan.planValue;
+  return `${pageUrl}?${field}=${encodeURIComponent(value)}`;
 }
 
-/** WhatsApp group of the 12-week Group batch (B159). Placeholder until Sumit creates it. */
+/**
+ * WhatsApp group of the 12-week Group batch (B159). Placeholder until Sumit creates it: while it is
+ * a placeholder the confirmation page shows no group button (the team sends the link instead).
+ */
 export const TWELVE_WEEK_GROUP_WHATSAPP = "https://chat.whatsapp.com/__B159_GROUP__";
+export const TWELVE_WEEK_GROUP_WHATSAPP_READY = !TWELVE_WEEK_GROUP_WHATSAPP.includes("__");

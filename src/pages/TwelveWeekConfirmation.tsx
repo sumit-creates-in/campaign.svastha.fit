@@ -2,18 +2,28 @@ import { useEffect } from "react";
 import { CheckCircle2, MessageCircle, Smartphone, Users } from "lucide-react";
 import { useMeta } from "@/hooks/useMeta";
 import {
+  TWELVE_WEEK_FLASH_BONUS_LABEL,
   TWELVE_WEEK_GROUP_START,
   TWELVE_WEEK_GROUP_WHATSAPP,
+  TWELVE_WEEK_GROUP_WHATSAPP_READY,
 } from "@/config/twelveWeekOffer";
 
 /**
  * /12-week-confirm-group and /12-week-confirm-personalized — Razorpay redirects
  * here after a successful 12-week payment from /join (pages with the
- * plan_12w_group / plan_12w_personalized field).
+ * plan_12w_group / plan_12w_personalized field). The flash pages redirect to
+ * /12-week-confirm-group-flash and /12-week-confirm-personalized-flash (bonus = true):
+ * same page plus the 2 bonus weeks.
  * No Purchase here: the Razorpay payment pages send it to the pixel with the
  * real amount (same rule as /6-month-confirm, Sumit 26 Nov 2026).
  */
-const TwelveWeekConfirmation = ({ plan }: { plan: "group" | "personalized" }) => {
+const TwelveWeekConfirmation = ({
+  plan,
+  bonus = false,
+}: {
+  plan: "group" | "personalized";
+  bonus?: boolean;
+}) => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -36,8 +46,13 @@ const TwelveWeekConfirmation = ({ plan }: { plan: "group" | "personalized" }) =>
           Your <strong>{group ? "12-Week Group" : "12-Week Personalized"}</strong> plan is confirmed.
           {group ? ` Your batch starts on ${TWELVE_WEEK_GROUP_START}.` : " Your dietitian will be with you within 48 hours."}
         </p>
+        {bonus && (
+          <p className="mx-auto mt-4 max-w-md rounded-2xl bg-amber-100 px-4 py-3 text-base font-bold text-amber-950">
+            🎁 Flash bonus included: you get {TWELVE_WEEK_FLASH_BONUS_LABEL}.
+          </p>
+        )}
 
-        {group && (
+        {group && TWELVE_WEEK_GROUP_WHATSAPP_READY && (
           <a
             href={TWELVE_WEEK_GROUP_WHATSAPP}
             className="mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-4 text-base font-extrabold text-white shadow-lg transition-transform duration-200 hover:scale-[1.02] md:text-lg"
@@ -54,8 +69,9 @@ const TwelveWeekConfirmation = ({ plan }: { plan: "group" | "personalized" }) =>
               <div>
                 <p className="font-bold text-gray-950">Everything comes in the group</p>
                 <p className="mt-1 text-sm leading-relaxed text-gray-600">
-                  The first-day session time, the Zoom link, your diet plan and the class
-                  timetable are shared in the batch WhatsApp group. Please join it now.
+                  {TWELVE_WEEK_GROUP_WHATSAPP_READY
+                    ? "The first-day session time, the Zoom link, your diet plan and the class timetable are shared in the batch WhatsApp group. Please join it now."
+                    : "Our team will send you the batch WhatsApp group link on WhatsApp. The first-day session time, the Zoom link, your diet plan and the class timetable are shared in that group."}
                 </p>
               </div>
             </div>
