@@ -54,7 +54,6 @@ export const SIX_MONTH_PLANS: readonly SixMonthPlan[] = [
     features: [
       "Live group yoga classes + recordings",
       "Group weekly diet plan",
-      "Dietitian follow-ups",
       "Sumit's voice notes",
       "Weekly community meet with Sumit",
       "Chat with Mini, your AI Coach, and Mini's daily check-ins",

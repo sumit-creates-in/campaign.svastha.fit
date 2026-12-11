@@ -57,7 +57,7 @@ function trackCheckout(plan: PersonalPlan, price: string) {
 const FAQS = [
   {
     q: "What is the difference between the two plans?",
-    a: "Sumit's Community keeps you in the group: live yoga classes, the group weekly diet plan, dietitian follow-ups, Sumit's voice notes and the weekly community meet. Personalized adds your own dietitian, who builds your weekly diet plan around you and follows up with you every week.",
+    a: "Sumit's Community keeps you in the group: live yoga classes, the group weekly diet plan, Sumit's voice notes and the weekly community meet. Personalized adds your own dietitian, who builds your weekly diet plan around you and follows up with you every week.",
   },
   {
     q: "I have thyroid / PCOS / sugar / BP. Which one should I take?",

@@ -83,7 +83,7 @@ export const TWELVE_WEEK_PLANS: readonly TwelveWeekPlan[] = [
       "Your intermittent fasting windows, week by week",
       "Live group yoga classes, Monday to Friday, + recordings",
       "Weekly community meet with Sumit + Sumit's voice notes",
-      "Dietitian follow-ups and the batch WhatsApp group",
+      "The batch WhatsApp group",
       "Mini, your AI Coach, and the weight tracker in the Svastha app",
     ],
     bestFor: [

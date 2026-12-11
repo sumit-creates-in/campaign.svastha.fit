@@ -67,7 +67,7 @@ function trackCheckout(plan: PersonalPlan, price: string) {
 const FAQS = [
   {
     q: "What is the difference between the two plans?",
-    a: "The 12-Week Group plan keeps you with the New Year batch: the group weekly diet plan, live yoga classes, dietitian follow-ups, Sumit's voice notes and the weekly community meet. It starts on Sunday, 3 January. Personalized gives you your own dietitian, who builds your weekly diet plan around you and follows up with you every week — and you can start within 48 hours.",
+    a: "The 12-Week Group plan keeps you with the New Year batch: the group weekly diet plan, live yoga classes, Sumit's voice notes and the weekly community meet. It starts on Sunday, 3 January. Personalized gives you your own dietitian, who builds your weekly diet plan around you and follows up with you every week — and you can start within 48 hours.",
   },
   {
     q: "I have thyroid / PCOS / sugar / BP. Which one should I take?",
