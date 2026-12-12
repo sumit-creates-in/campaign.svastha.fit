@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Check, ArrowRight } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -11,23 +10,27 @@ import { useMeta } from "@/hooks/useMeta";
 import { ChatButton } from "@/components/masterclass/ChatButton";
 import { TransformationsSection } from "@/components/challenge";
 import {
-  SIX_MONTH_PLANS as PERSONAL_PLANS,
   SIX_MONTH_FLASH_ID,
   sixMonthCloseLabel,
-  SIX_MONTH_BONUS,
   isSixMonthOfferLive as isPersonalOfferLive,
-  sixMonthCheckoutUrl as planCheckoutUrl,
-  type SixMonthPlan as PersonalPlan,
 } from "@/config/sixMonthOffer";
+import type { CommunityTier } from "@/config/communityOffer";
+import {
+  CommunityPlanCards,
+  CommunityBottomButtons,
+  CommunityStickyBar,
+} from "@/components/community/CommunityPlanCards";
 import { useFlashOffer, formatMmSs } from "@/hooks/useFlashOffer";
 
 /**
- * /6-month-offer — the 6-month upgrade offer Sumit pitches to 21 Day Challenge
- * Group Plan members in the Week 2 live session: Sumit's Community or
- * Personalized (Human Coach + Group Classes), 6 months + 1 month extra.
- * Offer price inside the window, Sumit's 15-minute flash price when he presses
- * the button (row SIX_MONTH_FLASH_ID), regular price otherwise. See src/config/sixMonthOffer.ts.
+ * /6-month-offer — the offer Sumit pitches to 21 Day Challenge Group Plan members in the Week 2 live
+ * session. B158 (Sun 13 Dec 2026) is matched to the Master Class offer (owner, 12 Dec 2026): the same
+ * 2 plans (Sumit's Community 3 / 6 months), prices and Razorpay pages as /join (communityOffer.ts).
+ * Sumit's 15-minute flash price when he presses the button (row SIX_MONTH_FLASH_ID), the offer price
+ * (+1 month extra) inside the window (sixMonthOffer.ts), the regular price otherwise.
  */
+
+const SOURCE = "B158 Community Offer";
 
 function useLiveNow(): boolean {
   const [live, setLive] = useState(() => isPersonalOfferLive());
@@ -39,41 +42,22 @@ function useLiveNow(): boolean {
   return live;
 }
 
-function trackCheckout(plan: PersonalPlan, price: string) {
-  try {
-    const fbq = (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
-    if (typeof fbq === "function") {
-      fbq("track", "InitiateCheckout", {
-        value: Number(price.replace(/[^\d]/g, "")),
-        currency: "INR",
-        content_name: `6 Month Plan — ${plan.name}`,
-      });
-    }
-  } catch {
-    /* tracking must never block the sale */
-  }
-}
-
 const FAQS = [
   {
     q: "What is the difference between the two plans?",
-    a: "Sumit's Community keeps you in the group: live yoga classes, the group weekly diet plan, Sumit's voice notes and the weekly community meet. Personalized adds your own dietitian, who builds your weekly diet plan around you and follows up with you every week.",
-  },
-  {
-    q: "I have thyroid / PCOS / sugar / BP. Which one should I take?",
-    a: "Personalized. A dietitian plans around your condition and adjusts as your body responds. Nothing here asks you to stop or change any medication — this is nutrition, fasting and yoga guidance, not medical treatment. Keep your doctor in the loop.",
+    a: "Both plans give you the same Sumit's Community: live group yoga classes with recordings, the group weekly diet plan, Sumit's voice notes, the weekly community meet, and Mini, your AI Coach. The 6-month plan gives you more time, and a 1-on-1 call with Sumit — our Ops team calls you to book it.",
   },
   {
     q: "What happens to my 21 Day Challenge?",
-    a: "Nothing changes — finish your 21 days with the batch as planned. Our team will call you to set the start date of your 6 months, so nothing overlaps.",
+    a: "Nothing changes — finish your 21 days with the batch as planned. Our team will call you to set the start date of your plan (start tomorrow or any day), so nothing overlaps.",
   },
   {
     q: "What is the 1 month extra?",
-    a: "If you join at today's price, you get 7 months for the price of 6.",
+    a: "If you join at today's price, you get 1 month extra: 4 months on the 3-month plan, 7 months on the 6-month plan. The regular price has no extra month.",
   },
   {
     q: "How do I get started after paying?",
-    a: "You see a confirmation straight away, and our team calls you (10 am to 7 pm) to activate your plan in the Svastha app. If anything looks wrong, message us and we will fix it.",
+    a: "You see a confirmation straight away, with your Grocery List for Weight Loss to download. Our team calls you (10 am to 7 pm) to set your start date and activate your plan in the Svastha app. If anything looks wrong, message us and we will fix it.",
   },
 ] as const;
 
@@ -86,19 +70,16 @@ const SixMonthOffer = () => {
   }, []);
 
   useMeta({
-    title: "Make it permanent — 6 Month Plans | Svastha",
+    title: "Make it permanent — Sumit's Community | Svastha",
     description:
-      "Continue after your 21 days: Sumit's Community or a Personalized plan with your own dietitian, for 6 months — plus 1 month extra.",
-    ogTitle: "Make it permanent — 6 Month Plans",
-    ogDescription: "Sumit's Community or Personalized, 6 months + 1 month extra.",
+      "Continue after your 21 days with Sumit's Community for 3 or 6 months — plus 1 month extra at today's price.",
+    ogTitle: "Make it permanent — Sumit's Community",
+    ogDescription: "Sumit's Community, 3 or 6 months + 1 month extra.",
     ogImage: "https://campaign.svastha.fit/masterclass-og.jpg",
     twitterImage: "https://campaign.svastha.fit/masterclass-og.jpg",
   });
 
-  const priceOf = (p: PersonalPlan) =>
-    flash.active ? p.flashPrice : live ? p.offerPrice : p.regularPrice;
-  const urlOf = (p: PersonalPlan) =>
-    planCheckoutUrl(p, flash.active ? p.flashPage : live ? p.offerPage : p.regularPage);
+  const tier: CommunityTier = flash.active ? "flash" : live ? "mc" : "regular";
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-white pb-28">
@@ -107,7 +88,7 @@ const SixMonthOffer = () => {
           Ultimate 21 Day Weight Loss Challenge · Week 2
         </p>
         <p className="mt-0.5 text-sm font-bold text-white md:text-base">
-          6 Month Plans — for challenge members
+          Sumit&apos;s Community — for challenge members
         </p>
       </div>
 
@@ -130,19 +111,23 @@ const SixMonthOffer = () => {
             </span>
           ) : (
             <span className="inline-flex items-center rounded-full bg-emerald-50 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700 ring-1 ring-emerald-200">
-              6 Month Plans
+              Sumit&apos;s Community
             </span>
           )}
 
           <h1 className="mt-5 text-[30px] font-extrabold leading-[1.12] tracking-tight text-gray-950 sm:text-4xl md:text-5xl">
             21 days started it.
             <br />
-            <span className="text-emerald-600">6 months make it permanent.</span>
+            <span className="text-emerald-600">Now make it permanent.</span>
           </h1>
 
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-gray-600 md:text-lg">
-            Keep losing weight with Sumit, the classes and the group — or with your
-            own dietitian. Join today and get <strong>1 month extra</strong>.
+            Keep going with Sumit, the classes and the group for 3 or 6 months.
+            {live && (
+              <>
+                {" "}Join today and get <strong>1 month extra</strong>.
+              </>
+            )}
           </p>
         </motion.div>
 
@@ -155,6 +140,9 @@ const SixMonthOffer = () => {
               <p className="mt-2 text-xl font-extrabold leading-snug text-gray-950 md:text-2xl">
                 Ends in <span className="tabular-nums">{formatMmSs(flash.secondsLeft)}</span>
               </p>
+              <p className="mt-2 text-base font-extrabold leading-snug text-gray-950">
+                🎁 Join now: the lowest price + 1 month extra.
+              </p>
               <p className="mt-2 text-sm leading-relaxed text-amber-950">
                 Only for the people in the live session right now. When the timer
                 hits zero, the price goes back up.
@@ -166,7 +154,7 @@ const SixMonthOffer = () => {
                 Offer ends soon
               </p>
               <p className="mt-2 text-xl font-extrabold leading-snug text-white md:text-2xl">
-                ₹1,000 off + 1 month extra, only for challenge members.
+                Today&apos;s price + 1 month extra, only for challenge members.
               </p>
               <p className="mt-2 text-sm leading-relaxed text-red-100">
                 At 12 midnight {sixMonthCloseLabel()} this page goes back to the usual price. You
@@ -177,89 +165,9 @@ const SixMonthOffer = () => {
         </div>
       </section>
 
-      <section id="plans" className="scroll-mt-4 px-5 pb-4">
-        <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-2 md:gap-6">
-          {PERSONAL_PLANS.map((plan, i) => {
-            const dark = plan.id === "personalized";
-            return (
-              <motion.div
-                key={plan.id}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.45, delay: i * 0.08 }}
-                className={`relative overflow-hidden rounded-3xl border-2 ${
-                  dark ? "border-gray-950 bg-gray-950" : "border-emerald-500 bg-white"
-                }`}
-              >
-                {dark && (
-                  <div className="absolute right-0 top-0 rounded-bl-xl bg-emerald-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-                    Most personal
-                  </div>
-                )}
-                <div className="p-6 md:p-7">
-                  <p className={`text-[11px] font-bold uppercase tracking-[0.18em] ${dark ? "text-emerald-400" : "text-emerald-600"}`}>
-                    6 months · {plan.name}
-                  </p>
-                  <h2 className={`mt-2 text-2xl font-extrabold leading-snug ${dark ? "text-white" : "text-gray-950"}`}>
-                    {plan.tagline}
-                  </h2>
+      <CommunityPlanCards tier={tier} offerNote={"Today\u2019s price"} source={SOURCE} />
 
-                  <div className="mt-5 flex flex-wrap items-baseline gap-3">
-                    {live && (
-                      <span className={`text-xl font-semibold line-through ${dark ? "text-gray-500" : "text-gray-400"}`}>
-                        {plan.regularPrice}
-                      </span>
-                    )}
-                    <span className={`text-5xl font-extrabold tracking-tight ${dark ? "text-white" : "text-gray-950"}`}>
-                      {priceOf(plan)}
-                    </span>
-                  </div>
-                  <p className={`mt-1.5 text-sm font-semibold ${dark ? "text-gray-400" : "text-gray-500"}`}>
-                    {live ? SIX_MONTH_BONUS : "6 months"}
-                    {flash.active ? " · Live flash price" : live && " · Today\u2019s price"}
-                  </p>
-
-                  <a
-                    href={urlOf(plan)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackCheckout(plan, priceOf(plan))}
-                    className={`mt-6 flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-base font-extrabold transition-transform duration-200 hover:scale-[1.02] md:text-lg ${
-                      dark ? "bg-emerald-500 text-white hover:bg-emerald-400" : "bg-gray-950 text-white hover:bg-gray-800"
-                    }`}
-                  >
-                    Join {plan.name} — {priceOf(plan)}
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
-
-                  <ul className="mt-6 space-y-3">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex gap-2.5">
-                        <Check className={`mt-0.5 h-4 w-4 flex-shrink-0 ${dark ? "text-emerald-400" : "text-emerald-600"}`} strokeWidth={3} />
-                        <span className={`text-sm leading-relaxed ${dark ? "text-gray-300" : "text-gray-700"}`}>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className={`mt-6 rounded-2xl p-4 ${dark ? "bg-white/5" : "bg-emerald-50/70"}`}>
-                    <p className={`text-[10px] font-bold uppercase tracking-[0.16em] ${dark ? "text-emerald-400" : "text-emerald-700"}`}>
-                      Choose this if
-                    </p>
-                    <ul className="mt-2.5 space-y-1.5">
-                      {plan.bestFor.map((b) => (
-                        <li key={b} className={`text-sm ${dark ? "text-gray-300" : "text-gray-700"}`}>{b}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
-
-      <TransformationsSection />
+      <TransformationsSection clean heading="Real results from our members" subHeading="Before and after, in their own words." />
 
       <section className="px-5 py-14 md:py-20">
         <div className="mx-auto max-w-2xl">
@@ -286,72 +194,18 @@ const SixMonthOffer = () => {
       <section className="bg-gray-950 px-5 py-16 text-center md:py-20">
         <div className="mx-auto max-w-2xl">
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-white md:text-4xl">
-            Six months from now, you will be glad you didn&apos;t stop.
+            You will be glad you didn&apos;t stop.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-base text-gray-400">
             Most people regain the weight when the guidance stops. Don&apos;t stop.
           </p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            {PERSONAL_PLANS.map((plan) => (
-              <a
-                key={plan.id}
-                href={urlOf(plan)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackCheckout(plan, priceOf(plan))}
-                className={`flex flex-col items-center justify-center rounded-2xl px-5 py-4 font-extrabold transition-transform duration-200 hover:scale-[1.02] ${
-                  plan.id === "personalized" ? "bg-emerald-500 text-white hover:bg-emerald-400" : "bg-white text-gray-950 hover:bg-gray-100"
-                }`}
-              >
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] opacity-70">{plan.name}</span>
-                <span className="mt-1 text-2xl">{priceOf(plan)}</span>
-              </a>
-            ))}
-          </div>
+          <CommunityBottomButtons tier={tier} source={SOURCE} />
           <p className="mt-6 text-xs text-gray-500">Payments are handled by Razorpay.</p>
         </div>
       </section>
 
-      <StickyBar priceOf={priceOf} urlOf={urlOf} />
+      <CommunityStickyBar tier={tier} source={SOURCE} />
       <ChatButton />
-    </div>
-  );
-};
-
-const StickyBar = ({
-  priceOf,
-  urlOf,
-}: {
-  priceOf: (p: PersonalPlan) => string;
-  urlOf: (p: PersonalPlan) => string;
-}) => {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 900);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  if (!show) return null;
-  return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-800 bg-gray-950/95 px-3 py-3 backdrop-blur">
-      <div className="mx-auto flex max-w-3xl gap-2.5">
-        {PERSONAL_PLANS.map((plan) => (
-          <a
-            key={plan.id}
-            href={urlOf(plan)}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackCheckout(plan, priceOf(plan))}
-            className={`flex flex-1 flex-col items-center rounded-xl px-3 py-2.5 leading-tight transition-transform duration-200 active:scale-[0.98] ${
-              plan.id === "personalized" ? "bg-emerald-500 text-white" : "bg-white text-gray-950"
-            }`}
-          >
-            <span className="text-[9px] font-bold uppercase tracking-[0.14em] opacity-70">{plan.name}</span>
-            <span className="text-lg font-extrabold">{priceOf(plan)}</span>
-          </a>
-        ))}
-      </div>
     </div>
   );
 };

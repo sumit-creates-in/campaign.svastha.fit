@@ -11,6 +11,9 @@ const MASTERCLASS_ON = true;
 // /join = the 12-week offer (Sumit, 8 Dec 2026: only 12-Week Group + 12-Week
 // Personalized, no 21-day offer). false = the old 21-day /join (MasterClassOffer).
 const JOIN_IS_12_WEEK = true;
+// 12 Dec 2026 (owner): from Sun 13 Dec /join = Sumit's Community 3 / 6 months (CommunityOffer),
+// replacing the 12-week offer. false = back to the 12-week /join (undo).
+const JOIN_IS_COMMUNITY = true;
 
 // Pages
 import Index from "./pages/Index";
@@ -34,6 +37,8 @@ import SixMonthOffer from "./pages/SixMonthOffer";
 import SixMonthConfirmation from "./pages/SixMonthConfirmation";
 import TwelveWeekOffer from "./pages/TwelveWeekOffer";
 import TwelveWeekConfirmation from "./pages/TwelveWeekConfirmation";
+import CommunityOffer from "./pages/CommunityOffer";
+import CommunityConfirmation from "./pages/CommunityConfirmation";
 import UsMasterClass from "./pages/UsMasterClass";
 import UsWomenMasterClass from "./pages/UsWomenMasterClass";
 import UsLiveYoga from "./pages/UsLiveYoga";
@@ -133,9 +138,10 @@ function App() {
               <Route path="/navfit" element={<NavFitChallenge />} />
               <Route path="/navratri" element={<NavFitChallenge />} />
               <Route path="/nav-fit-challenge-confirmed" element={<NavFitChallengeConfirmed />} />
-              <Route path="/join" element={JOIN_IS_12_WEEK ? <TwelveWeekOffer /> : <MasterClassOffer />} />
-              <Route path="/12-week-offer" element={<TwelveWeekOffer />} />
-              <Route path="/12-weeks" element={<TwelveWeekOffer />} />
+              <Route path="/join" element={JOIN_IS_COMMUNITY ? <CommunityOffer /> : JOIN_IS_12_WEEK ? <TwelveWeekOffer /> : <MasterClassOffer />} />
+              <Route path="/12-week-offer" element={JOIN_IS_COMMUNITY ? <CommunityOffer /> : <TwelveWeekOffer />} />
+              <Route path="/12-weeks" element={JOIN_IS_COMMUNITY ? <CommunityOffer /> : <TwelveWeekOffer />} />
+              <Route path="/community-confirm-3m" element={<CommunityConfirmation months={3} />} />
               <Route path="/12-week-confirm-group" element={<TwelveWeekConfirmation plan="group" />} />
               <Route path="/12-week-confirm-personalized" element={<TwelveWeekConfirmation plan="personalized" />} />
               <Route path="/12-week-confirm-group-flash" element={<TwelveWeekConfirmation plan="group" bonus />} />
@@ -145,9 +151,9 @@ function App() {
               <Route path="/reg-confirm-ai-coach" element={<AiCoachPaymentConfirmation />} />
               <Route path="/6-month-offer" element={<SixMonthOffer />} />
               <Route path="/6-months" element={<SixMonthOffer />} />
-              <Route path="/6-month-confirm" element={<SixMonthConfirmation />} />
-              <Route path="/Join" element={JOIN_IS_12_WEEK ? <TwelveWeekOffer /> : <MasterClassOffer />} />
-              <Route path="/masterclass-offer" element={JOIN_IS_12_WEEK ? <TwelveWeekOffer /> : <MasterClassOffer />} />
+              <Route path="/6-month-confirm" element={JOIN_IS_COMMUNITY ? <CommunityConfirmation months={6} /> : <SixMonthConfirmation />} />
+              <Route path="/Join" element={JOIN_IS_COMMUNITY ? <CommunityOffer /> : JOIN_IS_12_WEEK ? <TwelveWeekOffer /> : <MasterClassOffer />} />
+              <Route path="/masterclass-offer" element={JOIN_IS_COMMUNITY ? <CommunityOffer /> : JOIN_IS_12_WEEK ? <TwelveWeekOffer /> : <MasterClassOffer />} />
               <Route
                 path="/join-21-day-weight-loss-challenge"
                 element={<MasterClassOffer />}
