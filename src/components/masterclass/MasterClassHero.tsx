@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Calendar, Video, Languages, Hourglass } from "lucide-react";
+import { Sparkles, Flame, Timer, Utensils, Leaf, CalendarDays, type LucideIcon } from "lucide-react";
 import { MASTERCLASS, PRICING } from "@/config/masterclass";
 import { StandoutVideo } from "./StandoutVideo";
 import { BeforeAfterStrip } from "./BeforeAfterStrip";
@@ -15,13 +15,47 @@ interface Props {
   onRegister: () => void;
 }
 
-const DETAILS = [
-  // 10 Dec 2026 (Sumit): no date or time on the page; it is picked in Register.
-  { icon: Calendar, label: "Pick your date" },
-  { icon: Hourglass, label: MASTERCLASS.durationLabel },
-  { icon: Video, label: MASTERCLASS.platformLabel },
-  { icon: Languages, label: MASTERCLASS.languageLabel },
+/**
+ * 15 Dec 2026 (Sumit, 14 Dec): show what they will learn, not the logistics.
+ * Replaces the 4 chips (pick your date / 90 min / Zoom / Hindi + English),
+ * which now sit in one small line under this list. Wording rules: no cure or
+ * medical claims, no kilos promised, no time frame, never "free".
+ */
+const LEARN: { icon: LucideIcon; title: string; body: string; tint: string }[] = [
+  {
+    icon: Sparkles,
+    title: "The 5 Golden Rules",
+    body: "The habits behind the member stories on this page",
+    tint: "from-amber-500 to-orange-500",
+  },
+  {
+    icon: Flame,
+    title: "Burn fat for energy",
+    body: "How meal timing helps your body use stored fat",
+    tint: "from-rose-500 to-red-500",
+  },
+  {
+    icon: Timer,
+    title: "The right way of fasting",
+    body: "Built around Indian meal times and family routines",
+    tint: "from-emerald-500 to-teal-500",
+  },
+  {
+    icon: Utensils,
+    title: "The right way of eating",
+    body: "Dal, chawal, roti, sabzi: what, how much and when",
+    tint: "from-sky-500 to-blue-500",
+  },
+  {
+    icon: Leaf,
+    title: "The best detox",
+    body: "From your own kitchen. No pills, no powders",
+    tint: "from-lime-500 to-green-600",
+  },
 ];
+
+/** The yellow line under the event name (Sumit, 14 Dec: "a bold claim"). */
+const RESULT_LINE = { big: "Kirti lost 13 kg", small: "with home food" };
 
 export const MasterClassHero = ({ onRegister }: Props) => {
 
@@ -89,15 +123,21 @@ export const MasterClassHero = ({ onRegister }: Props) => {
           transition={{ duration: 0.4, delay: 0.3 }}
           className="relative z-10 -mt-5 px-2 text-center"
         >
-          <span className="inline-block rounded-3xl bg-yellow-300 px-6 py-2.5 text-xl font-extrabold uppercase leading-tight tracking-wide text-gray-900 shadow-xl ring-4 ring-white md:px-10 md:py-3 md:text-3xl">
-            <span className="whitespace-nowrap">Eat Dal Chawal,</span>{" "}
-            <span className="whitespace-nowrap">Roti Sabzi</span>
-            <span className="mt-0.5 block text-lg text-emerald-700 md:text-2xl">&amp; Lose Weight</span>
+          {/* 15 Dec 2026 (Sumit, 14 Dec): "Eat Dal Chawal, Roti Sabzi & Lose
+              Weight" was not convincing; a bold line in the 21-day style.
+              A real member's result, as already shown on this page (kg OK, no
+              time frame, not a promise). */}
+          <span className="inline-block rounded-3xl bg-yellow-300 px-6 py-2.5 text-2xl font-extrabold uppercase leading-tight tracking-wide text-gray-900 shadow-xl ring-4 ring-white md:px-10 md:py-3 md:text-4xl">
+            <span className="whitespace-nowrap">{RESULT_LINE.big}</span>
+            <span className="mt-0.5 block text-lg text-emerald-700 md:text-2xl">{RESULT_LINE.small}</span>
           </span>
+          <p className="mt-2 text-[11px] text-gray-500">
+            Real member. Results differ from person to person.
+          </p>
         </motion.div>
 
         {/* Session details + CTA + video */}
-        <div className="mt-12 grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="mx-auto mt-8 grid max-w-3xl items-start gap-8 lg:grid-cols-2 lg:gap-8">
           {/* Video first on mobile — it does the selling */}
           <motion.div
             initial={{ opacity: 0, scale: 0.97 }}
@@ -111,8 +151,8 @@ export const MasterClassHero = ({ onRegister }: Props) => {
               poster={KIRTI_COVER}
               posterFit="contain"
               tag="Member review · 1:17 🔊"
-              caption="Kirti lost 13 kg with home food"
-              captionSub="Hear it in her own words"
+              caption="Hear Kirti's story in her own words"
+              captionSub="Real member · home food"
               title="Kirti lost 13 kg – member review"
               trackPrefix="KirtiVideo"
               page="masterclass-hero"
@@ -124,20 +164,45 @@ export const MasterClassHero = ({ onRegister }: Props) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            {/* Details grid */}
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {DETAILS.map(({ icon: Icon, label }) => (
-                <div
-                  key={label}
-                  className="flex items-center gap-2.5 rounded-xl border-2 border-gray-100 bg-gray-50/60 px-3.5 py-2.5"
-                >
-                  <Icon className="h-4 w-4 flex-shrink-0 text-emerald-600" />
-                  <span className="text-sm font-medium text-gray-800">
-                    {label}
-                  </span>
-                </div>
-              ))}
+            {/* What you'll learn (replaces the 4 logistics chips, 15 Dec 2026) */}
+            <div className="rounded-2xl border-2 border-emerald-100 bg-emerald-50/50 p-4 md:p-5">
+              <p className="text-center text-sm font-extrabold uppercase tracking-wider text-emerald-700 lg:text-left">
+                In this Master Class you&apos;ll learn
+              </p>
+              <ul className="mt-3 space-y-2.5">
+                {LEARN.map(({ icon: Icon, title, body, tint }) => (
+                  <li key={title} className="flex items-start gap-3">
+                    <span
+                      className={`mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${tint} shadow-sm`}
+                    >
+                      <Icon className="h-[18px] w-[18px] text-white" strokeWidth={2.4} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-bold leading-snug text-gray-900">
+                        {title}
+                      </span>
+                      <span className="block text-[13px] leading-snug text-gray-600">{body}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-center text-xs text-gray-600">
+                + Live Q&amp;A: ask Sumit about your own routine
+              </p>
             </div>
+
+            {/* Date, length, platform and language: one small line. No date
+                in the page text; it is picked inside Register (10 Dec 2026). */}
+            <p className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-gray-600 lg:justify-start">
+              <CalendarDays className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Pick your date when you register</span>
+              <span aria-hidden="true">·</span>
+              <span>{MASTERCLASS.durationLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span>{MASTERCLASS.platformLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span>{MASTERCLASS.languageLabel}</span>
+            </p>
 
             {/* Price */}
             <div className="mt-6 flex items-baseline justify-center gap-3 lg:justify-start">
@@ -153,6 +218,7 @@ export const MasterClassHero = ({ onRegister }: Props) => {
 
             {/* CTA */}
             <Button
+              id="mc-hero-cta"
               onClick={onRegister}
               size="lg"
               className="no-heartbeat mt-5 w-full rounded-full bg-gradient-to-r from-green-600 to-lime-500 py-7 text-lg font-bold text-white shadow-xl transition-all hover:scale-[1.02] hover:from-green-700 hover:to-lime-600"

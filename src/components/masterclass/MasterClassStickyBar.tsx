@@ -10,13 +10,23 @@ interface Props {
 export const MasterClassStickyBar = ({ onRegister, hidden }: Props) => {
   const [show, setShow] = useState(false);
 
-  // Only appear once the hero CTA has scrolled away, so it never competes
-  // with the primary button.
+  // 15 Dec 2026: on a phone the hero button is about two screens down, so the
+  // bar now shows from the first screen. It hides only while the hero
+  // "Reserve" button itself is on screen, so the two never compete. (Before:
+  // it appeared only after 600 px of scrolling.)
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 600);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const cta = document.getElementById("mc-hero-cta");
+    if (!cta || typeof IntersectionObserver === "undefined") {
+      const onScroll = () => setShow(window.scrollY > 600);
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => window.removeEventListener("scroll", onScroll);
+    }
+    const io = new IntersectionObserver(([entry]) => setShow(!entry.isIntersecting), {
+      threshold: 0,
+    });
+    io.observe(cta);
+    return () => io.disconnect();
   }, []);
 
   if (hidden || !show) return null;
@@ -26,11 +36,10 @@ export const MasterClassStickyBar = ({ onRegister, hidden }: Props) => {
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-bold leading-tight text-gray-900">
-            Live {MASTERCLASS.subtitle} · {MASTERCLASS.durationLabel}
+            Live {MASTERCLASS.subtitle}
           </p>
-          <p className="truncate text-xs text-gray-600">
-            Pick your date when you register
-          </p>
+          {/* 15 Dec 2026 (Design review): short enough for a 360 px phone, never cut. */}
+          <p className="text-xs leading-tight text-gray-600">Live on Zoom · 90 min</p>
         </div>
         <Button
           onClick={onRegister}
