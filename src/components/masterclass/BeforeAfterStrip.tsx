@@ -11,6 +11,21 @@ import { memberPhotoTransformations, type Transformation } from "@/components/ch
  * time frames or health claims can slip in.
  */
 
+/**
+ * Kirti first (Sumit, 14 Dec 2026): she is the member in the review video and
+ * the yellow line ("Kirti lost 13 kg"). Her own app before & after, which she
+ * shared with social-media sharing and weight switched on (approved 5 Dec);
+ * 80.7 → 67.6 kg. Masterclass page only, so the 21-day pages don't change.
+ */
+const KIRTI: Transformation = {
+  beforeImage: "/transformations/kirti-before.webp",
+  afterImage: "/transformations/kirti-after.webp",
+  name: "Kirti",
+  beforeWeight: 80.7,
+  afterWeight: 67.6,
+  text: "",
+};
+
 const kgLost = (t: Transformation) =>
   t.beforeWeight && t.afterWeight ? +(t.beforeWeight - t.afterWeight).toFixed(1) : null;
 
@@ -52,7 +67,7 @@ const Card = ({ t, eager }: { t: Transformation; eager: boolean }) => (
 );
 
 export const BeforeAfterStrip = () => {
-  const list = memberPhotoTransformations;
+  const list = [KIRTI, ...memberPhotoTransformations];
   const scrollRef = useRef<HTMLDivElement>(null);
   const [swiped, setSwiped] = useState(false);
   if (!list.length) return null;
