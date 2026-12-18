@@ -15,10 +15,10 @@ const FourteenDayCampaign = () => {
   useMeta({
     title: "Sumit Sharma — Weight Loss the Natural Way | Svastha",
     description:
-      "Sumit Sharma, Yoga & Nutrition Coach and Founder of SVASTHA. Join the live Master Class on the Ultimate 21 Day Weight Loss Challenge (₹49) or book a consultation call.",
+      "Sumit Sharma, Yoga & Nutrition Coach and Founder of SVASTHA. Lose weight naturally with home-cooked Indian food, the right way to fast and daily live yoga. Request a call from our team.",
     ogTitle: "Sumit Sharma — Svastha",
     ogDescription:
-      "Live Master Class: the 21-day plan with home-cooked Indian food, the right way to fast and daily yoga. ₹49 only.",
+      "Lose weight naturally with home-cooked Indian food, the right way to fast and daily live yoga. Request a call from our team.",
     ogImage: "https://campaign.svastha.fit/masterclass-og.jpg",
     twitterImage: "https://campaign.svastha.fit/masterclass-og.jpg",
   });
