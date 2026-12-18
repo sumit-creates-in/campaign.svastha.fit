@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Lock } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Heart, Loader2, Lock } from "lucide-react";
 import { BeforeAfterDashboardCard } from "@/components/gamification/BeforeAfterDashboardCard";
 import sumitSharmaImage from "@/assets/sumit sharma.png";
 import svasthaLogo from "@/assets/svastha.png";
-import { PROOF } from "@/config/masterclass";
+import { PROOF, SOCIAL } from "@/config/masterclass";
 import { sendCrmLead, trackPixel } from "@/lib/crmLead";
 import { applyMetaUserData, saveMetaUserData } from "@/lib/metaUserData";
 import { ErrorText, chipClass, fieldClass, validateName } from "@/components/masterclass/leadFormBits";
@@ -12,20 +12,23 @@ import { ErrorText, chipClass, fieldClass, validateName } from "@/components/mas
 /**
  * Link-in-bio page: campaign.svastha.fit/healthy-life-by-sumit
  *
- * Sumit, 18 Dec 2026: no programme or Master Class cards here any more. The page does one
- * thing: a short form that captures a good lead and sends it to the SVASTHA CRM (through the
- * automator hook in sendCrmLead), where it becomes a call task in My Day.
+ * Sumit, 18 Dec 2026: no programme or Master Class cards. The page is one step-by-step form
+ * (one question per screen) that sends a good lead to the SVASTHA CRM through the automator
+ * hook in sendCrmLead, where it becomes a call task in My Day.
  *
- * Lead quality: every answer goes into the CRM "details". The CRM scores leads by words, so
- * the "When" answer is worded on purpose: "start" (this week) raises the score, "browsing"
- * (just exploring) lowers it. Keep that if you change the wording.
- * No prices on this page, and the call is never called "free" (owner rules).
+ * Paid-plan check (Sumit, 18 Dec: "people book a call looking for free stuff"): same wording and
+ * rule as the chat bots (One Mind, 18 Dec): Yes = HOT, Maybe = WARM, "only free" = no call and
+ * NOT sent to the CRM (the CRM has no list that keeps them off the callers' list).
+ *
+ * The CRM scores leads by words in "details": "join" / "start" raise it, "browsing" lowers it,
+ * "link" also raises it, so never use that word. Keep this in mind if you change the notes below.
+ * No "free" for our calls or classes (owner rule).
  */
 
 const LEAD_SOURCE = "instagram_bio";
 const WHATSAPP_NUMBER = "15557533653"; // +1 555-753-3653 (bot number), shown after the form only
 const WHATSAPP_TEXT = "Hi, I just filled the form on Sumit's page. I want to know more.";
-const SENT_KEY = "svastha_bio_lead_sent";
+const ENTRY_PRICE = "₹990"; // same as the chat bots' paid check (brain, 18 Dec 2026)
 
 const COUNTRIES = [
   { id: "IN", label: "🇮🇳 +91", code: "91", name: "India" },
@@ -39,11 +42,11 @@ const COUNTRIES = [
 type CountryId = (typeof COUNTRIES)[number]["id"];
 
 const WEIGHT = ["Up to 5 kg", "5–10 kg", "10–20 kg", "More than 20 kg"];
-const HEALTH = ["Thyroid", "PCOS / PCOD", "Diabetes", "BP", "None"];
+const HEALTH = ["Thyroid", "PCOS / PCOD", "Diabetes", "BP", "None of these"];
 const WHEN = [
-  { id: "now", label: "This week", note: "Ready to start this week" },
-  { id: "month", label: "Within a month", note: "Plans to begin within a month" },
-  { id: "later", label: "Just exploring", note: "Just browsing for now" },
+  { id: "now", label: "This week", note: "Wants to begin this week" },
+  { id: "month", label: "Within a month", note: "Wants to begin within a month" },
+  { id: "later", label: "Just exploring", note: "Just browsing, no date in mind" },
 ] as const;
 const HELP = [
   "A coach to guide me every day",
@@ -51,9 +54,14 @@ const HELP = [
   "Live yoga classes",
   "Not sure, tell me the options",
 ];
+const PAID = [
+  { id: "yes", label: "Yes, I'm ready for a paid plan", note: "YES to a paid plan (from Rs 990), ready to join" },
+  { id: "maybe", label: "Maybe, if it suits my budget", note: "Unsure about the fee, wants the options explained" },
+  { id: "no", label: "No, I only want free tips", note: "" },
+] as const;
 
-type Field = "name" | "phone" | "weight" | "health" | "when" | "help";
-type Errors = Partial<Record<Field, string>>;
+type Step = "weight" | "health" | "when" | "help" | "paid" | "contact";
+const STEPS: Step[] = ["weight", "health", "when", "help", "paid", "contact"];
 
 function validatePhoneFor(country: CountryId, digits: string) {
   if (!digits) return "Please enter your WhatsApp number";
@@ -91,89 +99,134 @@ function utmNote(): string {
   }
 }
 
-const Question = ({ n, children }: { n: number; children: React.ReactNode }) => (
-  <p className="mb-2 text-[13px] font-semibold text-gray-800">
-    <span className="mr-1.5 text-emerald-600">{n}.</span>
-    {children} <span className="text-red-500">*</span>
-  </p>
+/** A big tap-to-answer option (one answer per screen moves on by itself). */
+const Option = ({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) => (
+  <button
+    type="button"
+    aria-pressed={selected}
+    onClick={onClick}
+    className={`no-heartbeat flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3.5 text-left text-[15px] font-semibold transition-all active:scale-[0.99] ${
+      selected
+        ? "border-emerald-500 bg-emerald-50 text-emerald-900"
+        : "border-gray-200 bg-white text-gray-800 hover:border-gray-300"
+    }`}
+  >
+    <span>{children}</span>
+    <span
+      className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 ${
+        selected ? "border-emerald-500 bg-emerald-500" : "border-gray-300"
+      }`}
+    >
+      {selected && <span className="h-2 w-2 rounded-full bg-white" />}
+    </span>
+  </button>
 );
 
 const BioLinkHub = () => {
-  const [name, setName] = useState("");
-  const [country, setCountry] = useState<CountryId>("IN");
-  const [phone, setPhone] = useState("");
+  const [stepIdx, setStepIdx] = useState(0);
   const [weight, setWeight] = useState("");
   const [health, setHealth] = useState<string[]>([]);
   const [when, setWhen] = useState("");
   const [help, setHelp] = useState("");
+  const [paid, setPaid] = useState("");
+  const [name, setName] = useState("");
+  const [country, setCountry] = useState<CountryId>("IN");
+  const [phone, setPhone] = useState("");
   const [trap, setTrap] = useState(""); // hidden field: only bots fill it
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<{ name?: string; phone?: string; health?: string }>({});
   const [busy, setBusy] = useState(false);
-  const [sentName, setSentName] = useState<string | null>(null);
+  const [done, setDone] = useState<null | { kind: "lead"; first: string } | { kind: "free" }>(null);
   const openedAt = useRef(Date.now());
-  const formRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
+  const advanceTimer = useRef<number>();
+
+  const step = STEPS[stepIdx];
 
   useEffect(() => {
     window.scrollTo(0, 0);
     trackPixel("ViewContent", { content_name: "Bio lead form" });
+    return () => window.clearTimeout(advanceTimer.current);
   }, []);
 
-  const clear = (k: Field) =>
-    setErrors((e) => {
-      if (!e[k]) return e;
-      const n = { ...e };
-      delete n[k];
-      return n;
-    });
+  /** Keep the question in view when the step changes (people scroll down to see results). */
+  const keepInView = () => {
+    const el = cardRef.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const goTo = (i: number) => {
+    window.clearTimeout(advanceTimer.current);
+    setStepIdx(i);
+    keepInView();
+  };
+
+  /** Single answer: show the tick for a moment, then move on. */
+  const pickAndNext = (setter: (v: string) => void, value: string, after?: () => void) => {
+    setter(value);
+    window.clearTimeout(advanceTimer.current);
+    advanceTimer.current = window.setTimeout(() => {
+      if (after) after();
+      else goTo(stepIdx + 1);
+    }, 220);
+  };
 
   const toggleHealth = (h: string) => {
-    clear("health");
+    setErrors((e) => ({ ...e, health: undefined }));
     setHealth((cur) => {
-      if (h === "None") return cur.includes("None") ? [] : ["None"];
-      const rest = cur.filter((x) => x !== "None");
+      if (h === "None of these") return cur.includes(h) ? [] : [h];
+      const rest = cur.filter((x) => x !== "None of these");
       return rest.includes(h) ? rest.filter((x) => x !== h) : [...rest, h];
     });
   };
 
-  const scrollToForm = () => {
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    setTimeout(() => nameRef.current?.focus({ preventScroll: true }), 500);
-  };
+  const onPaid = (id: string) =>
+    pickAndNext(setPaid, id, () => {
+      if (id === "no") {
+        // Free-only: no call and nothing sent to the CRM (Sumit, 18 Dec 2026).
+        trackPixel("ViewContent", { content_name: "Bio form - free only" });
+        setDone({ kind: "free" });
+        keepInView();
+      } else {
+        goTo(STEPS.indexOf("contact"));
+      }
+    });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    const found: Errors = {
-      name: validateName(name),
-      phone: validatePhoneFor(country, phone),
-      weight: weight ? undefined : "Please pick one",
-      health: health.length ? undefined : "Please pick at least one",
-      when: when ? undefined : "Please pick one",
-      help: help ? undefined : "Please pick one",
-    };
-    (Object.keys(found) as Field[]).forEach((k) => found[k] === undefined && delete found[k]);
-    if (Object.keys(found).length) {
+    const found = { name: validateName(name), phone: validatePhoneFor(country, phone) };
+    if (found.name || found.phone) {
       setErrors(found);
       if (found.name) nameRef.current?.focus();
-      else if (found.phone) phoneRef.current?.focus();
+      else phoneRef.current?.focus();
       return;
     }
 
     const first = name.trim().split(/\s+/)[0];
-    // A bot (hidden field filled, or sent within 3 seconds) sees the thank-you but nothing is sent.
-    if (trap || Date.now() - openedAt.current < 3000) {
-      setSentName(first);
+    // A bot (hidden field filled, or done within 5 seconds) sees the thank-you but nothing is sent.
+    if (trap || Date.now() - openedAt.current < 5000) {
+      setDone({ kind: "lead", first });
       return;
     }
 
     setBusy(true);
+    const p = PAID.find((x) => x.id === paid)!;
     const w = WHEN.find((x) => x.id === when)!;
-    const quality = when === "now" ? "HOT" : when === "month" ? "WARM" : "COLD";
+    // HOT = yes to a paid plan and a start date in mind; WARM = everyone else who did not say "only free".
+    const quality = paid === "yes" && when !== "later" ? "HOT" : "WARM";
     const countryName = COUNTRIES.find((x) => x.id === country)!.name;
     const details =
-      `Instagram bio form · ${quality} · ${w.note} · Wants to lose ${weight} · ` +
+      `Instagram bio form · ${quality} · ${p.note} · ${w.note} · Wants to lose ${weight} · ` +
       `Health: ${health.join(", ")} · Looking for: ${help} · Country: ${countryName}${utmNote()}`;
 
     const full = crmPhone(country, phone);
@@ -182,14 +235,9 @@ const BioLinkHub = () => {
     trackPixel("Lead", { content_name: "Bio lead form", content_category: quality });
 
     await sendCrmLead({ name: name.trim(), phone: full, source: LEAD_SOURCE, details }, 4000);
-    try {
-      localStorage.setItem(SENT_KEY, String(Date.now()));
-    } catch {
-      /* not needed to work */
-    }
     setBusy(false);
-    setSentName(first);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setDone({ kind: "lead", first });
+    keepInView();
   };
 
   const openWhatsApp = () => {
@@ -199,6 +247,21 @@ const BioLinkHub = () => {
       "_blank",
       "noopener,noreferrer",
     );
+  };
+
+  const restart = () => {
+    setDone(null);
+    setPaid("");
+    goTo(STEPS.indexOf("paid"));
+  };
+
+  const stepTitle: Record<Step, string> = {
+    weight: "How much weight do you want to lose?",
+    health: "Do you have any of these?",
+    when: "When do you want to begin?",
+    help: "What help are you looking for?",
+    paid: "Are you okay with a paid plan?",
+    contact: "Where should our team call you?",
   };
 
   return (
@@ -236,21 +299,18 @@ const BioLinkHub = () => {
           </p>
         </motion.header>
 
-        {/* ── The form (or the thank-you) ─────────────────────────────── */}
-        <motion.div
-          ref={formRef}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.06 }}
+        {/* ── The step-by-step form ──────────────────────────────────── */}
+        <div
+          ref={cardRef}
           className="mt-8 scroll-mt-4 overflow-hidden rounded-3xl bg-white shadow-lg shadow-emerald-900/5 ring-1 ring-gray-100"
         >
-          {sentName ? (
+          {done?.kind === "lead" ? (
             <div className="px-6 py-10 text-center" role="status">
               <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
-              <h2 className="mt-4 text-[22px] font-extrabold text-gray-900">Thank you, {sentName}!</h2>
+              <h2 className="mt-4 text-[22px] font-extrabold text-gray-900">Thank you, {done.first}!</h2>
               <p className="mx-auto mt-2 max-w-[19rem] text-[15px] leading-relaxed text-gray-600">
                 We have your details. Our team will call you on WhatsApp soon to understand your goal
-                and suggest the right way to begin.
+                and suggest the right plan for you.
               </p>
               <p className="mt-4 text-[13px] text-gray-500">Please keep your phone close and save our call.</p>
               <button
@@ -261,210 +321,276 @@ const BioLinkHub = () => {
                 Message us on WhatsApp
               </button>
             </div>
+          ) : done?.kind === "free" ? (
+            <div className="px-6 py-10 text-center" role="status">
+              <Heart className="mx-auto h-12 w-12 text-rose-500" />
+              <h2 className="mt-4 text-[21px] font-extrabold text-gray-900">Thank you for being honest!</h2>
+              <p className="mx-auto mt-2 max-w-[19rem] text-[15px] leading-relaxed text-gray-600">
+                Our team calls only for our paid plans. Sumit shares tips on food, fasting and yoga on
+                Instagram every day. Follow him there to keep learning.
+              </p>
+              <a
+                href={SOCIAL.instagramProfile}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackPixel("Contact", { content_name: "Instagram after free-only" })}
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-sm font-bold text-white shadow-md"
+              >
+                Follow Sumit on Instagram
+              </a>
+              <button
+                type="button"
+                onClick={restart}
+                className="mt-4 block w-full text-center text-[13px] font-semibold text-emerald-700 underline-offset-2 hover:underline"
+              >
+                Changed your mind? Go back
+              </button>
+            </div>
           ) : (
-            <div className="px-5 pb-6 pt-6">
-              <div className="text-center">
-                <h2 className="text-[21px] font-extrabold leading-snug text-gray-900">
-                  Start your weight-loss journey
-                </h2>
-                <p className="mx-auto mt-1.5 max-w-[20rem] text-sm leading-relaxed text-gray-600">
-                  Answer a few quick questions. Our team will call you to understand your goal and
-                  suggest the right way to begin.
-                </p>
+            <div className="px-5 pb-6 pt-5">
+              {/* progress */}
+              <div className="flex items-center justify-between">
+                {stepIdx > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => goTo(stepIdx - 1)}
+                    className="no-heartbeat inline-flex items-center gap-1 rounded-full py-1 pr-2 text-xs font-semibold text-gray-500 hover:text-gray-900"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" /> Back
+                  </button>
+                ) : (
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                    Request a call
+                  </span>
+                )}
+                <span className="text-xs font-semibold text-gray-400">
+                  Step {stepIdx + 1} of {STEPS.length}
+                </span>
+              </div>
+              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+                <motion.div
+                  className="h-full rounded-full bg-emerald-500"
+                  initial={false}
+                  animate={{ width: `${((stepIdx + 1) / STEPS.length) * 100}%` }}
+                  transition={{ duration: 0.3 }}
+                />
               </div>
 
-              {Object.keys(errors).length > 0 && (
-                <div className="mt-4 flex items-start gap-2 rounded-xl border-2 border-red-200 bg-red-50 px-3.5 py-2.5">
-                  <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
-                  <p className="text-xs font-medium text-red-700">Please complete the highlighted questions.</p>
-                </div>
+              {stepIdx === 0 && (
+                <p className="mt-4 text-sm leading-relaxed text-gray-600">
+                  Answer 6 quick questions. Our team will call you to understand your goal and suggest
+                  the right plan.
+                </p>
               )}
 
-              <form onSubmit={submit} noValidate className="mt-5 space-y-5">
-                {/* Bots fill every field; people never see this one. */}
-                <input
-                  type="text"
-                  name="company"
-                  value={trap}
-                  onChange={(e) => setTrap(e.target.value)}
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                  className="absolute -left-[9999px] h-0 w-0 opacity-0"
-                />
-
-                <div>
-                  <label htmlFor="bio-name" className="mb-1.5 block text-[13px] font-semibold text-gray-800">
-                    Your name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="bio-name"
-                    ref={nameRef}
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      clear("name");
-                    }}
-                    autoComplete="name"
-                    placeholder="Full name"
-                    className={fieldClass(!!errors.name)}
-                  />
-                  {errors.name && <ErrorText>{errors.name}</ErrorText>}
-                </div>
-
-                <div>
-                  <label htmlFor="bio-phone" className="mb-1.5 block text-[13px] font-semibold text-gray-800">
-                    WhatsApp number <span className="text-red-500">*</span>
-                  </label>
-                  <div
-                    className={`flex items-stretch overflow-hidden rounded-xl border-2 transition-colors ${
-                      errors.phone
-                        ? "border-red-400 bg-red-50 focus-within:border-red-500"
-                        : "border-gray-200 focus-within:border-emerald-500"
-                    }`}
-                  >
-                    <select
-                      aria-label="Country code"
-                      value={country}
-                      onChange={(e) => {
-                        setCountry(e.target.value as CountryId);
-                        clear("phone");
-                      }}
-                      className="border-r-2 border-gray-200 bg-gray-50 px-2 text-base font-medium text-gray-700 outline-none"
-                    >
-                      {COUNTRIES.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      id="bio-phone"
-                      ref={phoneRef}
-                      type="tel"
-                      inputMode="numeric"
-                      value={phone}
-                      onChange={(e) => {
-                        setPhone(e.target.value.replace(/\D/g, "").slice(0, 15));
-                        clear("phone");
-                      }}
-                      autoComplete="tel-national"
-                      placeholder={country === "IN" ? "10-digit number" : country === "OT" ? "Country code + number" : "Phone number"}
-                      aria-invalid={!!errors.phone}
-                      className="w-full min-w-0 bg-transparent px-3.5 py-2.5 text-base text-gray-900 outline-none"
-                    />
-                  </div>
-                  {errors.phone ? (
-                    <ErrorText>{errors.phone}</ErrorText>
-                  ) : (
-                    <p className="mt-1 text-[11px] text-gray-500">Our team will call you on this number.</p>
-                  )}
-                </div>
-
-                <div>
-                  <Question n={1}>How much weight do you want to lose?</Question>
-                  <div className="grid grid-cols-2 gap-2">
-                    {WEIGHT.map((x) => (
-                      <button
-                        key={x}
-                        type="button"
-                        aria-pressed={weight === x}
-                        onClick={() => {
-                          setWeight(x);
-                          clear("weight");
-                        }}
-                        className={chipClass(weight === x, !!errors.weight)}
-                      >
-                        {x}
-                      </button>
-                    ))}
-                  </div>
-                  {errors.weight && <ErrorText>{errors.weight}</ErrorText>}
-                </div>
-
-                <div>
-                  <Question n={2}>Do you have any of these? (pick all that apply)</Question>
-                  <div className="flex flex-wrap gap-2">
-                    {HEALTH.map((x) => (
-                      <button
-                        key={x}
-                        type="button"
-                        aria-pressed={health.includes(x)}
-                        onClick={() => toggleHealth(x)}
-                        className={chipClass(health.includes(x), !!errors.health)}
-                      >
-                        {x}
-                      </button>
-                    ))}
-                  </div>
-                  {errors.health && <ErrorText>{errors.health}</ErrorText>}
-                </div>
-
-                <div>
-                  <Question n={3}>When do you want to begin?</Question>
-                  <div className="grid grid-cols-3 gap-2">
-                    {WHEN.map((x) => (
-                      <button
-                        key={x.id}
-                        type="button"
-                        aria-pressed={when === x.id}
-                        onClick={() => {
-                          setWhen(x.id);
-                          clear("when");
-                        }}
-                        className={chipClass(when === x.id, !!errors.when)}
-                      >
-                        {x.label}
-                      </button>
-                    ))}
-                  </div>
-                  {errors.when && <ErrorText>{errors.when}</ErrorText>}
-                </div>
-
-                <div>
-                  <Question n={4}>What help are you looking for?</Question>
-                  <div className="grid grid-cols-1 gap-2">
-                    {HELP.map((x) => (
-                      <button
-                        key={x}
-                        type="button"
-                        aria-pressed={help === x}
-                        onClick={() => {
-                          setHelp(x);
-                          clear("help");
-                        }}
-                        className={`${chipClass(help === x, !!errors.help)} text-left`}
-                      >
-                        {x}
-                      </button>
-                    ))}
-                  </div>
-                  {errors.help && <ErrorText>{errors.help}</ErrorText>}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gray-900 px-6 py-4 text-base font-bold text-white shadow-md transition-transform active:scale-[0.98] disabled:opacity-70"
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={step}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -24 }}
+                  transition={{ duration: 0.18 }}
                 >
-                  {busy ? (
+                  <h2 className="mt-4 text-[20px] font-extrabold leading-snug text-gray-900">
+                    {stepTitle[step]}
+                  </h2>
+
+                  {step === "weight" && (
+                    <div className="mt-4 space-y-2.5">
+                      {WEIGHT.map((x) => (
+                        <Option key={x} selected={weight === x} onClick={() => pickAndNext(setWeight, x)}>
+                          {x}
+                        </Option>
+                      ))}
+                    </div>
+                  )}
+
+                  {step === "health" && (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Sending…
-                    </>
-                  ) : (
-                    <>
-                      Request my call <ArrowRight className="h-5 w-5" />
+                      <p className="mt-1 text-sm text-gray-500">Pick all that apply.</p>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {HEALTH.map((x) => (
+                          <button
+                            key={x}
+                            type="button"
+                            aria-pressed={health.includes(x)}
+                            onClick={() => toggleHealth(x)}
+                            className={`${chipClass(health.includes(x), !!errors.health)} px-4 py-2.5 text-sm`}
+                          >
+                            {x}
+                          </button>
+                        ))}
+                      </div>
+                      {errors.health && <ErrorText>{errors.health}</ErrorText>}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!health.length) {
+                            setErrors((e) => ({ ...e, health: "Please pick at least one" }));
+                            return;
+                          }
+                          goTo(stepIdx + 1);
+                        }}
+                        className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gray-900 px-6 py-3.5 text-base font-bold text-white shadow-md transition-transform active:scale-[0.98]"
+                      >
+                        Next <ArrowRight className="h-5 w-5" />
+                      </button>
                     </>
                   )}
-                </button>
-                <p className="flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
-                  <Lock className="h-3.5 w-3.5 text-emerald-600" />
-                  Your details stay with the SVASTHA team. No spam.
-                </p>
-              </form>
+
+                  {step === "when" && (
+                    <div className="mt-4 space-y-2.5">
+                      {WHEN.map((x) => (
+                        <Option key={x.id} selected={when === x.id} onClick={() => pickAndNext(setWhen, x.id)}>
+                          {x.label}
+                        </Option>
+                      ))}
+                    </div>
+                  )}
+
+                  {step === "help" && (
+                    <div className="mt-4 space-y-2.5">
+                      {HELP.map((x) => (
+                        <Option key={x} selected={help === x} onClick={() => pickAndNext(setHelp, x)}>
+                          {x}
+                        </Option>
+                      ))}
+                    </div>
+                  )}
+
+                  {step === "paid" && (
+                    <>
+                      <p className="mt-2 text-[15px] leading-relaxed text-gray-600">
+                        Our coach will call you, understand your routine and suggest the right plan. Our
+                        plans are paid, starting from just {ENTRY_PRICE}.
+                      </p>
+                      <div className="mt-4 space-y-2.5">
+                        {PAID.map((x) => (
+                          <Option key={x.id} selected={paid === x.id} onClick={() => onPaid(x.id)}>
+                            {x.label}
+                          </Option>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  {step === "contact" && (
+                    <form onSubmit={submit} noValidate className="mt-4 space-y-4">
+                      {/* Bots fill every field; people never see this one. */}
+                      <input
+                        type="text"
+                        name="company"
+                        value={trap}
+                        onChange={(e) => setTrap(e.target.value)}
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                      />
+
+                      {(errors.name || errors.phone) && (
+                        <div className="flex items-start gap-2 rounded-xl border-2 border-red-200 bg-red-50 px-3.5 py-2.5">
+                          <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
+                          <p className="text-xs font-medium text-red-700">Please check the highlighted fields.</p>
+                        </div>
+                      )}
+
+                      <div>
+                        <label htmlFor="bio-name" className="mb-1.5 block text-[13px] font-semibold text-gray-800">
+                          Your name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="bio-name"
+                          ref={nameRef}
+                          value={name}
+                          onChange={(e) => {
+                            setName(e.target.value);
+                            setErrors((x) => ({ ...x, name: undefined }));
+                          }}
+                          autoComplete="name"
+                          placeholder="Full name"
+                          className={fieldClass(!!errors.name)}
+                        />
+                        {errors.name && <ErrorText>{errors.name}</ErrorText>}
+                      </div>
+
+                      <div>
+                        <label htmlFor="bio-phone" className="mb-1.5 block text-[13px] font-semibold text-gray-800">
+                          WhatsApp number <span className="text-red-500">*</span>
+                        </label>
+                        <div
+                          className={`flex items-stretch overflow-hidden rounded-xl border-2 transition-colors ${
+                            errors.phone
+                              ? "border-red-400 bg-red-50 focus-within:border-red-500"
+                              : "border-gray-200 focus-within:border-emerald-500"
+                          }`}
+                        >
+                          <select
+                            aria-label="Country code"
+                            value={country}
+                            onChange={(e) => {
+                              setCountry(e.target.value as CountryId);
+                              setErrors((x) => ({ ...x, phone: undefined }));
+                            }}
+                            className="border-r-2 border-gray-200 bg-gray-50 px-2 text-base font-medium text-gray-700 outline-none"
+                          >
+                            {COUNTRIES.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.label}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            id="bio-phone"
+                            ref={phoneRef}
+                            type="tel"
+                            inputMode="numeric"
+                            value={phone}
+                            onChange={(e) => {
+                              setPhone(e.target.value.replace(/\D/g, "").slice(0, 15));
+                              setErrors((x) => ({ ...x, phone: undefined }));
+                            }}
+                            autoComplete="tel-national"
+                            placeholder={
+                              country === "IN" ? "10-digit number" : country === "OT" ? "Country code + number" : "Phone number"
+                            }
+                            aria-invalid={!!errors.phone}
+                            className="w-full min-w-0 bg-transparent px-3.5 py-2.5 text-base text-gray-900 outline-none"
+                          />
+                        </div>
+                        {errors.phone ? (
+                          <ErrorText>{errors.phone}</ErrorText>
+                        ) : (
+                          <p className="mt-1 text-[11px] text-gray-500">Our team will call you on this number.</p>
+                        )}
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={busy}
+                        className="flex w-full items-center justify-center gap-2 rounded-full bg-gray-900 px-6 py-4 text-base font-bold text-white shadow-md transition-transform active:scale-[0.98] disabled:opacity-70"
+                      >
+                        {busy ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" /> Sending…
+                          </>
+                        ) : (
+                          <>
+                            Request my call <ArrowRight className="h-5 w-5" />
+                          </>
+                        )}
+                      </button>
+                      <p className="flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
+                        <Lock className="h-3.5 w-3.5 text-emerald-600" />
+                        Your details stay with the SVASTHA team. No spam.
+                      </p>
+                    </form>
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
           )}
-        </motion.div>
+        </div>
       </div>
 
       {/* ── Can I trust it ──────────────────────────────────────────────── */}
@@ -474,10 +600,10 @@ const BioLinkHub = () => {
       </div>
 
       <div className="mx-auto mt-8 max-w-md px-5">
-        {!sentName && (
+        {!done && (
           <button
             type="button"
-            onClick={scrollToForm}
+            onClick={() => cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-600 to-green-600 px-6 py-4 text-base font-bold text-white shadow-lg shadow-emerald-600/20 transition-transform active:scale-[0.98]"
           >
             Request my call
