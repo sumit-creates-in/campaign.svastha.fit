@@ -58,7 +58,7 @@ export const TWELVE_WEEK_GROUP_START_SHORT = "Sun 3 Jan";
  */
 // Until a page id is filled in, the button opens a WhatsApp chat with the team instead of a broken link.
 const page = (id: string) => (id.startsWith("__") ? "" : `https://pages.razorpay.com/${id}/view`);
-const SUPPORT_WHATSAPP = "917208683034";
+export const SUPPORT_WHATSAPP = "917208683034";
 
 export const TWELVE_WEEK_PLANS: readonly TwelveWeekPlan[] = [
   {
@@ -157,13 +157,6 @@ export const TWELVE_WEEK_CLASSES: readonly {
     flashFrom: Date.parse("2026-12-16T20:45:00+05:30"),
     flashUntil: Date.parse("2026-12-16T21:00:00+05:30"),
     closesAt: Date.parse("2026-12-17T00:00:00+05:30"),
-  },
-  {
-    label: "Sun 20 Dec, 9:30 AM",
-    opensAt: Date.parse("2026-12-20T09:30:00+05:30"),
-    flashFrom: Date.parse("2026-12-20T10:45:00+05:30"),
-    flashUntil: Date.parse("2026-12-20T11:00:00+05:30"),
-    closesAt: Date.parse("2026-12-21T00:00:00+05:30"),
   },
 ];
 

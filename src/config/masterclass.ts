@@ -100,16 +100,8 @@ export const SESSIONS: readonly MasterClassSession[] = [
     timeLabel: "7:30 PM IST",
     whatsappGroupUrl: "https://chat.whatsapp.com/LiyfGLCmkNv0QygcGcw4L2",
   },
-  {
-    // Sunday-morning Master Class (Sumit, 10 Dec 2026): offered in Register
-    // next to Wed 16 Dec once the Sun 13 Dec class is over. Own WhatsApp group.
-    // The time lives only in startsAt + timeLabel below.
-    startsAt: "2026-12-20T09:30:00+05:30",
-    dateLabel: "Sunday, 20 December 2026",
-    timeLabel: "9:30 AM IST",
-    whatsappGroupUrl: "https://chat.whatsapp.com/HmD39skcVoyEPVmZORnX6E",
-    bookableFrom: "2026-12-13T12:30:00+05:30",
-  },
+  // Sun 20 Dec 2026 9:30 AM was cancelled by Sumit on 19 Dec 2026. No next date yet:
+  // add one here (and in twelveWeekOffer.ts) when Sumit picks it.
 ];
 
 /** How long after the start a session still counts as the current one. */
@@ -136,7 +128,8 @@ export function openSessions(now: number = Date.now()): MasterClassSession[] {
       now < new Date(s.startsAt).getTime() + ROLLOVER_AFTER_MS &&
       (!s.bookableFrom || now >= new Date(s.bookableFrom).getTime()),
   );
-  return open.length ? open : [SESSIONS[SESSIONS.length - 1]];
+  // Empty when no date is announced: Register then says "coming soon" and takes no payment.
+  return open;
 }
 
 /** "Sun 13 Dec · 11:00 AM IST", used on the date buttons and sent to Razorpay. */

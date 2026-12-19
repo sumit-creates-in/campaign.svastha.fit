@@ -9,6 +9,7 @@ import {
   rememberChosenSession,
   shortSessionLabel,
 } from "@/config/masterclass";
+import { SUPPORT_WHATSAPP } from "@/config/twelveWeekOffer";
 import { applyMetaUserData, saveMetaUserData } from "@/lib/metaUserData";
 
 interface Props {
@@ -121,6 +122,32 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  // 19 Dec 2026: the 20 Dec class was cancelled and no next date is set yet.
+  if (sessions.length === 0) {
+    const ask = encodeURIComponent("Hi, please tell me the date of the next Weight Loss Master Class.");
+    return (
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
+        <div className="relative w-full max-w-md rounded-t-3xl bg-white px-6 pb-7 pt-6 text-center shadow-2xl sm:rounded-3xl">
+          <button onClick={onClose} className="absolute right-4 top-4 text-gray-400 hover:text-gray-900" aria-label="Close">
+            <X className="h-5 w-5" strokeWidth={2} />
+          </button>
+          <CalendarDays className="mx-auto h-10 w-10 text-emerald-600" />
+          <h3 className="mt-3 text-xl font-bold text-gray-900">New date coming soon</h3>
+          <p className="mt-2 text-sm text-gray-600">
+            The next {MASTERCLASS.name} with Sumit Sharma has not been announced yet. Message us on WhatsApp
+            and we will tell you the date.
+          </p>
+          <a
+            href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${ask}`}
+            className="mt-5 block w-full rounded-2xl bg-emerald-600 px-4 py-3.5 text-base font-bold text-white hover:bg-emerald-700"
+          >
+            Message us on WhatsApp
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   const goToStep = (index: number) => {
     setStepIndex(index);
