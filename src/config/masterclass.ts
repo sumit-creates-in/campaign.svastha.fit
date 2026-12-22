@@ -33,7 +33,7 @@ export interface MasterClassSession {
  * Sunday 3 January 2027, 9:30 AM (Sumit, 22 Dec 2026). Paste the class WhatsApp group invite link here:
  * while it is empty the date is not offered and Register keeps saying "New date coming soon".
  */
-const JAN3_GROUP_URL: string = "";
+const JAN3_GROUP_URL: string = "https://chat.whatsapp.com/CEqFFtedClXGDiDcdxf9EU";
 
 export const SESSIONS: readonly MasterClassSession[] = [
   {
@@ -610,7 +610,7 @@ export const PERSONALIZED_START_NOW = {
 export const START_WEEK: { price: string; priceNumeric: number; url: string } = {
   price: "₹399",
   priceNumeric: 399,
-  url: "",
+  url: "https://pages.razorpay.com/pl_UF2xoTbZGzHUt4/view",
 };
 
 /** Off switch for the two-choice screen. In local preview it always shows. */
