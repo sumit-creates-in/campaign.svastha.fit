@@ -23,7 +23,7 @@ import { KirtiStorySection } from "@/components/challenge/KirtiStorySection";
 /**
  * /join-personalized — the offer page for the extra weekday Master Classes,
  * where only the Personalized 21 Day Plan is sold, with a Human Coach or an
- * AI Coach. Same behaviour as /join: Master Class price inside the offer
+ * AI Coach. Same behaviour as /join: Workshop price inside the offer
  * window, Sumit's 15-minute flash price when he presses the button, regular
  * price otherwise. See src/config/personalizedOffer.ts.
  */
@@ -125,7 +125,7 @@ const PersonalizedOffer = () => {
               </span>
               {flash.active
                 ? "Live flash price — ends in " + formatMmSs(flash.secondsLeft)
-                : "Master Class price — closing soon"}
+                : "Workshop price — closing soon"}
             </span>
           ) : (
             <span className="inline-flex items-center rounded-full bg-emerald-50 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700 ring-1 ring-emerald-200">
@@ -165,7 +165,7 @@ const PersonalizedOffer = () => {
                 Offer ends soon
               </p>
               <p className="mt-2 text-xl font-extrabold leading-snug text-white md:text-2xl">
-                This price is only for our Master Class registrants.
+                This price is only for our workshop registrants.
               </p>
               <p className="mt-2 text-sm leading-relaxed text-red-100">
                 When it closes, this page goes back to the usual price. You
@@ -216,7 +216,7 @@ const PersonalizedOffer = () => {
                   </div>
                   <p className={`mt-1.5 text-sm font-semibold ${dark ? "text-gray-400" : "text-gray-500"}`}>
                     You can start today
-                    {flash.active ? " · Live flash price" : live && " · Master Class price"}
+                    {flash.active ? " · Live flash price" : live && " · Workshop price"}
                   </p>
 
                   <a

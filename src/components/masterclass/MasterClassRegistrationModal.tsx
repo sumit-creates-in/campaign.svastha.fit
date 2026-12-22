@@ -125,7 +125,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
 
   // 19 Dec 2026: the 20 Dec class was cancelled and no next date is set yet.
   if (sessions.length === 0) {
-    const ask = encodeURIComponent("Hi, please tell me the date of the next \"My Weight Loss Plan\" Master Class.");
+    const ask = encodeURIComponent("Hi, please tell me the date of the next \"My Weight Loss Plan\" live workshop.");
     return (
       <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
         <div className="relative w-full max-w-md rounded-t-3xl bg-white px-6 pb-7 pt-6 text-center shadow-2xl sm:rounded-3xl">
@@ -135,7 +135,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
           <CalendarDays className="mx-auto h-10 w-10 text-emerald-600" />
           <h3 className="mt-3 text-xl font-bold text-gray-900">New date coming soon</h3>
           <p className="mt-2 text-sm text-gray-600">
-            The next {MASTERCLASS.name} Master Class with Sumit Sharma has not been announced yet. Message us on WhatsApp
+            The next {MASTERCLASS.name} workshop with Sumit Sharma has not been announced yet. Message us on WhatsApp
             and we will tell you the date.
           </p>
           <a

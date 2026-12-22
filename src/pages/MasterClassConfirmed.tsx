@@ -117,7 +117,7 @@ const MasterClassConfirmed = () => {
             <p className="mt-3 text-base text-gray-600 md:text-lg">
               Your seat for the{" "}
               <span className="font-bold text-gray-900">
-                {MASTERCLASS.subtitle}
+                {MASTERCLASS.kind}
               </span>{" "}
               is confirmed.
             </p>

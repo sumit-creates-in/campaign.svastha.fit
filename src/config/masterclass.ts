@@ -185,13 +185,16 @@ export const MASTERCLASS = {
   // stays a tag next to the name.
   name: "My Weight Loss Plan",
   /** Second line under the name. */
-  nameLine: "Live Master Class with Sumit Sharma",
+  nameLine: "Live Workshop with Sumit Sharma",
   /** Third line: people build their own plan; the ₹49 class gives no personal plan. */
   promise: "Learn to build your own plan with home food",
   /** One-line version: page titles, calendar entry. */
-  fullName: "My Weight Loss Plan: Live Master Class with Sumit Sharma",
+  fullName: "My Weight Loss Plan: Live Workshop with Sumit Sharma",
   /** Small tag shown on the event-name banner. */
   tag: "New Year",
+  /** What we call the event (Sumit, 22 Dec 2026: "Live Workshop", was "Master Class"). */
+  kind: "Live Workshop",
+  /** Older US pages only. */
   subtitle: "Master Class",
   /** Shown as the event-name banner under the headline. */
   eventName: "MASTER CLASS",
@@ -346,7 +349,7 @@ export const SOCIAL = {
 export const WHATSAPP_GROUP_URL = SESSION.whatsappGroupUrl;
 
 export const CHAT_MESSAGE =
-  'Hi, I want to know more about the "My Weight Loss Plan" Master Class.';
+  'Hi, I want to know more about the "My Weight Loss Plan" live workshop.';
 
 // ─── The offer ────────────────────────────────────────────────────────────────
 /**

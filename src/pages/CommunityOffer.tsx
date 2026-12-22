@@ -27,7 +27,7 @@ import { useFlashOffer, formatMmSs } from "@/hooks/useFlashOffer";
  * Sumit's Community, 3 months or 6 months. Same price windows as the 12-week offer it replaces
  * (TWELVE_WEEK_CLASSES in twelveWeekOffer.ts): the 15-minute flash price in the last 15 minutes of
  * each class or when Sumit presses the button (row mc13dec), whichever has more time left; the
- * Master Class price until 12 midnight; the regular price at any other time.
+ * Workshop price until 12 midnight; the regular price at any other time.
  * Plans, prices and Razorpay pages: src/config/communityOffer.ts.
  */
 
@@ -61,7 +61,7 @@ const FAQS = [
   },
   {
     q: "What is the 1 month extra?",
-    a: "If you join at the flash price or the Master Class price, you get 1 month extra: 4 months on the 3-month plan, 7 months on the 6-month plan. The regular price has no extra month.",
+    a: "If you join at the flash price or the Workshop price, you get 1 month extra: 4 months on the 3-month plan, 7 months on the 6-month plan. The regular price has no extra month.",
   },
   {
     q: "What is the Grocery List for Weight Loss?",
@@ -84,7 +84,7 @@ const CommunityOffer = () => {
   }, []);
 
   useMeta({
-    title: "Sumit's Community — Master Class offer | Svastha",
+    title: "Sumit's Community — Live Workshop offer | Svastha",
     description:
       "Sumit's Community for 3 or 6 months: live yoga classes, the group weekly diet plan, Sumit's voice notes and Mini, your AI Coach. Start any day.",
     ogTitle: "Sumit's Community — 3 or 6 months",
@@ -97,7 +97,7 @@ const CommunityOffer = () => {
     <div className="min-h-screen overflow-x-hidden bg-white pb-28">
       <div className="bg-gray-950 px-4 py-3 text-center">
         <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gray-400">
-          Master Class · Sumit Sharma
+          Live Workshop · Sumit Sharma
         </p>
         <p className="mt-0.5 text-sm font-bold text-white md:text-base">
           Sumit&apos;s Community — 3 or 6 months
@@ -119,7 +119,7 @@ const CommunityOffer = () => {
               </span>
               {flash.active
                 ? "Live flash price — ends in " + formatMmSs(flash.secondsLeft)
-                : "Master Class price — closes tonight at 12 midnight"}
+                : "Workshop price — closes tonight at 12 midnight"}
             </span>
           ) : (
             <span className="inline-flex items-center rounded-full bg-emerald-50 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700 ring-1 ring-emerald-200">
@@ -162,7 +162,7 @@ const CommunityOffer = () => {
                 Offer ends soon
               </p>
               <p className="mt-2 text-xl font-extrabold leading-snug text-white md:text-2xl">
-                The Master Class price + 1 month extra, only for today&apos;s room.
+                The Workshop price + 1 month extra, only for today&apos;s room.
               </p>
               <p className="mt-2 text-sm leading-relaxed text-red-100">
                 It closes tonight at 12 midnight. After that this page goes back to the
@@ -173,7 +173,7 @@ const CommunityOffer = () => {
         </div>
       </section>
 
-      <CommunityPlanCards tier={tier} offerNote="Master Class price" source={SOURCE} />
+      <CommunityPlanCards tier={tier} offerNote="Workshop price" source={SOURCE} />
 
       <TransformationsSection clean heading="Real results from our members" subHeading="Before and after, in their own words." />
 

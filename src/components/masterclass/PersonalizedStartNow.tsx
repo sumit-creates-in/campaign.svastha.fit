@@ -31,7 +31,7 @@ export const PersonalizedStartNowSection = ({ onStart }: { onStart: () => void }
         Start your Personalized 21-day plan now
       </h2>
       <p className="mt-3 text-base leading-relaxed text-gray-700">
-        The Master Class is the best place to start. But if you already know you
+        The live workshop is the best place to start. But if you already know you
         want help — or a live class doesn&apos;t fit your week — you can begin
         the Ultimate 21 Day Weight Loss Challenge with your own dietitian.
       </p>
@@ -138,14 +138,14 @@ export const PersonalizedOfferPopup = ({
 
       <div className="mt-4 border-t border-gray-100 pt-4">
         <p className="text-sm text-gray-600">
-          Prefer to learn first? Join the live Master Class on a date that suits you.
+          Prefer to learn first? Join the live workshop on a date that suits you.
         </p>
         <button
           type="button"
           onClick={onMasterClass}
           className="no-heartbeat mt-2 w-full rounded-full border-2 border-emerald-600 bg-white px-4 py-3 text-base font-bold text-emerald-700 hover:bg-emerald-50"
         >
-          Join the Master Class — {PRICING.price}
+          Join the Live Workshop — {PRICING.price}
         </button>
       </div>
       <p className="mt-3 text-[11px] text-gray-400">This offer is shown only once on this page.</p>

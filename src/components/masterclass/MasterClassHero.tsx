@@ -74,7 +74,7 @@ export const MasterClassHero = ({ onRegister }: Props) => {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
             </span>
-            {MASTERCLASS.platformLabel} · {MASTERCLASS.subtitle}
+            {MASTERCLASS.platformLabel} · {MASTERCLASS.kind}
           </span>
         </motion.div>
 
@@ -169,7 +169,7 @@ export const MasterClassHero = ({ onRegister }: Props) => {
             {/* What you'll learn (replaces the 4 logistics chips, 15 Dec 2026) */}
             <div className="rounded-2xl border-2 border-emerald-100 bg-emerald-50/50 p-4 md:p-5">
               <p className="text-center text-sm font-extrabold uppercase tracking-wider text-emerald-700 lg:text-left">
-                In this Master Class you&apos;ll learn
+                In this workshop you&apos;ll learn
               </p>
               <ul className="mt-3 space-y-2.5">
                 {LEARN.map(({ icon: Icon, title, body, tint }) => (

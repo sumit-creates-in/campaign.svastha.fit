@@ -9,7 +9,7 @@ interface Props {
 
 const INCLUDED = [
   {
-    title: "The 90-minute live Master Class",
+    title: "The 90-minute live workshop",
     body: "With Sumit, live on Zoom. Not a replay, not a bot — a real session with a real Q&A.",
   },
   {

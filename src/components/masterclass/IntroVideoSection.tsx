@@ -20,7 +20,7 @@ export const IntroVideoSection = ({ ctaText, onCta }: Props) => (
     <div className="container mx-auto max-w-4xl">
       <SectionTitle
         eyebrow="From Sumit Sharma"
-        title="What you'll learn in the Master Class"
+        title="What you'll learn in the workshop"
         sub="A short message from Sumit Sharma, Yoga & Nutrition Coach and Founder of SVASTHA."
         className="mb-6 md:mb-8"
       />
@@ -37,7 +37,7 @@ export const IntroVideoSection = ({ ctaText, onCta }: Props) => (
           tag="Watch · 2:19 🔊"
           caption="Live with Sumit Sharma"
           captionSub="Yoga & Nutrition Coach"
-          title="Master Class intro with Sumit Sharma"
+          title="Workshop intro with Sumit Sharma"
           frameClass="ring-indigo-300 shadow-[0_0_40px_rgba(129,140,248,0.55)]"
           trackPrefix="IntroVideo"
           page="masterclass"

@@ -22,7 +22,7 @@ type Choice = "class" | "week";
 /** "Start on 3rd Jan" (Sumit, 22 Dec 2026), from the next open class; no date open: no date in the heading. */
 function classTitle(): string {
   const next = openSessions()[0];
-  if (!next) return "Master Class";
+  if (!next) return "Live Workshop";
   const part = (o: Intl.DateTimeFormatOptions) =>
     new Date(next.startsAt).toLocaleDateString("en-IN", { ...o, timeZone: "Asia/Kolkata" });
   const day = Number(part({ day: "numeric" }));
@@ -35,7 +35,7 @@ const OPTIONS: { id: Choice; icon: LucideIcon; title: string; line: string; pric
     id: "class",
     icon: Video,
     title: classTitle(),
-    line: "Live Master Class with Sumit Sharma",
+    line: "Live Workshop with Sumit Sharma",
     price: PRICING.price,
     points: [
       `Live on Zoom, ${MASTERCLASS.durationLabel}`,
@@ -55,7 +55,7 @@ const OPTIONS: { id: Choice; icon: LucideIcon; title: string; line: string; pric
       "Your dietitian guides you through the week",
       "Live group yoga, fasting and weight tracker, and the Sunday meet with Sumit",
       // Both decided by Sumit, 22 Dec 2026. The seat only while a class date is open.
-      ...(openSessions().length ? [`Your Master Class seat (${PRICING.price}) is included`] : []),
+      ...(openSessions().length ? [`Your Live Workshop seat (${PRICING.price}) is included`] : []),
       `Move to a longer plan within the week and ${START_WEEK.price} comes off its price`,
     ],
   },

@@ -68,7 +68,7 @@ const StartWeekConfirmation = () => {
 
         {masterClass && (
           <div className="mt-8 rounded-2xl border-2 border-emerald-200 bg-white p-5">
-            <p className="font-bold text-gray-950">Your Master Class seat is included</p>
+            <p className="font-bold text-gray-950">Your Live Workshop seat is included</p>
             <p className="mt-1 text-sm leading-relaxed text-gray-600">
               {masterClass.dateLabel}, {masterClass.timeLabel ?? "9:30 AM IST"}, live on Zoom with Sumit Sharma. The
               Zoom link comes in this WhatsApp group.
@@ -92,7 +92,7 @@ const StartWeekConfirmation = () => {
           </p>
           {masterClass && (
             <p className="mt-2 text-sm leading-relaxed text-gray-700">
-              सुमित शर्मा की Master Class की सीट भी इसमें शामिल है। Zoom लिंक पाने के लिए ऊपर दिए बटन से WhatsApp ग्रुप
+              सुमित शर्मा की Live Workshop की सीट भी इसमें शामिल है। Zoom लिंक पाने के लिए ऊपर दिए बटन से WhatsApp ग्रुप
               जॉइन करें।
             </p>
           )}

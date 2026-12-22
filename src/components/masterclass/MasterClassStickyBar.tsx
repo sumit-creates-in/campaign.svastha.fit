@@ -36,7 +36,7 @@ export const MasterClassStickyBar = ({ onRegister, hidden }: Props) => {
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-bold leading-tight text-gray-900">
-            Live {MASTERCLASS.subtitle}
+            {MASTERCLASS.kind}
           </p>
           {/* 15 Dec 2026 (Design review): short enough for a 360 px phone, never cut. */}
           <p className="text-xs leading-tight text-gray-600">Live on Zoom · 90 min</p>

@@ -54,7 +54,7 @@ const FAQS = [
       "Yes — and it's fair that you know beforehand. In the last few minutes Sumit explains the longer plans and how to join them. You are under no obligation. Plenty of people take the plan from the session, follow it on their own, and get results. That's a perfectly good outcome and the plan is yours either way.",
   },
   {
-    question: `Why charge ${PRICING.price} if it's a master class?`,
+    question: `Why charge ${PRICING.price} for a live workshop?`,
     answer:
       "Because a free room fills up with people who never turn up. The token fee means everyone in the session actually wants to change something — which makes the Q&A sharper and the group stronger. It also keeps the class small enough that questions get answered.",
   },

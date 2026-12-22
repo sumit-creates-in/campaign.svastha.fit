@@ -97,7 +97,7 @@ const TwelveWeekOffer = () => {
   }, []);
 
   useMeta({
-    title: "12-Week Plans — Master Class offer | Svastha",
+    title: "12-Week Plans — Live Workshop offer | Svastha",
     description:
       "12-Week Group (New Year batch, starts Sun 3 Jan) or 12-Week Personalized with your own dietitian, starting any day.",
     ogTitle: "12-Week Plans — Group or Personalized",
@@ -115,7 +115,7 @@ const TwelveWeekOffer = () => {
     <div className="min-h-screen overflow-x-hidden bg-white pb-28">
       <div className="bg-gray-950 px-4 py-3 text-center">
         <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gray-400">
-          Master Class · Sumit Sharma
+          Live Workshop · Sumit Sharma
         </p>
         <p className="mt-0.5 text-sm font-bold text-white md:text-base">
           12-Week Plans — New Year batch
@@ -137,7 +137,7 @@ const TwelveWeekOffer = () => {
               </span>
               {flash.active
                 ? "Live flash price — ends in " + formatMmSs(flash.secondsLeft)
-                : "Master Class price — closes tonight"}
+                : "Workshop price — closes tonight"}
             </span>
           ) : (
             <span className="inline-flex items-center rounded-full bg-emerald-50 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700 ring-1 ring-emerald-200">
@@ -180,7 +180,7 @@ const TwelveWeekOffer = () => {
                 Offer ends soon
               </p>
               <p className="mt-2 text-xl font-extrabold leading-snug text-white md:text-2xl">
-                The Master Class price, only for today&apos;s room.
+                The Workshop price, only for today&apos;s room.
               </p>
               <p className="mt-2 text-sm leading-relaxed text-red-100">
                 At 12 midnight tonight this page goes back to the usual price. You
