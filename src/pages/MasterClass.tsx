@@ -17,6 +17,7 @@ import {
   PersonalizedLeadModal,
   type PersonalizedOffer,
 } from "@/components/masterclass/PersonalizedLeadModal";
+import { StartChoiceModal } from "@/components/masterclass/StartChoiceModal";
 import { FreeConsultationModal } from "@/components/masterclass/FreeConsultationModal";
 import { SushilStorySection } from "@/components/challenge/SushilStorySection";
 import { IntroVideoSection } from "@/components/masterclass/IntroVideoSection";
@@ -32,6 +33,7 @@ import {
   MASTERCLASS,
   PERSONALIZED_START_NOW,
   PRICING,
+  SHOW_START_CHOICE,
 } from "@/config/masterclass";
 
 const OFFER_SEEN_KEY = "svastha_pers_popup_seen";
@@ -82,12 +84,12 @@ const MasterClass = () => {
   const close = () => setOverlay(null);
 
   /**
-   * Every "Reserve seat" button opens the ₹49 form directly. (A "how would you
-   * like to start?" choice screen ran on 15 Nov; nobody picked the dietitian
-   * path and it added a step before the ₹49 payment, so Sumit removed it.)
+   * Every "Reserve seat" button opens the two-choice screen (Sumit, 22 Dec 2026):
+   * ₹49 seat or ₹399 week with a dietitian. SHOW_START_CHOICE off = the ₹49 form
+   * directly. (A 15 Nov choice screen with ₹2,490 was removed: nobody picked it.)
    * The start-now section, the ₹500-off popup and the free-call popup stay.
    */
-  const openModal = () => setOverlay("masterclass-direct");
+  const openModal = () => setOverlay(SHOW_START_CHOICE ? "choose" : "masterclass-direct");
   const startPersonalized = (o: PersonalizedOffer, fromChoice: boolean) => {
     setOffer(o);
     setOverlay(fromChoice ? "personalized" : "personalized-direct");
@@ -210,6 +212,14 @@ const MasterClass = () => {
         onClose={close}
         onBack={overlay === "masterclass" ? () => setOverlay("choose") : undefined}
       />
+
+      {overlay === "choose" && (
+        <StartChoiceModal
+          onClose={close}
+          onMasterClass={() => setOverlay("masterclass")}
+          onStartWeek={() => startPersonalized("week", true)}
+        />
+      )}
 
       {(overlay === "personalized" || overlay === "personalized-direct") && (
         <PersonalizedLeadModal

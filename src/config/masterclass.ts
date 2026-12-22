@@ -585,6 +585,22 @@ export const PERSONALIZED_START_NOW = {
   popupAtScroll: 0.6,
 } as const;
 
+/**
+ * "Start right away" (Sumit, 22 Dec 2026): 1 week with a dietitian, ₹399, offered next to
+ * the ₹49 seat inside Register. Mini joins later. `url` stays empty until the ₹399 Razorpay
+ * page exists: while it is empty the live site opens the ₹49 form directly, as before.
+ * The page must have a field labelled exactly `plan_1w_dietitian`: the app uses that key to
+ * open the 1-week plan and send the "book your dietitian call" link.
+ */
+export const START_WEEK = {
+  price: "₹399",
+  priceNumeric: 399,
+  url: "",
+} as const;
+
+/** Off switch for the two-choice screen. In local preview it always shows. */
+export const SHOW_START_CHOICE = START_WEEK.url !== "" || import.meta.env.DEV;
+
 /** Remembered on click so the Personalized confirmation page reports the real amount to Meta. */
 export const PERSONALIZED_VALUE_KEY = "svastha_pers_value";
 
@@ -601,6 +617,7 @@ export const CRM_LEAD_WEBHOOK_URL =
 
 export const LEAD_SOURCES = {
   startNow: "masterclass-start-now",
+  startWeek: "masterclass-start-week-399",
   consultation: "masterclass-free-consultation",
 } as const;
 
