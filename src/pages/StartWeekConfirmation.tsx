@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { CalendarCheck, CheckCircle2, PhoneCall, Salad } from "lucide-react";
-import { START_WEEK } from "@/config/masterclass";
+import { CalendarCheck, CheckCircle2, MessageCircle, PhoneCall, Salad } from "lucide-react";
+import { START_WEEK, openSessions } from "@/config/masterclass";
 import { SUPPORT_WHATSAPP } from "@/config/twelveWeekOffer";
 import { useMeta } from "@/hooks/useMeta";
 import { trackPurchaseOnce } from "@/lib/trackPurchase";
@@ -29,6 +29,8 @@ const STEPS = [
 ];
 
 const StartWeekConfirmation = () => {
+  // The ₹399 week includes a seat in the next Master Class (Sumit, 22 Dec 2026); hidden when no date is open.
+  const [masterClass] = openSessions();
   useEffect(() => {
     window.scrollTo(0, 0);
     trackPurchaseOnce("svastha_start_week_purchase", START_WEEK.priceNumeric, "1 week with a dietitian - start now");
@@ -64,12 +66,36 @@ const StartWeekConfirmation = () => {
           ))}
         </ol>
 
+        {masterClass && (
+          <div className="mt-8 rounded-2xl border-2 border-emerald-200 bg-white p-5">
+            <p className="font-bold text-gray-950">Your Master Class seat is included</p>
+            <p className="mt-1 text-sm leading-relaxed text-gray-600">
+              {masterClass.dateLabel}, {masterClass.timeLabel ?? "9:30 AM IST"}, live on Zoom with Sumit Sharma. The
+              Zoom link comes in this WhatsApp group.
+            </p>
+            <a
+              href={masterClass.whatsappGroupUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3.5 text-base font-bold text-white hover:bg-emerald-700"
+            >
+              <MessageCircle className="h-5 w-5" /> Join the class group
+            </a>
+          </div>
+        )}
+
         <div lang="hi" className="mt-8 rounded-2xl bg-white/70 p-5 text-left ring-1 ring-emerald-100">
           <p className="font-bold text-gray-950">पेमेंट मिल गया। आपका हफ़्ता बुक हो गया है!</p>
           <p className="mt-2 text-sm leading-relaxed text-gray-700">
             WhatsApp पर आपको एक लिंक मिलेगा। उसे खोलकर अपनी शुरुआत की तारीख और डाइटीशियन से पहली कॉल का समय चुनें।
             कॉल के बाद आपके लिए घर के खाने वाला 1 हफ़्ते का डाइट प्लान बनेगा।
           </p>
+          {masterClass && (
+            <p className="mt-2 text-sm leading-relaxed text-gray-700">
+              सुमित शर्मा की Master Class की सीट भी इसमें शामिल है। Zoom लिंक पाने के लिए ऊपर दिए बटन से WhatsApp ग्रुप
+              जॉइन करें।
+            </p>
+          )}
         </div>
 
         <p className="mt-8 text-sm text-gray-500">

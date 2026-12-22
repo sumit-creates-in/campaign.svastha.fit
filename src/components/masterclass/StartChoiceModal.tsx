@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, UserRound, Video, type LucideIcon } from "lucide-react";
-import { MASTERCLASS, PRICING, START_WEEK } from "@/config/masterclass";
+import { MASTERCLASS, PRICING, START_WEEK, openSessions } from "@/config/masterclass";
 import { trackCustom } from "@/lib/crmLead";
 import { StepSheet, primaryButtonClass } from "./StepSheet";
 
@@ -43,6 +43,9 @@ const OPTIONS: { id: Choice; icon: LucideIcon; title: string; line: string; pric
       "A 1-week diet plan made for you, with home food",
       "Your dietitian guides you through the week",
       "Live group yoga, fasting and weight tracker, and the Sunday meet with Sumit",
+      // Both decided by Sumit, 22 Dec 2026. The seat only while a class date is open.
+      ...(openSessions().length ? [`Your Master Class seat (${PRICING.price}) is included`] : []),
+      `Move to a longer plan within the week and ${START_WEEK.price} comes off its price`,
     ],
   },
 ];
