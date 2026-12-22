@@ -19,11 +19,22 @@ interface Props {
 
 type Choice = "class" | "week";
 
+/** "Start on 3rd Jan" (Sumit, 22 Dec 2026), from the next open class; no date open: no date in the heading. */
+function classTitle(): string {
+  const next = openSessions()[0];
+  if (!next) return "Master Class";
+  const part = (o: Intl.DateTimeFormatOptions) =>
+    new Date(next.startsAt).toLocaleDateString("en-IN", { ...o, timeZone: "Asia/Kolkata" });
+  const day = Number(part({ day: "numeric" }));
+  const suffix = day > 10 && day < 14 ? "th" : (["th", "st", "nd", "rd"][day % 10] ?? "th");
+  return `Start on ${day}${suffix} ${part({ month: "short" })}`;
+}
+
 const OPTIONS: { id: Choice; icon: LucideIcon; title: string; line: string; price: string; points: string[] }[] = [
   {
     id: "class",
     icon: Video,
-    title: "Learn first",
+    title: classTitle(),
     line: "Live Master Class with Sumit Sharma",
     price: PRICING.price,
     points: [
@@ -35,7 +46,7 @@ const OPTIONS: { id: Choice; icon: LucideIcon; title: string; line: string; pric
   {
     id: "week",
     icon: UserRound,
-    title: "Start right away",
+    title: "Start now",
     line: "1 week with your own dietitian",
     price: START_WEEK.price,
     points: [
