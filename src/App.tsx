@@ -39,6 +39,7 @@ import TwelveWeekOffer from "./pages/TwelveWeekOffer";
 import TwelveWeekConfirmation from "./pages/TwelveWeekConfirmation";
 import CommunityOffer from "./pages/CommunityOffer";
 import CommunityConfirmation from "./pages/CommunityConfirmation";
+import StartWeekConfirmation from "./pages/StartWeekConfirmation";
 import UsMasterClass from "./pages/UsMasterClass";
 import UsWomenMasterClass from "./pages/UsWomenMasterClass";
 import UsLiveYoga from "./pages/UsLiveYoga";
@@ -142,6 +143,7 @@ function App() {
               <Route path="/12-week-offer" element={JOIN_IS_COMMUNITY ? <CommunityOffer /> : <TwelveWeekOffer />} />
               <Route path="/12-weeks" element={JOIN_IS_COMMUNITY ? <CommunityOffer /> : <TwelveWeekOffer />} />
               <Route path="/community-confirm-3m" element={<CommunityConfirmation months={3} />} />
+              <Route path="/start-week-confirmed" element={<StartWeekConfirmation />} />
               <Route path="/12-week-confirm-group" element={<TwelveWeekConfirmation plan="group" />} />
               <Route path="/12-week-confirm-personalized" element={<TwelveWeekConfirmation plan="personalized" />} />
               <Route path="/12-week-confirm-group-flash" element={<TwelveWeekConfirmation plan="group" bonus />} />

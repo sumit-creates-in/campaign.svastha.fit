@@ -51,7 +51,7 @@ const FAQS = [
   {
     question: "Will you try to sell me something at the end?",
     answer:
-      "Yes — and it's fair that you know beforehand. In the last few minutes Sumit explains the 12-week plans and how to join them. You are under no obligation. Plenty of people take the plan from the session, follow it on their own, and get results. That's a perfectly good outcome and the plan is yours either way.",
+      "Yes — and it's fair that you know beforehand. In the last few minutes Sumit explains the longer plans and how to join them. You are under no obligation. Plenty of people take the plan from the session, follow it on their own, and get results. That's a perfectly good outcome and the plan is yours either way.",
   },
   {
     question: `Why charge ${PRICING.price} if it's a master class?`,
@@ -60,7 +60,7 @@ const FAQS = [
   },
   {
     question: "I live outside India. Can I join?",
-    answer: `Yes. Pick the date that suits your time zone when you register — there are morning and evening classes — and everyone gets the recording. The live yoga classes run on India time, and many of our members abroad join the morning slot or use the recordings.`,
+    answer: `Yes. The class runs on India time, and everyone gets the recording. The live yoga classes run on India time, and many of our members abroad join the morning slot or use the recordings.`,
   },
 ];
 

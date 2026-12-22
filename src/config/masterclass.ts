@@ -29,6 +29,12 @@ export interface MasterClassSession {
   bookableFrom?: string;
 }
 
+/**
+ * Sunday 3 January 2027, 9:30 AM (Sumit, 22 Dec 2026). Paste the class WhatsApp group invite link here:
+ * while it is empty the date is not offered and Register keeps saying "New date coming soon".
+ */
+const JAN3_GROUP_URL: string = "";
+
 export const SESSIONS: readonly MasterClassSession[] = [
   {
     startsAt: "2026-10-15T19:30:00+05:30",
@@ -100,8 +106,17 @@ export const SESSIONS: readonly MasterClassSession[] = [
     timeLabel: "7:30 PM IST",
     whatsappGroupUrl: "https://chat.whatsapp.com/LiyfGLCmkNv0QygcGcw4L2",
   },
-  // Sun 20 Dec 2026 9:30 AM was cancelled by Sumit on 19 Dec 2026. No next date yet:
-  // add one here (and in twelveWeekOffer.ts) when Sumit picks it.
+  // Sun 20 Dec 2026 9:30 AM was cancelled by Sumit on 19 Dec 2026.
+  ...(JAN3_GROUP_URL
+    ? [
+        {
+          startsAt: "2027-01-03T09:30:00+05:30",
+          dateLabel: "Sunday, 3 January 2027",
+          timeLabel: "9:30 AM IST",
+          whatsappGroupUrl: JAN3_GROUP_URL,
+        },
+      ]
+    : []),
 ];
 
 /** How long after the start a session still counts as the current one. */

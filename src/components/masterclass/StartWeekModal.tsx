@@ -73,7 +73,11 @@ export const StartWeekModal = ({ onClose, onBack }: { onClose: () => void; onBac
     await sendCrmLead({
       ...person,
       source: LEAD_SOURCES.startWeek,
-      details: `Chose 1 week with a dietitian, start now (${START_WEEK.price}) - sent to payment. Goal: ${goal}. If no payment in 1 hour, call to help.`,
+      details: `Chose 1 week with a dietitian, start now (${START_WEEK.price}) - sent to payment. Goal: ${goal}. Not paid yet: call to help.`,
+      // Awaiting Payment with a call in 1 hour; the CRM closes it by itself when they pay.
+      crmEvent: "checkout_abandoned",
+      callDate: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      callTime: "",
     });
 
     const q = new URLSearchParams({ name: person.name, email: person.email, mobile: phone });
