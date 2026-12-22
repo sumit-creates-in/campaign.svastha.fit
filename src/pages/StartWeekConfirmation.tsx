@@ -99,7 +99,7 @@ const StartWeekConfirmation = () => {
         </div>
 
         <p className="mt-8 text-sm text-gray-500">
-          No link after 30 minutes?{" "}
+          Paid at night? The link comes in the morning. No link after 30 minutes in the daytime?{" "}
           <a href={`https://wa.me/${SUPPORT_WHATSAPP}`} className="font-semibold text-emerald-700 underline">
             Message us on WhatsApp
           </a>{" "}
