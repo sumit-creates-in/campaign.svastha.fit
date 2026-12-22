@@ -4,7 +4,6 @@ import {
   LEAD_SOURCES,
   PERSONALIZED_START_NOW as P,
   PERSONALIZED_VALUE_KEY,
-  START_WEEK,
 } from "@/config/masterclass";
 import { sendCrmLead, trackPixel } from "@/lib/crmLead";
 import { applyMetaUserData, saveMetaUserData } from "@/lib/metaUserData";
@@ -24,7 +23,7 @@ import {
  * CRM before the payment page, so the sales team can help anyone who stops at
  * checkout. `offer` = "popup" is the one-time ₹500-off price.
  */
-export type PersonalizedOffer = "regular" | "popup" | "week";
+export type PersonalizedOffer = "regular" | "popup";
 
 interface Props {
   offer: PersonalizedOffer;
@@ -34,10 +33,6 @@ interface Props {
 }
 
 const GOALS = ["Lose 5–10 kg", "Lose 10–20 kg", "Lose 20 kg or more", "Reverse a health condition"];
-/** Button words only; the saved goal stays the same for the CRM (no cure wording on the page). */
-const GOAL_LABELS: Record<string, string> = {
-  "Reverse a health condition": "Feel healthier and more energetic",
-};
 
 type Errors = { name?: string; phone?: string; email?: string; goal?: string };
 
@@ -48,12 +43,10 @@ function paymentUrl(base: string, name: string, email: string, phone: string) {
 
 export const PersonalizedLeadModal = ({ offer, onClose, onBack }: Props) => {
   const isPopup = offer === "popup";
-  const isWeek = offer === "week";
-  const price = isWeek ? START_WEEK.price : isPopup ? P.popupPrice : P.price;
-  const value = isWeek ? START_WEEK.priceNumeric : isPopup ? P.popupPriceNumeric : P.priceNumeric;
-  const struck = isWeek ? null : isPopup ? P.price : P.regularPrice;
-  const url = isWeek ? START_WEEK.url : isPopup ? P.popupUrl : P.url;
-  const planName = isWeek ? "1 week with a dietitian" : "21 Day Personalized";
+  const price = isPopup ? P.popupPrice : P.price;
+  const value = isPopup ? P.popupPriceNumeric : P.priceNumeric;
+  const struck = isPopup ? P.price : P.regularPrice;
+  const url = isPopup ? P.popupUrl : P.url;
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -88,16 +81,12 @@ export const PersonalizedLeadModal = ({ offer, onClose, onBack }: Props) => {
       t?.focus();
       return;
     }
-    if (!url) {
-      alert("Preview only: the payment page is not connected yet.");
-      return;
-    }
     setBusy(true);
 
     saveMetaUserData({ name: name.trim(), email: email.trim(), phone });
     applyMetaUserData();
-    trackPixel("Lead", { content_name: `${planName} - start now (${price})` });
-    trackPixel("InitiateCheckout", { value, currency: "INR", content_name: `${planName} - start now` });
+    trackPixel("Lead", { content_name: `21 Day Personalized - start now (${price})` });
+    trackPixel("InitiateCheckout", { value, currency: "INR", content_name: "21 Day Personalized - start now" });
     try {
       localStorage.setItem(PERSONALIZED_VALUE_KEY, JSON.stringify({ value, at: Date.now() }));
     } catch {
@@ -108,8 +97,8 @@ export const PersonalizedLeadModal = ({ offer, onClose, onBack }: Props) => {
       name: name.trim(),
       phone,
       email: email.trim(),
-      source: isWeek ? LEAD_SOURCES.startWeek : LEAD_SOURCES.startNow,
-      details: `Chose ${isWeek ? "1 week with a dietitian" : "Personalized 21-day plan"}, start now (${price}${isPopup ? ", ₹500-off popup" : ""}) - sent to payment. Goal: ${goal}. If no payment in 1 hour, call to help.`,
+      source: LEAD_SOURCES.startNow,
+      details: `Chose Personalized 21-day plan, start now (${price}${isPopup ? ", ₹500-off popup" : ""}) - sent to payment. Goal: ${goal}. If no payment in 1 hour, call to help.`,
     });
 
     window.location.href = paymentUrl(url, name, email, phone);
@@ -129,18 +118,16 @@ export const PersonalizedLeadModal = ({ offer, onClose, onBack }: Props) => {
         )}
         <div className="mb-4 text-center">
           <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">
-            {isWeek ? "1 week with your dietitian" : `Personalized 21-Day Plan${isPopup ? " · ₹500 off" : ""}`}
+            Personalized 21-Day Plan{isPopup ? " · ₹500 off" : ""}
           </p>
           <h2 id="pers-form-title" className="mt-1 text-xl font-extrabold leading-snug text-gray-900">
-            {isWeek ? "Start your week" : "Let's get your dietitian started"}
+            Let's get your dietitian started
           </h2>
           <p className="mt-1 text-sm text-gray-600">
-            {isWeek
-              ? "After payment you pick the time of your first call."
-              : "Your plan starts within 24–48 hours. No need to wait for the class."}
+            Your plan starts within 24–48 hours. No need to wait for the class.
           </p>
           <div className="mt-2 flex items-baseline justify-center gap-2">
-            {struck && <span className="text-sm text-gray-400 line-through">{struck}</span>}
+            <span className="text-sm text-gray-400 line-through">{struck}</span>
             <span className="text-2xl font-extrabold text-gray-900">{price}</span>
             <span className="text-xs font-semibold text-gray-500">incl. GST</span>
           </div>
@@ -220,7 +207,7 @@ export const PersonalizedLeadModal = ({ offer, onClose, onBack }: Props) => {
                   }}
                   className={chipClass(goal === g, !!errors.goal)}
                 >
-                  {GOAL_LABELS[g] ?? g}
+                  {g}
                 </button>
               ))}
             </div>

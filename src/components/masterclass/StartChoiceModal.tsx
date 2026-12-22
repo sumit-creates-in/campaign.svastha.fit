@@ -1,11 +1,14 @@
-import { ArrowRight, Check, Zap } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Check, ChevronDown, UserRound, Video, type LucideIcon } from "lucide-react";
 import { MASTERCLASS, PRICING, START_WEEK } from "@/config/masterclass";
-import { Overlay } from "./leadFormBits";
+import { trackCustom } from "@/lib/crmLead";
+import { StepSheet, primaryButtonClass } from "./StepSheet";
 
 /**
- * Register's first screen (Sumit, 22 Dec 2026): ₹49 Master Class seat, or start right away
- * with a dietitian for a week at ₹399. A 15 Nov version (dietitian at ₹2,490) was removed
- * because nobody picked it and it added a step, so compare ₹49 seats before and after.
+ * Step 1 of Register (Sumit, 22 Dec 2026): pick the ₹49 Master Class or the ₹399 week with a
+ * dietitian. Only the picked option shows its details; one button at the bottom follows it.
+ * The ₹49 class is picked already, so it costs one tap. A 15 Nov choice screen (dietitian at
+ * ₹2,490) was removed because nobody picked it: compare ₹49 seats before and after.
  * Off switch: SHOW_START_CHOICE in config/masterclass.ts.
  */
 interface Props {
@@ -14,63 +17,101 @@ interface Props {
   onMasterClass: () => void;
 }
 
-const Point = ({ children }: { children: React.ReactNode }) => (
-  <li className="flex gap-2 text-[13px] leading-snug text-gray-700">
-    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" strokeWidth={3} />
-    <span>{children}</span>
-  </li>
-);
+type Choice = "class" | "week";
 
-export const StartChoiceModal = ({ onClose, onStartWeek, onMasterClass }: Props) => (
-  <Overlay onClose={onClose} labelledBy="start-choice-title" maxWidth="max-w-2xl" z="z-50">
-    <div className="px-4 pb-5 pt-7 md:px-7 md:pb-7">
-      <h2 id="start-choice-title" className="mb-5 px-7 text-center text-lg font-extrabold text-gray-900 md:text-2xl">
-        How would you like to start?
-      </h2>
+const OPTIONS: { id: Choice; icon: LucideIcon; title: string; line: string; price: string; points: string[] }[] = [
+  {
+    id: "class",
+    icon: Video,
+    title: "Learn first",
+    line: "Live Master Class with Sumit Sharma",
+    price: PRICING.price,
+    points: [
+      `Live on Zoom, ${MASTERCLASS.durationLabel}`,
+      "The 5 Golden Rules, with home-cooked Indian food",
+      "The right way to fast",
+    ],
+  },
+  {
+    id: "week",
+    icon: UserRound,
+    title: "Start right away",
+    line: "1 week with your own dietitian",
+    price: START_WEEK.price,
+    points: [
+      "First call at a time you pick",
+      "A 1-week diet plan made for you, with home food",
+      "Your dietitian guides you through the week",
+      "Live group yoga, fasting and weight tracker, and the Sunday meet with Sumit",
+    ],
+  },
+];
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="flex flex-col rounded-2xl border-2 border-gray-200 bg-white p-4">
-          <h3 className="text-base font-extrabold text-gray-900 md:text-lg">Learn first at the live Master Class</h3>
-          <ul className="mt-3 space-y-2">
-            <Point>Live on Zoom with Sumit Sharma, {MASTERCLASS.durationLabel}</Point>
-            <Point>The 5 Golden Rules, with home-cooked Indian food</Point>
-            <Point>The right way to fast</Point>
-          </ul>
-          <div className="mt-auto pt-4">
-            <button
-              type="button"
-              onClick={onMasterClass}
-              className="w-full rounded-full bg-gradient-to-r from-green-600 to-lime-500 px-5 py-3.5 text-base font-bold text-white shadow-lg transition-all hover:from-green-700 hover:to-lime-600"
+export const StartChoiceModal = ({ onClose, onStartWeek, onMasterClass }: Props) => {
+  const [choice, setChoice] = useState<Choice>("class");
+  const picked = OPTIONS.find((o) => o.id === choice)!;
+
+  const go = () => {
+    trackCustom("MCStartChoice", { page: "masterclass", choice });
+    if (choice === "week") onStartWeek();
+    else onMasterClass();
+  };
+
+  return (
+    <StepSheet
+      step={1}
+      total={3}
+      title="How would you like to start?"
+      onClose={onClose}
+      footer={
+        <button type="button" onClick={go} className={primaryButtonClass}>
+          Continue — {picked.price} <ArrowRight className="h-4 w-4" />
+        </button>
+      }
+    >
+      <div className="space-y-3">
+        {OPTIONS.map((o) => {
+          const open = o.id === choice;
+          return (
+            <div
+              key={o.id}
+              className={`rounded-2xl border-2 transition-colors ${open ? "border-emerald-500 bg-emerald-50/60" : "border-gray-200 bg-white"}`}
             >
-              Reserve my seat — {PRICING.price}
-            </button>
-          </div>
-        </div>
-
-        <div className="relative flex flex-col rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 p-4">
-          <span className="absolute -top-3 left-4 inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white">
-            <Zap className="h-3.5 w-3.5" /> Start right away
-          </span>
-          <h3 className="mt-1 text-base font-extrabold text-gray-900 md:text-lg">1 week with your own dietitian</h3>
-          <ul className="mt-3 space-y-2">
-            <Point>A call with your dietitian, at a time you pick</Point>
-            <Point>A 1-week diet plan made for you, with home food</Point>
-            <Point>Your dietitian guides you through the week</Point>
-            <Point>Live group yoga classes</Point>
-            <Point>Fasting and weight tracker in the SVASTHA app</Point>
-            <Point>Sunday Community Meet with Sumit Sharma</Point>
-          </ul>
-          <div className="mt-auto pt-4">
-            <button
-              type="button"
-              onClick={onStartWeek}
-              className="no-heartbeat inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-emerald-600 bg-white px-5 py-3 text-base font-bold text-emerald-700 transition-colors hover:bg-emerald-50"
-            >
-              Start my week — {START_WEEK.price} <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={`start-${o.id}`}
+                onClick={() => setChoice(o.id)}
+                className="no-heartbeat flex w-full items-center gap-3 px-4 py-4 text-left"
+              >
+                <o.icon className="h-6 w-6 flex-shrink-0 text-emerald-600" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-bold text-gray-900">{o.title}</span>
+                  <span className="block text-sm leading-snug text-gray-600">{o.line}</span>
+                </span>
+                <span className="text-lg font-extrabold text-gray-900">{o.price}</span>
+                <ChevronDown
+                  className={`h-5 w-5 flex-shrink-0 text-gray-400 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+                />
+              </button>
+              <div
+                id={`start-${o.id}`}
+                aria-hidden={!open}
+                className={`grid transition-[grid-template-rows] duration-200 ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+              >
+                <ul className="space-y-2 overflow-hidden px-4">
+                  {o.points.map((p, i) => (
+                    <li key={p} className={`flex gap-2 text-sm leading-snug text-gray-700 ${i === o.points.length - 1 ? "pb-4" : ""}`}>
+                      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" strokeWidth={3} />
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          );
+        })}
       </div>
-    </div>
-  </Overlay>
-);
+    </StepSheet>
+  );
+};

@@ -18,6 +18,7 @@ import {
   type PersonalizedOffer,
 } from "@/components/masterclass/PersonalizedLeadModal";
 import { StartChoiceModal } from "@/components/masterclass/StartChoiceModal";
+import { StartWeekModal } from "@/components/masterclass/StartWeekModal";
 import { FreeConsultationModal } from "@/components/masterclass/FreeConsultationModal";
 import { SushilStorySection } from "@/components/challenge/SushilStorySection";
 import { IntroVideoSection } from "@/components/masterclass/IntroVideoSection";
@@ -63,6 +64,7 @@ function markSeen(key: string) {
 type Overlay =
   | null
   | "choose"
+  | "week"
   | "masterclass"
   | "masterclass-direct"
   | "personalized"
@@ -217,9 +219,11 @@ const MasterClass = () => {
         <StartChoiceModal
           onClose={close}
           onMasterClass={() => setOverlay("masterclass")}
-          onStartWeek={() => startPersonalized("week", true)}
+          onStartWeek={() => setOverlay("week")}
         />
       )}
+
+      {overlay === "week" && <StartWeekModal onClose={close} onBack={() => setOverlay("choose")} />}
 
       {(overlay === "personalized" || overlay === "personalized-direct") && (
         <PersonalizedLeadModal

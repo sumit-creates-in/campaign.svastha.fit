@@ -78,3 +78,13 @@ export function trackPixel(event: string, data?: Record<string, unknown>) {
     /* tracking must never block the visitor */
   }
 }
+
+/** Our own Meta event names (never a standard event). */
+export function trackCustom(event: string, data?: Record<string, unknown>) {
+  try {
+    const fbq = (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
+    if (typeof fbq === "function") fbq("trackCustom", event, data);
+  } catch {
+    /* tracking must never break the page */
+  }
+}

@@ -361,7 +361,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
                 onClick={onBack}
                 className="no-heartbeat inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-gray-900"
               >
-                <ArrowLeft className="h-3.5 w-3.5" /> Back to options
+                <ArrowLeft className="h-3.5 w-3.5" /> Back
               </button>
             ) : (
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">
@@ -381,6 +381,8 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
           </p>
           <div className="mt-2.5 flex items-center gap-2">
             <div className="flex flex-1 gap-1.5">
+              {/* The choice screen before this form counts as step 1. */}
+              {onBack && <span className="h-1.5 flex-1 rounded-full bg-emerald-500" />}
               {steps.map((s, i) => (
                 <span
                   key={s}
@@ -389,7 +391,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
               ))}
             </div>
             <span className="text-[11px] font-semibold text-gray-500">
-              Step {stepIndex + 1} of {steps.length}
+              Step {stepIndex + 1 + (onBack ? 1 : 0)} of {steps.length + (onBack ? 1 : 0)}
             </span>
           </div>
         </div>

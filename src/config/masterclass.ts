@@ -592,11 +592,11 @@ export const PERSONALIZED_START_NOW = {
  * The page must have a field labelled exactly `plan_1w_dietitian`: the app uses that key to
  * open the 1-week plan and send the "book your dietitian call" link.
  */
-export const START_WEEK = {
+export const START_WEEK: { price: string; priceNumeric: number; url: string } = {
   price: "₹399",
   priceNumeric: 399,
   url: "",
-} as const;
+};
 
 /** Off switch for the two-choice screen. In local preview it always shows. */
 export const SHOW_START_CHOICE = START_WEEK.url !== "" || import.meta.env.DEV;
