@@ -57,6 +57,27 @@ const LEARN: { icon: LucideIcon; title: string; body: string; tint: string }[] =
 /** The yellow line under the event name (Sumit, 14 Dec: "a bold claim"). */
 const RESULT_LINE = { big: "Kirti lost 13 kg", small: "with home food" };
 
+/** Headline + member photos: after "you'll learn" (Sumit, 22 Dec 2026). */
+const MemberPhotos = () => (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.1 }}
+      className="mx-auto mt-10 max-w-3xl text-center"
+    >
+      <h2 className="text-[28px] leading-[1.15] font-extrabold text-gray-900 sm:text-4xl md:text-5xl">
+        Weight Loss With the Food You Already Cook.{" "}
+        <span className="text-emerald-600">
+          Here&apos;s the Plan.
+        </span>
+      </h2>
+      {/* 9 Dec 2026 (Sumit): before/after photos replace the "In 90 minutes…"
+          line. (Removed 8 Dec for Meta's landing-page review; Sumit's call
+          to bring them back.) */}
+      <BeforeAfterStrip />
+    </motion.div>
+);
+
 export const MasterClassHero = ({ onRegister }: Props) => {
 
   return (
@@ -78,40 +99,22 @@ export const MasterClassHero = ({ onRegister }: Props) => {
           </span>
         </motion.div>
 
-        {/* Headline */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="mx-auto mt-5 max-w-3xl text-center"
-        >
-          <h1 className="text-[28px] leading-[1.15] font-extrabold text-gray-900 sm:text-4xl md:text-5xl">
-            Weight Loss With the Food You Already Cook.{" "}
-            <span className="text-emerald-600">
-              Here&apos;s the Plan.
-            </span>
-          </h1>
-          {/* 9 Dec 2026 (Sumit): before/after photos replace the "In 90 minutes…"
-              line. (Removed 8 Dec for Meta's landing-page review; Sumit's call
-              to bring them back.) */}
-          <BeforeAfterStrip />
-        </motion.div>
-
         {/* Event name — the thing they are actually registering for */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.15 }}
-          className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border-2 border-emerald-500 bg-gradient-to-r from-emerald-600 to-green-600 px-3 pb-9 pt-4 text-center shadow-lg md:pb-10"
+          className="mx-auto mt-5 max-w-3xl overflow-hidden rounded-2xl border-2 border-emerald-500 bg-gradient-to-r from-emerald-600 to-green-600 px-3 pb-9 pt-4 text-center shadow-lg md:pb-10"
         >
           {/* 22 Dec 2026 (Sumit): name + two lines; "New Year" is a tag. */}
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.15em] text-emerald-700 shadow md:text-sm">
             🎉 {MASTERCLASS.tag}
           </span>
-          <p className="mt-2 text-balance text-2xl font-extrabold leading-tight text-white md:text-4xl">
+          {/* Biggest text on the page (Sumit, 22 Dec 2026): keep every other size below this. */}
+          <h1 className="mt-3 text-balance text-[min(50px,13.3vw)] font-extrabold leading-[1.05] tracking-tight text-white md:text-[64px]">
             {MASTERCLASS.name}
-          </p>
-          <p className="mt-1 text-balance text-sm font-bold text-white md:text-xl">{MASTERCLASS.nameLine}</p>
+          </h1>
+          <p className="mt-3 text-balance text-base font-bold text-white md:text-xl">{MASTERCLASS.nameLine}</p>
           <p className="mt-1 text-balance text-[13px] font-medium text-emerald-50 md:text-base">{MASTERCLASS.promise}</p>
         </motion.div>
 
@@ -138,7 +141,7 @@ export const MasterClassHero = ({ onRegister }: Props) => {
           </p>
         </motion.div>
 
-        {/* Session details + CTA + video */}
+        {/* Video + what they will learn */}
         <div className="mx-auto mt-8 grid max-w-3xl items-start gap-8 lg:grid-cols-2 lg:gap-8">
           {/* Video first on mobile — it does the selling */}
           <motion.div
@@ -192,43 +195,47 @@ export const MasterClassHero = ({ onRegister }: Props) => {
                 + Live Q&amp;A: ask Sumit about your own routine
               </p>
             </div>
-
-            {/* Date, length, platform and language: one small line. No date
-                in the page text; it is picked inside Register (10 Dec 2026). */}
-            <p className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-gray-600 lg:justify-start">
-              <CalendarDays className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Pick your date when you register</span>
-              <span aria-hidden="true">·</span>
-              <span>{MASTERCLASS.durationLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span>{MASTERCLASS.platformLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span>{MASTERCLASS.languageLabel}</span>
-            </p>
-
-            {/* Price */}
-            <div className="mt-6 flex items-baseline justify-center gap-3 lg:justify-start">
-              <span className="text-4xl font-extrabold text-gray-900">
-                {PRICING.price}
-              </span>
-              <span className="text-sm font-medium text-gray-500">only</span>
-            </div>
-            <p className="mt-1.5 text-center text-xs text-gray-500 lg:text-left">
-              A token fee keeps the room serious. Only people who genuinely want
-              to change turn up — and that is who you want to be sitting with.
-            </p>
-
-            {/* CTA */}
-            <Button
-              id="mc-hero-cta"
-              onClick={onRegister}
-              size="lg"
-              className="no-heartbeat mt-5 w-full rounded-full bg-gradient-to-r from-green-600 to-lime-500 py-7 text-lg font-bold text-white shadow-xl transition-all hover:scale-[1.02] hover:from-green-700 hover:to-lime-600"
-            >
-              Reserve My Seat — {PRICING.price}
-            </Button>
-
           </motion.div>
+        </div>
+
+        <MemberPhotos />
+
+        {/* Details, price and button */}
+        <div className="mx-auto mt-6 max-w-md">
+          {/* Date, length, platform and language: one small line. No date
+              in the page text; it is picked inside Register (10 Dec 2026). */}
+          <p className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-gray-600">
+            <CalendarDays className="h-3.5 w-3.5 text-emerald-600" />
+            <span>Pick your date when you register</span>
+            <span aria-hidden="true">·</span>
+            <span>{MASTERCLASS.durationLabel}</span>
+            <span aria-hidden="true">·</span>
+            <span>{MASTERCLASS.platformLabel}</span>
+            <span aria-hidden="true">·</span>
+            <span>{MASTERCLASS.languageLabel}</span>
+          </p>
+
+          {/* Price */}
+          <div className="mt-6 flex items-baseline justify-center gap-3">
+            <span className="text-4xl font-extrabold text-gray-900">
+              {PRICING.price}
+            </span>
+            <span className="text-sm font-medium text-gray-500">only</span>
+          </div>
+          <p className="mt-1.5 text-center text-xs text-gray-500">
+            A token fee keeps the room serious. Only people who genuinely want
+            to change turn up — and that is who you want to be sitting with.
+          </p>
+
+          {/* CTA */}
+          <Button
+            id="mc-hero-cta"
+            onClick={onRegister}
+            size="lg"
+            className="no-heartbeat mt-5 w-full rounded-full bg-gradient-to-r from-green-600 to-lime-500 py-7 text-lg font-bold text-white shadow-xl transition-all hover:scale-[1.02] hover:from-green-700 hover:to-lime-600"
+          >
+            Reserve My Seat — {PRICING.price}
+          </Button>
         </div>
       </div>
     </section>
