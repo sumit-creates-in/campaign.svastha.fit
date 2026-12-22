@@ -125,7 +125,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
 
   // 19 Dec 2026: the 20 Dec class was cancelled and no next date is set yet.
   if (sessions.length === 0) {
-    const ask = encodeURIComponent("Hi, please tell me the date of the next Weight Loss Master Class.");
+    const ask = encodeURIComponent("Hi, please tell me the date of the next \"My Weight Loss Plan\" Master Class.");
     return (
       <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
         <div className="relative w-full max-w-md rounded-t-3xl bg-white px-6 pb-7 pt-6 text-center shadow-2xl sm:rounded-3xl">
@@ -135,7 +135,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
           <CalendarDays className="mx-auto h-10 w-10 text-emerald-600" />
           <h3 className="mt-3 text-xl font-bold text-gray-900">New date coming soon</h3>
           <p className="mt-2 text-sm text-gray-600">
-            The next {MASTERCLASS.name} with Sumit Sharma has not been announced yet. Message us on WhatsApp
+            The next {MASTERCLASS.name} Master Class with Sumit Sharma has not been announced yet. Message us on WhatsApp
             and we will tell you the date.
           </p>
           <a
@@ -377,7 +377,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
             </button>
           </div>
           <p className="mt-2 text-sm font-semibold text-gray-900">
-            {MASTERCLASS.name} <span className="font-normal text-gray-500">· Live with Sumit Sharma</span>
+            {MASTERCLASS.name} <span className="font-normal text-gray-500">· {MASTERCLASS.nameLine}</span>
           </p>
           <div className="mt-2.5 flex items-center gap-2">
             <div className="flex flex-1 gap-1.5">

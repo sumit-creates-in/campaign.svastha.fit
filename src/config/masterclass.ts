@@ -181,9 +181,15 @@ export function chosenSession(now: number = Date.now()): MasterClassSession {
 export const MASTERCLASS = {
   // Until 8 Dec 2026: "Ultimate 21 Day Weight Loss Challenge". From 13 Dec the
   // class pitches the 12-week plans (Sumit, 8 Dec), so the event has its own name.
-  // 9 Dec 2026 (Sumit): just "Weight Loss Master Class"; "New Year" is a tag
-  // next to the name, so "Master Class" no longer shows twice in the hero.
-  name: "Weight Loss Master Class",
+  // 22 Dec 2026 (Sumit): renamed from "Weight Loss Master Class". "New Year"
+  // stays a tag next to the name.
+  name: "My Weight Loss Plan",
+  /** Second line under the name. */
+  nameLine: "Live Master Class with Sumit Sharma",
+  /** Third line: people build their own plan; the ₹49 class gives no personal plan. */
+  promise: "Learn to build your own plan with home food",
+  /** One-line version: page titles, calendar entry. */
+  fullName: "My Weight Loss Plan: Live Master Class with Sumit Sharma",
   /** Small tag shown on the event-name banner. */
   tag: "New Year",
   subtitle: "Master Class",
@@ -340,7 +346,7 @@ export const SOCIAL = {
 export const WHATSAPP_GROUP_URL = SESSION.whatsappGroupUrl;
 
 export const CHAT_MESSAGE =
-  "Hi, I want to know more about the Weight Loss Master Class.";
+  'Hi, I want to know more about the "My Weight Loss Plan" Master Class.';
 
 // ─── The offer ────────────────────────────────────────────────────────────────
 /**

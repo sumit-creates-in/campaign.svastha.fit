@@ -45,7 +45,7 @@ function calendarUrl(session: MasterClassSession) {
   const fmt = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: MASTERCLASS.name,
+    text: MASTERCLASS.fullName,
     dates: `${fmt(start)}/${fmt(end)}`,
     details:
       "Live on Zoom with Sumit Sharma. The Zoom link comes on WhatsApp and email 15 minutes before the class.",
@@ -174,6 +174,7 @@ const MasterClassConfirmed = () => {
               <p className="mt-0.5 text-base font-bold text-white md:text-lg">
                 {MASTERCLASS.name}
               </p>
+              <p className="mt-0.5 text-sm text-gray-300">{MASTERCLASS.nameLine}</p>
             </div>
 
             <dl className="divide-y divide-gray-100">

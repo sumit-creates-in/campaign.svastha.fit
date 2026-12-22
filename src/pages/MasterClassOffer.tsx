@@ -107,10 +107,10 @@ const MasterClassOffer = () => {
   }, []);
 
   useMeta({
-    title: `Join the ${MASTERCLASS.name}`,
+    title: `Join ${MASTERCLASS.name}`,
     description:
       "Two ways to join the 21 Day Challenge — the Group Plan or the Personalized Plan. Full diet and fasting plan, live yoga twice a day, and dietitian guidance.",
-    ogTitle: `Join the ${MASTERCLASS.name}`,
+    ogTitle: `Join ${MASTERCLASS.name}`,
     ogDescription:
       "Group Plan or Personalized Plan. Full diet and fasting plan, live yoga classes twice a day, and dietitian guidance for 21 days.",
     ogImage: "https://campaign.svastha.fit/masterclass-og.jpg",

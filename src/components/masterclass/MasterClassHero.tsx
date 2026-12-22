@@ -102,15 +102,17 @@ export const MasterClassHero = ({ onRegister }: Props) => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.15 }}
-          className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border-2 border-emerald-500 bg-gradient-to-r from-emerald-600 to-green-600 px-5 pb-9 pt-4 text-center shadow-lg md:pb-10"
+          className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border-2 border-emerald-500 bg-gradient-to-r from-emerald-600 to-green-600 px-3 pb-9 pt-4 text-center shadow-lg md:pb-10"
         >
-          {/* 9 Dec 2026: "New Year" is a tag; the name says Master Class once. */}
+          {/* 22 Dec 2026 (Sumit): name + two lines; "New Year" is a tag. */}
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-extrabold uppercase tracking-[0.15em] text-emerald-700 shadow md:text-sm">
             🎉 {MASTERCLASS.tag}
           </span>
-          <p className="mt-2 text-[26px] font-extrabold leading-tight text-white md:text-4xl">
+          <p className="mt-2 text-balance text-2xl font-extrabold leading-tight text-white md:text-4xl">
             {MASTERCLASS.name}
           </p>
+          <p className="mt-1 text-balance text-sm font-bold text-white md:text-xl">{MASTERCLASS.nameLine}</p>
+          <p className="mt-1 text-balance text-[13px] font-medium text-emerald-50 md:text-base">{MASTERCLASS.promise}</p>
         </motion.div>
 
         {/* Pinned to the bottom edge of the event box. No kg or time frame here
