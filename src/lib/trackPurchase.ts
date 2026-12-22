@@ -8,6 +8,7 @@ import { applyMetaUserData } from "@/lib/metaUserData";
  * eventID so a duplicate from elsewhere is ignored by Meta.
  */
 export function trackPurchaseOnce(key: string, value: number, contentName: string) {
+  if (window.location.hostname === "localhost") return; // a test copy must never report a sale
   try {
     if (sessionStorage.getItem(key)) return;
   } catch {
