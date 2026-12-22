@@ -80,7 +80,14 @@ export const StartWeekModal = ({ onClose, onBack }: { onClose: () => void; onBac
       callTime: "",
     });
 
-    const q = new URLSearchParams({ name: person.name, email: person.email, mobile: phone });
+    // plan_1w_dietitian fills the required "Plan" field on the Razorpay page: the app and the Automator
+    // recognise the ₹399 week by it (never by the amount).
+    const q = new URLSearchParams({
+      name: person.name,
+      email: person.email,
+      mobile: phone,
+      plan_1w_dietitian: "1 Week with Dietitian",
+    });
     window.location.href = `${START_WEEK.url}${START_WEEK.url.includes("?") ? "&" : "?"}${q.toString()}`;
   };
 
