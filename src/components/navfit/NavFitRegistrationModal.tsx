@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { X, Loader2, ShieldCheck, AlertCircle } from "lucide-react";
+import { indiaMobile } from "@/lib/indiaMobile";
 import { Button } from "@/components/ui/button";
 import {
   NAVFIT,
@@ -295,7 +296,7 @@ export const NavFitRegistrationModal = ({ isOpen, onClose, tier }: Props) => {
                   inputMode="numeric"
                   value={phone}
                   onChange={(e) => {
-                    setPhone(e.target.value.replace(/\D/g, "").slice(0, 10));
+                    setPhone(indiaMobile(e.target.value));
                     clearError("phone");
                   }}
                   autoComplete="tel"

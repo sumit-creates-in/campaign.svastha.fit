@@ -1,5 +1,6 @@
 import { forwardRef, type ReactNode } from "react";
 import { AlertCircle, X } from "lucide-react";
+import { indiaMobile } from "@/lib/indiaMobile";
 
 /** Shared look for the Master Class page's small lead forms. */
 
@@ -60,7 +61,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneProps>(
           type="tel"
           inputMode="numeric"
           value={value}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
+          onChange={(e) => onChange(indiaMobile(e.target.value))}
           autoComplete="tel"
           placeholder="10-digit number"
           aria-invalid={!!error}

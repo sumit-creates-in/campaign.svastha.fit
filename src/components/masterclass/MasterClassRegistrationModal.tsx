@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { X, Loader2, ShieldCheck, AlertCircle, ArrowLeft, ArrowRight, CalendarDays, Check } from "lucide-react";
+import { indiaMobile } from "@/lib/indiaMobile";
 import { Button } from "@/components/ui/button";
 import {
   MASTERCLASS,
@@ -560,7 +561,7 @@ export const MasterClassRegistrationModal = ({ isOpen, onClose, onBack }: Props)
                     inputMode="numeric"
                     value={phone}
                     onChange={(e) => {
-                      setPhone(e.target.value.replace(/\D/g, "").slice(0, 10));
+                      setPhone(indiaMobile(e.target.value));
                       clearError("phone");
                     }}
                     autoComplete="tel-national"
