@@ -42,7 +42,7 @@ const CommunityConfirmation = ({ months }: { months: 3 | 6 }) => {
           Your <strong>Sumit&apos;s Community — {months} months</strong> plan is confirmed.
         </p>
 
-        <section className="mt-8 rounded-3xl border-2 border-emerald-200 bg-white p-5 text-left shadow-lg">
+        <div className="mt-8 rounded-3xl border-2 border-emerald-200 bg-white p-5 text-left shadow-lg">
           <h2 className="text-xl font-extrabold text-gray-950">Start now with Mini, your AI coach</h2>
           <p className="mt-2 text-base leading-relaxed text-gray-700">
             No need to wait for a call. In about 10 minutes Mini gets to know you and sets up your plan. Day or night.
@@ -52,7 +52,7 @@ const CommunityConfirmation = ({ months }: { months: 3 | 6 }) => {
           </p>
           <a
             href={MINI_TEL}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-4 text-lg font-extrabold text-white shadow-lg hover:bg-emerald-500"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 whitespace-nowrap px-3 py-4 text-base font-extrabold text-white shadow-lg hover:bg-emerald-500 sm:text-lg"
           >
             <PhoneCall className="h-5 w-5 flex-shrink-0" />
             Call Mini: {MINI_NUMBER}
@@ -69,7 +69,7 @@ const CommunityConfirmation = ({ months }: { months: 3 | 6 }) => {
           <p className="mt-3 text-sm leading-relaxed text-gray-600">
             Use the mobile number you paid with, so she knows you. <span lang="hi">जिस नंबर से भुगतान किया है, उसी से कॉल करें।</span>
           </p>
-        </section>
+        </div>
 
         <a
           href={COMMUNITY_GROCERY_PDF}
