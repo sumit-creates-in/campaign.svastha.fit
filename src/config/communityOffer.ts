@@ -8,8 +8,8 @@
  *   Regular (any other time)           3m ₹4,999  · 6m ₹7,999   (no extra month)
  *
  * Every buyer gets the "Grocery List for Weight Loss" (PDF); 6-month buyers also get a 1-on-1 call
- * with Sumit (Ops books it). Start tomorrow or any day: the team calls to set the start date and
- * activates the plan in the Svastha app. Sumit's Community has NO dietitian (owner, 11 Dec 2026).
+ * with Sumit (Mini books it). The plan switches on by itself after paying (svastha-app SQL cm20); the start day is
+ * set with Mini. Sumit's Community has NO dietitian (owner, 11 Dec 2026).
  * Never write "free" on these pages (owner rule).
  *
  * The price windows (flash = last 15 minutes of each class OR Sumit's button, row mc13dec; Master Class

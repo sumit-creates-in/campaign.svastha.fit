@@ -12,8 +12,8 @@ const MINI_WHATSAPP = `https://wa.me/918031449144?text=${encodeURIComponent("Hi 
 /**
  * /community-confirm-3m (months 3) and /6-month-confirm (months 6) — Razorpay redirects here after a
  * Sumit's Community payment from /join or /6-month-offer (pages with the plan_3m_community* /
- * plan_6m_community* field). The team calls the buyer to set the start date (tomorrow or any day) and
- * activates the plan in the Svastha app; 6-month buyers also get a 1-on-1 call with Sumit (Ops books it).
+ * plan_6m_community* field). The plan switches on by itself in the Svastha app a few minutes after paying (28 Dec 2026,
+ * svastha-app SQL cm20) and Mini does the start-up call; 6-month buyers also get a 1-on-1 call with Sumit (Mini books it).
  * Every buyer gets the Grocery List for Weight Loss (public/grocery-list-for-weight-loss.pdf).
  * Sumit's Community has no dietitian (owner, 11 Dec 2026).
  */
@@ -85,11 +85,11 @@ const CommunityConfirmation = ({ months }: { months: 3 | 6 }) => {
           <div className="flex gap-4 rounded-2xl border-2 border-emerald-100 bg-white p-5">
             <MessageCircle className="mt-0.5 h-6 w-6 flex-shrink-0 text-emerald-600" />
             <div>
-              <p className="font-bold text-gray-950">Prefer to talk to our team?</p>
+              <p className="font-bold text-gray-950">Your plan switches on by itself</p>
               <p className="mt-1 text-sm leading-relaxed text-gray-600">
-                If you don&apos;t call Mini, our team calls you within one working day (10 am – 7 pm)
-                on the mobile number you paid with, to set your start date and activate your plan in
-                the Svastha app.
+                In a few minutes it is on in the Svastha app and on svastha.fit. Sign in with the mobile
+                number you wrote on the payment page. If you have not started with Mini by the next
+                working day, our team calls you (10 am – 7 pm).
               </p>
             </div>
           </div>
@@ -99,7 +99,7 @@ const CommunityConfirmation = ({ months }: { months: 3 | 6 }) => {
               <div>
                 <p className="font-bold text-gray-950">Your 1-on-1 call with Sumit</p>
                 <p className="mt-1 text-sm leading-relaxed text-gray-600">
-                  Our Ops team will call you to book your 1-on-1 call with Sumit.
+                  Mini books it with you on your first call. Tell her the day and time that suit you.
                 </p>
               </div>
             </div>
@@ -109,12 +109,12 @@ const CommunityConfirmation = ({ months }: { months: 3 | 6 }) => {
         <div lang="hi" className="mt-8 rounded-2xl bg-white/70 p-5 text-left ring-1 ring-emerald-100">
           <p className="font-bold text-gray-950">भुगतान मिल गया। Sumit&apos;s Community में आपका स्वागत है!</p>
           <p className="mt-2 text-sm leading-relaxed text-gray-700">
-            अगर आप Mini को कॉल नहीं करते हैं, तो हमारी टीम एक कामकाजी दिन में आपको कॉल करेगी, ताकि आपकी
-            शुरुआत की तारीख तय हो सके और Svastha ऐप में आपका प्लान चालू किया जा सके।
+            आपका प्लान कुछ मिनट में Svastha ऐप और svastha.fit पर अपने आप चालू हो जाएगा। पेमेंट पेज पर लिखे मोबाइल नंबर से
+            साइन इन करें। अगर अगले कामकाजी दिन तक आपने Mini के साथ शुरुआत नहीं की, तो हमारी टीम आपको कॉल करेगी।
           </p>
           {six && (
             <p className="mt-2 text-sm leading-relaxed text-gray-700">
-              हमारी Ops टीम आपको कॉल करके Sumit के साथ आपकी 1-on-1 कॉल बुक करेगी।
+              Mini पहली कॉल पर ही Sumit के साथ आपकी 1-on-1 कॉल बुक कर देगी। उसे अपना दिन और समय बता दीजिए।
             </p>
           )}
           <p className="mt-2 text-sm leading-relaxed text-gray-700">
