@@ -53,11 +53,11 @@ function useMasterClassFlash(live: boolean, now: number) {
 const FAQS = [
   {
     q: "What is the difference between the two plans?",
-    a: "Both plans give you the same Sumit's Community: live group yoga classes with recordings, the group weekly diet plan, Sumit's voice notes, the weekly community meet, and Mini, your AI Coach. The 6-month plan gives you more time, and a 1-on-1 call with Sumit — our Ops team calls you to book it.",
+    a: "Both plans give you the same Sumit's Community: live group yoga classes with recordings, the group weekly diet plan, Sumit's voice notes, the weekly community meet, and Mini, your AI Coach. The 6-month plan gives you more time, and a 1-on-1 call with Sumit — Mini books it with you on your first call.",
   },
   {
     q: "When do I start?",
-    a: "Tomorrow or any day you like. After you pay, our team calls you to set your start date and activate your plan in the Svastha app.",
+    a: "Tomorrow or any day you like. After you pay, your plan switches on by itself in the Svastha app in a few minutes. You set your start day with Mini, your AI coach, on a short call.",
   },
   {
     q: "What is the 1 month extra?",
