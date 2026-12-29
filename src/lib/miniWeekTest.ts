@@ -62,7 +62,7 @@ export async function openTestPayment(p: TestPerson, closed: () => void) {
     amount: AI_WEEK.priceNumeric * 100,
     currency: "INR",
     name: "SVASTHA",
-    description: "TEST: 1 week with Mini. No real money.",
+    description: "TEST: Sumit's Community, 1 week. No real money.",
     prefill: { name: p.name, email: p.email, contact: `+91${p.phone}` },
     method: { netbanking: true, card: false, upi: false, wallet: false, emi: false, paylater: false },
     theme: { color: "#047857" },

@@ -106,7 +106,7 @@ const MasterClass = () => {
   useBackSteps(overlay, setOverlay, STEP_BEFORE, SHOW_COACH_CHOICE);
   const Choice = SHOW_COACH_CHOICE ? StartChoiceTapModal : StartChoiceModal;
   /** The hidden test page is for Mini only: the other two choices lead to real payment pages. */
-  const onlyMini = (go: () => void) => () => (MINI_TEST ? testNote("This test is for Mini only. Please choose Start now, then Mini.") : go());
+  const onlyMini = (go: () => void) => () => (MINI_TEST ? testNote("This test is only for Start now, then Sumit's Community.") : go());
 
   /**
    * Every "Reserve seat" button opens the two-choice screen (Sumit, 22 Dec 2026):

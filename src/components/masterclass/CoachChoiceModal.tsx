@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, Moon, CalendarClock, type LucideIcon } from "lucide-react";
 import { AI_WEEK, PRICING, START_WEEK, openSessions } from "@/config/masterclass";
 import { trackCustom } from "@/lib/crmLead";
+import { CommunityWeekFeatures } from "./CommunityWeekFeatures";
 import { StepSheet, primaryButtonClass } from "./StepSheet";
 
 /**
- * Step 2 of "Start now" (Sumit, 29 Dec 2026): Mini, Weight Loss AI Coach (₹199) or a dietitian (₹399), both 1 week.
+ * Step 2 of "Start now" (Sumit, 29 Dec 2026): Sumit's Community with Mini (₹199) or a dietitian (₹399), both 1 week.
  * The picked card opens, one button at the bottom follows it.
  */
 interface Props {
@@ -32,25 +33,18 @@ const Faces = ({ srcs }: { srcs: string[] }) => (
   </span>
 );
 
-const COACHES: { id: Coach; faces: string[]; title: string; when: string; whenIcon: LucideIcon; price: string; button: string; points: string[] }[] = [
+const COACHES: { id: Coach; faces: string[]; title: string; when: string; whenIcon: LucideIcon; price: string; button: string; body?: ReactNode; points: string[] }[] = [
   {
     id: "ai",
-    faces: ["/start-now/mini-512.webp"],
-    title: "Mini, Weight Loss AI Coach",
+    faces: ["/start-now/sumit.webp"],
+    title: "Sumit's Community",
     when: "Start in minutes, day or night",
     whenIcon: Moon,
     price: AI_WEEK.price,
-    button: "Start with Mini",
-    points: [
-      // = Sumit's Community for one week (svastha-app supabase/mini-week). The 3 extra days are not promised here: Mini tells them.
-      "Call Mini right after you pay, for about 10 minutes",
-      "Your home-food diet plan on WhatsApp, and a second call to go through it",
-      "Onboarding day first, then 7 full days on your plan",
-      "Live group yoga classes and recordings",
-      "Fasting and weight tracker in the SVASTHA app",
-      "Sunday meet with Sumit, and his community group",
-      "Message Mini any time, day or night",
-    ],
+    button: "Join Sumit's Community",
+    // the 3 extra days are not promised here: Mini tells them
+    body: <CommunityWeekFeatures />,
+    points: [],
   },
   {
     id: "dietitian",
@@ -85,7 +79,7 @@ export const CoachChoiceModal = ({ onClose, onBack, onAi, onDietitian }: Props) 
     <StepSheet
       step={2}
       total={coach === "ai" ? 3 : 4}
-      title="Who should guide you?"
+      title="Choose your 1-week plan"
       onClose={onClose}
       onBack={onBack}
       footer={
@@ -131,14 +125,16 @@ export const CoachChoiceModal = ({ onClose, onBack, onAi, onDietitian }: Props) 
                 className={`grid transition-[grid-template-rows] duration-200 ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
               >
                 <div className="overflow-hidden px-4">
-                  <ul className="space-y-2 pb-4">
-                    {c.points.map((p) => (
-                      <li key={p} className="flex gap-2 text-sm leading-snug text-gray-700">
-                        <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" strokeWidth={3} />
-                        <span>{p}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {c.body ?? (
+                    <ul className="space-y-2 pb-4">
+                      {c.points.map((p) => (
+                        <li key={p} className="flex gap-2 text-sm leading-snug text-gray-700">
+                          <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" strokeWidth={3} />
+                          <span>{p}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
             </div>

@@ -40,10 +40,10 @@ const OPTIONS: { id: Choice; icon: LucideIcon; title: string; line: string; pric
     id: "week",
     icon: UserRound,
     title: "Start now",
-    line: SHOW_COACH_CHOICE ? "1 week with your own coach" : "1 week with your own dietitian",
+    line: SHOW_COACH_CHOICE ? "1 week with your own coach and diet plan" : "1 week with your own dietitian",
     price: SHOW_COACH_CHOICE ? `from ${AI_WEEK.price}` : START_WEEK.price,
     points: SHOW_COACH_CHOICE
-      ? ["A diet plan with home food, live yoga and the SVASTHA app", "Choose your coach next: AI or dietitian"]
+      ? ["In Sumit's Community, or with a dietitian", "Home-cooked food, live yoga and the SVASTHA app"]
       : ["A 1-week diet plan made for you, with home food", "First call at a time you pick"],
   },
 ];

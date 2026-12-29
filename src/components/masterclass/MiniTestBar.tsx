@@ -29,7 +29,7 @@ export const MiniTestBar = ({ afterPayment }: { afterPayment?: boolean }) => {
   const bad = afterPayment && ["not_tester", "no_details", "error"].includes(state);
   return (
     <div role="status" className={`px-4 py-2 text-center text-sm font-semibold leading-snug text-white ${bad ? "bg-red-800" : "bg-amber-900"}`}>
-      {afterPayment ? SAYS[state] : "TEST PAGE. No real money is taken. Tap Reserve seat, then Start now, then Mini."}
+      {afterPayment ? SAYS[state] : "TEST PAGE. No real money is taken. Tap Reserve seat, then Start now, then Sumit's Community."}
       {afterPayment && state === "error" && (
         <button type="button" onClick={ask} className="ml-2 min-h-11 px-2 font-bold underline underline-offset-4">
           Try again

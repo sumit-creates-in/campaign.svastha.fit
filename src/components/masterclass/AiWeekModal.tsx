@@ -8,7 +8,7 @@ import { ErrorText, PhoneInput, fieldClass, validateEmail, validateName, validat
 import { StepSheet, primaryButtonClass } from "./StepSheet";
 
 /**
- * Last step of "Start now" with Mini (₹199, 1 week): details, then Razorpay. No goal question here: Mini asks it herself.
+ * Last step of "Start now" in Sumit's Community (₹199, 1 week, with Mini): details, then Razorpay. No goal question here: Mini asks it herself.
  * The number matters most: Mini knows a buyer by the number they call from.
  */
 type Errors = { name?: string; phone?: string; email?: string; pay?: string };
@@ -55,11 +55,11 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
     setBusy(true);
     saveMetaUserData(person);
     applyMetaUserData();
-    trackPixel("Lead", { content_name: "1 week with Mini, AI coach - start now" });
+    trackPixel("Lead", { content_name: "Sumit's Community, 1 week - start now" });
     trackPixel("InitiateCheckout", {
       value: AI_WEEK.priceNumeric,
       currency: "INR",
-      content_name: "1 week with Mini, AI coach - start now",
+      content_name: "Sumit's Community, 1 week - start now",
     });
     try {
       localStorage.setItem(PERSONALIZED_VALUE_KEY, JSON.stringify({ value: AI_WEEK.priceNumeric, at: Date.now() }));
@@ -69,7 +69,7 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
     await sendCrmLead({
       ...person,
       source: LEAD_SOURCES.aiWeek,
-      details: `Chose 1 week with Mini, Weight Loss AI Coach, start now (${AI_WEEK.price}) - sent to payment. Not paid yet: call to help.`,
+      details: `Chose Sumit's Community for 1 week with Mini, start now (${AI_WEEK.price}) - sent to payment. Not paid yet: call to help.`,
       crmEvent: "checkout_abandoned",
       callDate: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
       callTime: "",
@@ -79,7 +79,7 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
       name: person.name,
       email: person.email,
       mobile: phone,
-      plan_1w_community: "1 Week with Mini, Weight Loss AI Coach",
+      plan_1w_community: "Sumit's Community, 1 week",
     });
     window.location.href = `${AI_WEEK.url}${AI_WEEK.url.includes("?") ? "&" : "?"}${q.toString()}`;
   };
@@ -121,7 +121,7 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
           error={errors.phone}
         />
         <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3">
-          <img src="/start-now/mini-512.webp" alt="Mini, Weight Loss AI Coach" width={48} height={48} className="h-12 w-12 flex-shrink-0 rounded-full" />
+          <img src="/start-now/mini-512.webp" alt="Mini, your weight loss AI coach" width={48} height={48} className="h-12 w-12 flex-shrink-0 rounded-full" />
           <p className="text-sm leading-snug text-gray-800">
             Mini knows you by this number. Give the one that has WhatsApp, and call her from it.
           </p>
@@ -164,10 +164,11 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
           {errors.email && <ErrorText>{errors.email}</ErrorText>}
         </div>
         <div className="border-t border-gray-200 pt-4">
-          <p className="text-sm font-bold text-gray-900">Your week with Mini</p>
+          <p className="text-sm font-bold text-gray-900">Your week in Sumit's Community</p>
           <p className="mt-1 text-sm leading-snug text-gray-700">
-            Onboarding day, then 7 full days. Diet plan with home food, live group yoga and recordings, fasting and weight tracker in
-            the SVASTHA app, the Sunday meet with Sumit, and Mini on chat and calls.
+            Mini as your personal weight loss AI coach, a personalised diet plan, Sumit's guidance in the WhatsApp group and his live
+            session on Sunday at 12 PM. Live group yoga, recordings, fasting and weight tracker are open for you too. Onboarding day
+            first, then 7 full days.
           </p>
         </div>
       </form>

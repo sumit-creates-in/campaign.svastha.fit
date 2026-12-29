@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, MessageCircle, Phone, PhoneCall, Sunrise } from "lucide-react";
+import { Check, MessageCircle, Mic, Phone, PhoneCall, Sunrise, Video } from "lucide-react";
 import { MiniTestBar } from "@/components/masterclass/MiniTestBar";
 import { AI_WEEK, MINI, MINI_WEEK_KEY } from "@/config/masterclass";
 import { SUPPORT_WHATSAPP } from "@/config/twelveWeekOffer";
@@ -7,7 +7,7 @@ import { useMeta } from "@/hooks/useMeta";
 import { trackPurchaseOnce } from "@/lib/trackPurchase";
 
 /**
- * /start-with-mini: Razorpay redirects here after "Start now" with Mini (₹199, 1 week). One job: call Mini, now.
+ * /start-with-mini: Razorpay redirects here after "Start now" in Sumit's Community (₹199, 1 week, with Mini). One job: call Mini, now.
  * Nothing on the public site leads here yet. /mini-week-test/start is the same page for the hidden test (MiniTestBar).
  * Purchase is sent from here only: keep the Meta Pixel box on that Razorpay page empty, or sales count twice.
  * What the page promises must match the app: Sumit's Community for one week (svastha-app supabase/mini-week), two calls (svastha-app ai-coach/twoCalls.ts), the plan by WhatsApp in between,
@@ -64,7 +64,7 @@ const ChatScreen = ({ bubble, link, mine }: { bubble: string; link?: string; min
 const COPY = {
   en: {
     title: "Payment received. Call Mini now!",
-    hello: (n: string) => `Welcome${n ? `, ${n}` : ""}. Mini, your Weight Loss AI Coach, is waiting for your call.`,
+    hello: (n: string) => `Welcome to Sumit's Community${n ? `, ${n}` : ""}. Mini, your personal weight loss AI coach, is waiting for your call.`,
     call: "Call Mini now",
     from: (d: string) => (d ? `Call from your number ending ${d}. Mini knows you by it.` : "Call from the number you paid with. Mini knows you by it."),
     scan: "On a computer? Point your phone's camera at this square to call Mini.",
@@ -82,9 +82,14 @@ const COPY = {
       { title: "Call Mini once more", text: "She goes through the plan with you and changes what does not suit you.", time: "When you have read it, about 10 minutes" },
       { title: "Start the next morning", text: "Follow your plan for 7 days. Tell Mini about any meal, craving or question.", time: "Your 7 full days begin then" },
     ],
+    sumitTitle: "Your week with Sumit",
+    sumit: [
+      ["Join the SVASTHA Community WhatsApp group", "Mini sends you the link. Send your request there, our team lets you in within 24 hours. You get Sumit's voice notes, morning and evening."],
+      ["Come to the live session on Sunday, 12 PM", "Sumit is live and answers questions. In the SVASTHA app: Menu, Group Classes, Sunday. The group reminds you too."],
+    ],
     allTitle: "All this is open for you",
     allNote: "Today is your onboarding day: you can already use everything.",
-    all: ["Your diet plan with home food", "Live group yoga classes and recordings", "Fasting and weight tracker", "Sunday meet with Sumit", "Sumit's community group", "Mini on chat and calls"],
+    all: ["Your personalised diet plan", "Mini on chat and calls", "Live group yoga classes", "Class recordings", "Fasting tracker", "Weight tracker"],
     app: "Open the SVASTHA app",
     appNote: "Log in with the same number. Mini also sends you the link.",
     pic: { talking: "00:42", plan: "Your diet plan is ready", open: "Open plan", again: "Call again", meal: "What can I eat at a wedding?", answer: "Salad and paneer first." },
@@ -100,7 +105,7 @@ const COPY = {
   },
   hi: {
     title: "पेमेंट मिल गया। अब Mini को कॉल करें!",
-    hello: (n: string) => `${n ? `${n} जी, ` : ""}आपका स्वागत है। आपकी Weight Loss AI Coach Mini आपके कॉल का इंतज़ार कर रही है।`,
+    hello: (n: string) => `${n ? `${n} जी, ` : ""}Sumit's Community में आपका स्वागत है। आपकी पर्सनल वेट लॉस AI कोच Mini आपके कॉल का इंतज़ार कर रही है।`,
     call: "Mini को अभी कॉल करें",
     from: (d: string) => (d ? `अपने उसी नंबर से कॉल करें जिसके आख़िर में ${d} है। Mini आपको उसी से पहचानती है।` : "उसी नंबर से कॉल करें जो आपने पेमेंट में लिखा था। Mini आपको उसी से पहचानती है।"),
     scan: "कंप्यूटर पर हैं? फ़ोन का कैमरा इस चौकोर निशान पर रखें और Mini को कॉल करें।",
@@ -114,9 +119,14 @@ const COPY = {
       { title: "Mini को एक बार और कॉल करें", text: "वह आपके साथ पूरा प्लान देखेगी और जो पसंद न हो, उसे बदल देगी।", time: "प्लान पढ़ने के बाद, लगभग 10 मिनट" },
       { title: "अगली सुबह से शुरू करें", text: "7 दिन अपना प्लान अपनाएँ। खाने का कोई भी सवाल हो, Mini से पूछें।", time: "आपके पूरे 7 दिन तभी से गिने जाएँगे" },
     ],
+    sumitTitle: "सुमित सर के साथ आपका हफ़्ता",
+    sumit: [
+      ["SVASTHA Community WhatsApp ग्रुप से जुड़ें", "Mini आपको लिंक भेजती है। वहाँ रिक्वेस्ट भेजें, हमारी टीम 24 घंटे में आपको जोड़ देती है। ग्रुप में सुबह और शाम सुमित सर के वॉइस नोट आते हैं।"],
+      ["रविवार दोपहर 12 बजे लाइव सेशन में आएँ", "सुमित सर लाइव होते हैं और सवालों के जवाब देते हैं। SVASTHA ऐप में: Menu, Group Classes, Sunday। ग्रुप में भी याद दिलाया जाता है।"],
+    ],
     allTitle: "यह सब आपके लिए खुला है",
     allNote: "आज आपका शुरुआती दिन है: आप अभी से सब कुछ इस्तेमाल कर सकते हैं।",
-    all: ["घर के खाने वाला आपका डाइट प्लान", "लाइव ग्रुप योग क्लास और रिकॉर्डिंग", "फ़ास्टिंग और वज़न ट्रैकर", "रविवार को सुमित सर से मुलाक़ात (लाइव)", "सुमित सर का कम्युनिटी ग्रुप", "चैट और कॉल पर Mini"],
+    all: ["आपका अपना डाइट प्लान", "चैट और कॉल पर Mini", "लाइव ग्रुप योग क्लास", "क्लास की रिकॉर्डिंग", "फ़ास्टिंग ट्रैकर", "वज़न ट्रैकर"],
     app: "SVASTHA ऐप खोलें",
     appNote: "उसी नंबर से लॉगिन करें। Mini भी आपको लिंक भेजती है।",
     pic: { talking: "00:42", plan: "आपका डाइट प्लान तैयार है", open: "प्लान खोलें", again: "फिर कॉल करें", meal: "शादी में क्या खाऊँ?", answer: "पहले सलाद और पनीर लीजिए।" },
@@ -151,7 +161,7 @@ const MiniWeekConfirmation = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    trackPurchaseOnce("svastha_ai_week_purchase", AI_WEEK.priceNumeric, "1 week with Mini, AI coach - start now");
+    trackPurchaseOnce("svastha_ai_week_purchase", AI_WEEK.priceNumeric, "Sumit's Community, 1 week - start now");
     if (!callRef.current || typeof IntersectionObserver === "undefined") return;
     const seen = new IntersectionObserver(([e]) => setAway(!e.isIntersecting));
     seen.observe(callRef.current);
@@ -160,7 +170,7 @@ const MiniWeekConfirmation = () => {
 
   useMeta({
     title: "Payment received: call Mini now | Svastha",
-    description: "Your 1 week with Mini, your Weight Loss AI Coach, is on. Call her now to get your plan.",
+    description: "Your week in Sumit's Community is on. Call Mini, your weight loss AI coach, to get your plan.",
   });
 
   const pictures = [
@@ -193,7 +203,7 @@ const MiniWeekConfirmation = () => {
         </div>
 
         <div className="mt-3 text-center">
-          <img src={MINI_FACE} alt="Mini, your Weight Loss AI Coach" width={112} height={112} className="mx-auto h-28 w-28 rounded-full border-4 border-white shadow-md" />
+          <img src={MINI_FACE} alt="Mini, your personal weight loss AI coach" width={112} height={112} className="mx-auto h-28 w-28 rounded-full border-4 border-white shadow-md" />
           <h1 className={`mt-4 text-[26px] font-extrabold text-gray-950 md:text-4xl ${hi ? "leading-[1.4]" : "leading-tight"}`}>{t.title}</h1>
           <p className="mx-auto mt-2 max-w-lg text-base text-gray-700">{t.hello(who.name)}</p>
         </div>
@@ -249,7 +259,28 @@ const MiniWeekConfirmation = () => {
           ))}
         </ol>
 
-        <div className="mt-6 rounded-3xl bg-emerald-50 p-5">
+        <div className="mt-6 flex items-center gap-3.5">
+          <img src="/start-now/sumit.webp" alt="Sumit Sharma" width={64} height={64} className="h-16 w-16 flex-shrink-0 rounded-full object-cover" />
+          <h2 className={`text-2xl font-extrabold text-gray-950 ${hi ? "leading-[1.4]" : "leading-tight"}`}>{t.sumitTitle}</h2>
+        </div>
+        <ul className="mt-4 space-y-4">
+          {t.sumit.map(([title, text], i) => {
+            const Icon = i ? Video : Mic;
+            return (
+              <li key={title} className="flex gap-3">
+                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className={`text-base font-bold text-gray-950 ${hi ? "leading-[1.5]" : "leading-snug"}`}>{title}</p>
+                  <p className="mt-1 text-[15px] text-gray-700">{text}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-8 rounded-3xl bg-emerald-50 p-5">
           <h2 className={`text-xl font-extrabold text-gray-950 ${hi ? "leading-[1.4]" : "leading-tight"}`}>{t.allTitle}</h2>
           <p className="mt-1.5 text-[15px] text-gray-700">{t.allNote}</p>
           <ul className="mt-3 grid gap-2 md:grid-cols-2">
