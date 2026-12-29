@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { testNote } from "@/lib/miniWeekTest";
 import { useMeta } from "@/hooks/useMeta";
 import { useBackSteps } from "@/hooks/useBackSteps";
 
@@ -19,9 +20,11 @@ import {
   type PersonalizedOffer,
 } from "@/components/masterclass/PersonalizedLeadModal";
 import { StartChoiceModal } from "@/components/masterclass/StartChoiceModal";
+import { StartChoiceTapModal } from "@/components/masterclass/StartChoiceTapModal";
 import { StartWeekModal } from "@/components/masterclass/StartWeekModal";
 import { CoachChoiceModal } from "@/components/masterclass/CoachChoiceModal";
 import { AiWeekModal } from "@/components/masterclass/AiWeekModal";
+import { MiniTestBar } from "@/components/masterclass/MiniTestBar";
 import { FreeConsultationModal } from "@/components/masterclass/FreeConsultationModal";
 import { SushilStorySection } from "@/components/challenge/SushilStorySection";
 import { IntroVideoSection } from "@/components/masterclass/IntroVideoSection";
@@ -35,6 +38,7 @@ import {
 import {
   FREE_CONSULTATION,
   MASTERCLASS,
+  MINI_TEST,
   PERSONALIZED_START_NOW,
   PRICING,
   SHOW_COACH_CHOICE,
@@ -99,7 +103,10 @@ const MasterClass = () => {
   const overlayRef = useRef<Overlay>(null);
   overlayRef.current = overlay;
   const close = () => setOverlay(null);
-  useBackSteps(overlay, setOverlay, STEP_BEFORE);
+  useBackSteps(overlay, setOverlay, STEP_BEFORE, SHOW_COACH_CHOICE);
+  const Choice = SHOW_COACH_CHOICE ? StartChoiceTapModal : StartChoiceModal;
+  /** The hidden test page is for Mini only: the other two choices lead to real payment pages. */
+  const onlyMini = (go: () => void) => () => (MINI_TEST ? testNote("This test is for Mini only. Please choose Start now, then Mini.") : go());
 
   /**
    * Every "Reserve seat" button opens the two-choice screen (Sumit, 22 Dec 2026):
@@ -173,6 +180,7 @@ const MasterClass = () => {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-white pb-24 md:pb-20">
+      <MiniTestBar />
       <MasterClassHero onRegister={openModal} />
 
       {/* 9 Dec 2026 (Sumit): Kirti's review now leads in the hero; then the
@@ -232,9 +240,9 @@ const MasterClass = () => {
       />
 
       {overlay === "choose" && (
-        <StartChoiceModal
+        <Choice
           onClose={close}
-          onMasterClass={() => setOverlay("masterclass")}
+          onMasterClass={onlyMini(() => setOverlay("masterclass"))}
           onStartWeek={() => setOverlay(SHOW_COACH_CHOICE ? "coach" : "week")}
         />
       )}
@@ -244,7 +252,7 @@ const MasterClass = () => {
           onClose={close}
           onBack={() => setOverlay("choose")}
           onAi={() => setOverlay("ai-week")}
-          onDietitian={() => setOverlay("week")}
+          onDietitian={onlyMini(() => setOverlay("week"))}
         />
       )}
 

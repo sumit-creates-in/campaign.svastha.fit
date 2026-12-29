@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
-import { AI_WEEK, LEAD_SOURCES, MINI_WEEK_KEY, PERSONALIZED_VALUE_KEY } from "@/config/masterclass";
+import { AI_WEEK, LEAD_SOURCES, MINI_TEST, MINI_WEEK_KEY, PERSONALIZED_VALUE_KEY } from "@/config/masterclass";
 import { sendCrmLead, trackPixel } from "@/lib/crmLead";
 import { applyMetaUserData, saveMetaUserData } from "@/lib/metaUserData";
+import { openTestPayment, testNote } from "@/lib/miniWeekTest";
 import { ErrorText, PhoneInput, fieldClass, validateEmail, validateName, validatePhone } from "./leadFormBits";
 import { StepSheet, primaryButtonClass } from "./StepSheet";
 
@@ -36,6 +37,15 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
       sessionStorage.setItem(MINI_WEEK_KEY, JSON.stringify({ name: person.name, last4: phone.slice(-4) }));
     } catch {
       /* the page then says it in general words */
+    }
+    if (MINI_TEST) {
+      setErrors({});
+      setBusy(true);
+      openTestPayment(person, () => setBusy(false)).catch(() => {
+        setBusy(false);
+        testNote("The test payment did not open. Please check your internet and try again.");
+      });
+      return;
     }
     if (!AI_WEEK.url) {
       window.location.href = "/start-with-mini"; // test copy: no payment page

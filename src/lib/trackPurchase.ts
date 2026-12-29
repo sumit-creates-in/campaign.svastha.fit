@@ -1,3 +1,4 @@
+import { MINI_TEST } from "@/config/masterclass";
 import { applyMetaUserData } from "@/lib/metaUserData";
 
 /**
@@ -8,7 +9,7 @@ import { applyMetaUserData } from "@/lib/metaUserData";
  * eventID so a duplicate from elsewhere is ignored by Meta.
  */
 export function trackPurchaseOnce(key: string, value: number, contentName: string) {
-  if (window.location.hostname === "localhost") return; // a test copy must never report a sale
+  if (MINI_TEST || window.location.hostname === "localhost") return; // a test must never report a sale
   try {
     if (sessionStorage.getItem(key)) return;
   } catch {

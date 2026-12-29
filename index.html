@@ -38,6 +38,11 @@
 
     <!-- Meta Pixel Code -->
     <script>
+      // The hidden test page (/mini-week-test) sends Meta nothing (its script is not even loaded: fbq exists already) and stays out of Google.
+      if (/^\/mini-week-test/i.test(location.pathname)) {
+        window.fbq = window._fbq = function () {};
+        document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
+      }
       !(function (f, b, e, v, n, t, s) {
         if (f.fbq) return;
         n = f.fbq = function () {

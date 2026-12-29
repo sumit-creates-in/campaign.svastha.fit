@@ -146,6 +146,9 @@ function App() {
               <Route path="/community-confirm-3m" element={<CommunityConfirmation months={3} />} />
               <Route path="/start-week-confirmed" element={<StartWeekConfirmation />} />
               <Route path="/start-with-mini" element={<MiniWeekConfirmation />} />
+              {/* Hidden test of 1 week with Mini (config/masterclass.ts, MINI_TEST). Not linked. */}
+              <Route path="/mini-week-test" element={<MasterClass />} />
+              <Route path="/mini-week-test/start" element={<MiniWeekConfirmation />} />
               <Route path="/12-week-confirm-group" element={<TwelveWeekConfirmation plan="group" />} />
               <Route path="/12-week-confirm-personalized" element={<TwelveWeekConfirmation plan="personalized" />} />
               <Route path="/12-week-confirm-group-flash" element={<TwelveWeekConfirmation plan="group" bonus />} />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, MessageCircle, Phone, PhoneCall, Sunrise } from "lucide-react";
+import { MiniTestBar } from "@/components/masterclass/MiniTestBar";
 import { AI_WEEK, MINI, MINI_WEEK_KEY } from "@/config/masterclass";
 import { SUPPORT_WHATSAPP } from "@/config/twelveWeekOffer";
 import { useMeta } from "@/hooks/useMeta";
@@ -7,7 +8,7 @@ import { trackPurchaseOnce } from "@/lib/trackPurchase";
 
 /**
  * /start-with-mini: Razorpay redirects here after "Start now" with Mini (₹199, 1 week). One job: call Mini, now.
- * TEST COPY (Sumit, 29 Dec 2026), nothing on the live site leads here yet.
+ * Nothing on the public site leads here yet. /mini-week-test/start is the same page for the hidden test (MiniTestBar).
  * Purchase is sent from here only: keep the Meta Pixel box on that Razorpay page empty, or sales count twice.
  * What the page promises must match the app: Sumit's Community for one week (svastha-app supabase/mini-week), two calls (svastha-app ai-coach/twoCalls.ts), the plan by WhatsApp in between,
  * Day 1 = the day after the plan opens. Mini cannot ring a normal phone number herself, so step 3 says "call her again".
@@ -170,6 +171,8 @@ const MiniWeekConfirmation = () => {
   ];
 
   return (
+    <>
+    <MiniTestBar afterPayment />
     <div lang={lang} className={`min-h-screen bg-gradient-to-b from-emerald-50 to-white px-5 pb-28 pt-5 md:pb-16 md:pt-10 ${hi ? "leading-[1.7]" : "leading-relaxed"}`}>
       <div className="mx-auto max-w-2xl">
         <div className="flex justify-end">
@@ -294,6 +297,7 @@ const MiniWeekConfirmation = () => {
         </a>
       </div>
     </div>
+    </>
   );
 };
 

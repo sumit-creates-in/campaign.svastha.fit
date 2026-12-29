@@ -623,16 +623,29 @@ export const START_WEEK: { price: string; priceNumeric: number; url: string } = 
 };
 
 /**
- * "Start now" with Mini, the AI coach: 1 week (Sumit, 29 Dec 2026). TEST COPY, NOT LIVE: `url` stays empty until the
- * Razorpay page (required field plan_1w_community) and the app side are ready. Empty = the live page keeps today's
- * two choices, because SHOW_COACH_CHOICE is then on in local preview only.
+ * "Start now" with Mini, the AI coach: 1 week (Sumit, 29 Dec 2026). `url` stays empty until Sumit says "put it on the public page":
+ * empty = /masterclass keeps today's two choices. The real Razorpay page exists already (required field plan_1w_community):
+ * https://pages.razorpay.com/pl_UHkyEWB6ZFWse2/view
  */
 export const AI_WEEK: { price: string; priceNumeric: number; url: string } = {
   price: "₹199",
   priceNumeric: 199,
   url: "",
 };
-export const SHOW_COACH_CHOICE = AI_WEEK.url !== "" || import.meta.env.DEV;
+
+/**
+ * Hidden test page (Sumit, 29 Dec 2026): his test person goes the whole way without money. /mini-week-test = the workshop page with
+ * Mini as a choice; the payment is Razorpay's TEST window on the page itself (a test payment PAGE does not send people back:
+ * Razorpay's return service answers 400 for test payments, checked 29 Dec), then /mini-week-test/start. There the app is
+ * told (edge function mini-week-test, svastha-app supabase/mini-week mwt1): it writes a pretend payment, only for the test person's
+ * number. On this path nothing goes to Meta or the CRM. Not linked anywhere. Remove when the test is over.
+ */
+export const MINI_TEST_PATH = "/mini-week-test";
+export const MINI_TEST = typeof window !== "undefined" && window.location.pathname.toLowerCase().startsWith(MINI_TEST_PATH);
+/** Razorpay TEST key: public by design (it stands in every test checkout), takes no money. */
+export const MINI_TEST_KEY = "rzp_test_RfW64MuOsWSpH7";
+
+export const SHOW_COACH_CHOICE = AI_WEEK.url !== "" || MINI_TEST || import.meta.env.DEV;
 
 /** What the page after payment knows about the buyer (name + last 4 digits), this browser tab only. */
 export const MINI_WEEK_KEY = "svastha_mini_week";

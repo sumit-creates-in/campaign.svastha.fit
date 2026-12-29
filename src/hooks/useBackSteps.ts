@@ -5,13 +5,14 @@ import { useEffect, useRef } from "react";
  * come back"). One history entry per step: opening a step adds one, the popup's Back and Close buttons take them away again.
  * `before` says which step comes before each one; a step that is not listed closes the popup.
  */
-export function useBackSteps<T extends string>(now: T | null, go: (to: T | null) => void, before: Partial<Record<T, T>>) {
+export function useBackSteps<T extends string>(now: T | null, go: (to: T | null) => void, before: Partial<Record<T, T>>, on = true) {
   const depth = useRef(0);
   const own = useRef(0); // popstate events caused by this hook itself
   const nowRef = useRef(now);
   nowRef.current = now;
 
   useEffect(() => {
+    if (!on) return;
     // came back from the payment page or reloaded: the popup is closed, so its old entries go too
     const left = Number(window.history.state?.popup ?? 0);
     if (left > 0 && depth.current === 0) {
@@ -38,6 +39,7 @@ export function useBackSteps<T extends string>(now: T | null, go: (to: T | null)
   }, []);
 
   useEffect(() => {
+    if (!on) return;
     let want = 0;
     for (let s = now; s; s = before[s] ?? null) want += 1;
     while (depth.current < want) {
