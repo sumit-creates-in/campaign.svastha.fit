@@ -5,8 +5,8 @@ import { trackCustom } from "@/lib/crmLead";
 import { StepSheet, primaryButtonClass } from "./StepSheet";
 
 /**
- * Step 2 of "Start now" (Sumit, 29 Dec 2026): Mini the AI coach (₹199) or a dietitian (₹399), both 1 week.
- * Same look as step 1: the picked card opens, one button at the bottom follows it.
+ * Step 2 of "Start now" (Sumit, 29 Dec 2026): Mini, Weight Loss AI Coach (₹199) or a dietitian (₹399), both 1 week.
+ * The picked card opens, one button at the bottom follows it.
  */
 interface Props {
   onClose: () => void;
@@ -36,7 +36,7 @@ const COACHES: { id: Coach; faces: string[]; title: string; when: string; whenIc
   {
     id: "ai",
     faces: ["/start-now/mini-512.webp"],
-    title: "Mini, AI coach",
+    title: "Mini, Weight Loss AI Coach",
     when: "Start in minutes, day or night",
     whenIcon: Moon,
     price: AI_WEEK.price,
@@ -50,7 +50,7 @@ const COACHES: { id: Coach; faces: string[]; title: string; when: string; whenIc
   {
     id: "dietitian",
     faces: ["/start-now/muskan.webp", "/start-now/vishakha.webp"],
-    title: "Dietitian, human coach",
+    title: "Dietitian, Human Coach",
     when: "First call within 24 hours",
     whenIcon: CalendarClock,
     price: START_WEEK.price,

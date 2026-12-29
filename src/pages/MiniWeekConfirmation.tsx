@@ -62,7 +62,7 @@ const ChatScreen = ({ bubble, link, mine }: { bubble: string; link?: string; min
 const COPY = {
   en: {
     title: "Payment received. Call Mini now!",
-    hello: (n: string) => `Welcome${n ? `, ${n}` : ""}. Mini, your AI coach, is waiting for your call.`,
+    hello: (n: string) => `Welcome${n ? `, ${n}` : ""}. Mini, your Weight Loss AI Coach, is waiting for your call.`,
     call: "Call Mini now",
     from: (d: string) => (d ? `Call from your number ending ${d}. Mini knows you by it.` : "Call from the number you paid with. Mini knows you by it."),
     scan: "On a computer? Point your phone's camera at this square to call Mini.",
@@ -93,7 +93,7 @@ const COPY = {
   },
   hi: {
     title: "पेमेंट मिल गया। अब Mini को कॉल करें!",
-    hello: (n: string) => `${n ? `${n} जी, ` : ""}आपका स्वागत है। आपकी AI कोच Mini आपके कॉल का इंतज़ार कर रही है।`,
+    hello: (n: string) => `${n ? `${n} जी, ` : ""}आपका स्वागत है। आपकी Weight Loss AI Coach Mini आपके कॉल का इंतज़ार कर रही है।`,
     call: "Mini को अभी कॉल करें",
     from: (d: string) => (d ? `अपने उसी नंबर से कॉल करें जिसके आख़िर में ${d} है। Mini आपको उसी से पहचानती है।` : "उसी नंबर से कॉल करें जो आपने पेमेंट में लिखा था। Mini आपको उसी से पहचानती है।"),
     scan: "कंप्यूटर पर हैं? फ़ोन का कैमरा इस चौकोर निशान पर रखें और Mini को कॉल करें।",
@@ -148,7 +148,7 @@ const MiniWeekConfirmation = () => {
 
   useMeta({
     title: "Payment received: call Mini now | Svastha",
-    description: "Your 1 week with Mini, your AI coach, is on. Call her now to get your plan.",
+    description: "Your 1 week with Mini, your Weight Loss AI Coach, is on. Call her now to get your plan.",
   });
 
   const pictures = [
@@ -179,7 +179,7 @@ const MiniWeekConfirmation = () => {
         </div>
 
         <div className="mt-3 text-center">
-          <img src={MINI_FACE} alt="Mini, your AI coach" width={112} height={112} className="mx-auto h-28 w-28 rounded-full border-4 border-white shadow-md" />
+          <img src={MINI_FACE} alt="Mini, your Weight Loss AI Coach" width={112} height={112} className="mx-auto h-28 w-28 rounded-full border-4 border-white shadow-md" />
           <h1 className={`mt-4 text-[26px] font-extrabold text-gray-950 md:text-4xl ${hi ? "leading-[1.4]" : "leading-tight"}`}>{t.title}</h1>
           <p className="mx-auto mt-2 max-w-lg text-base text-gray-700">{t.hello(who.name)}</p>
         </div>

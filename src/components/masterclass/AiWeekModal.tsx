@@ -59,7 +59,7 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
     await sendCrmLead({
       ...person,
       source: LEAD_SOURCES.aiWeek,
-      details: `Chose 1 week with Mini, AI coach, start now (${AI_WEEK.price}) - sent to payment. Not paid yet: call to help.`,
+      details: `Chose 1 week with Mini, Weight Loss AI Coach, start now (${AI_WEEK.price}) - sent to payment. Not paid yet: call to help.`,
       crmEvent: "checkout_abandoned",
       callDate: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
       callTime: "",
@@ -69,7 +69,7 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
       name: person.name,
       email: person.email,
       mobile: phone,
-      plan_1w_ai_coach: "1 Week with Mini, AI Coach",
+      plan_1w_ai_coach: "1 Week with Mini, Weight Loss AI Coach",
     });
     window.location.href = `${AI_WEEK.url}${AI_WEEK.url.includes("?") ? "&" : "?"}${q.toString()}`;
   };
@@ -111,7 +111,7 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
           error={errors.phone}
         />
         <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3">
-          <img src="/start-now/mini-512.webp" alt="Mini, AI coach" width={48} height={48} className="h-12 w-12 flex-shrink-0 rounded-full" />
+          <img src="/start-now/mini-512.webp" alt="Mini, Weight Loss AI Coach" width={48} height={48} className="h-12 w-12 flex-shrink-0 rounded-full" />
           <p className="text-sm leading-snug text-gray-800">
             Mini knows you by this number. Give the one that has WhatsApp, and call her from it.
           </p>

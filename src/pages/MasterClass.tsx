@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMeta } from "@/hooks/useMeta";
+import { useBackSteps } from "@/hooks/useBackSteps";
 
 import { MasterClassHero } from "@/components/masterclass/MasterClassHero";
 import { AgendaSection } from "@/components/masterclass/AgendaSection";
@@ -77,6 +78,15 @@ type Overlay =
   | "offer"
   | "consult";
 
+/** The step before each popup step, for the phone's Back button (same as the Back links inside the popups). */
+const STEP_BEFORE: Partial<Record<NonNullable<Overlay>, NonNullable<Overlay>>> = {
+  coach: "choose",
+  "ai-week": "coach",
+  week: SHOW_COACH_CHOICE ? "coach" : "choose",
+  masterclass: "choose",
+  personalized: "choose",
+};
+
 /**
  * Breathing room between sections. Sumit's note was that the page felt
  * clustered, especially on mobile, so every section gets clear air around it.
@@ -89,6 +99,7 @@ const MasterClass = () => {
   const overlayRef = useRef<Overlay>(null);
   overlayRef.current = overlay;
   const close = () => setOverlay(null);
+  useBackSteps(overlay, setOverlay, STEP_BEFORE);
 
   /**
    * Every "Reserve seat" button opens the two-choice screen (Sumit, 22 Dec 2026):

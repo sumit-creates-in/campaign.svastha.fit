@@ -36,7 +36,7 @@ const script = `(() => {
   addEventListener("DOMContentLoaded", () => {
     const b = document.createElement("div");
     b.id = "test-copy";
-    b.textContent = "TEST COPY: nothing is sent, no payment";
+    b.textContent = "TEST COPY";
     b.style.cssText =
       "position:fixed;left:0;top:0;z-index:99;background:#7c2d12;color:#fff;font:600 13px/1 sans-serif;padding:7px 10px;border-bottom-right-radius:8px;pointer-events:none";
     document.body.append(b);
