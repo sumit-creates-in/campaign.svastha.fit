@@ -624,7 +624,7 @@ export const START_WEEK: { price: string; priceNumeric: number; url: string } = 
 
 /**
  * "Start now" with Mini, the AI coach: 1 week (Sumit, 29 Dec 2026). TEST COPY, NOT LIVE: `url` stays empty until the
- * Razorpay page (required field plan_1w_ai_coach) and the app side are ready. Empty = the live page keeps today's
+ * Razorpay page (required field plan_1w_community) and the app side are ready. Empty = the live page keeps today's
  * two choices, because SHOW_COACH_CHOICE is then on in local preview only.
  */
 export const AI_WEEK: { price: string; priceNumeric: number; url: string } = {

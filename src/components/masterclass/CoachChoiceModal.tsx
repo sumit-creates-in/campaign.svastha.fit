@@ -42,9 +42,14 @@ const COACHES: { id: Coach; faces: string[]; title: string; when: string; whenIc
     price: AI_WEEK.price,
     button: "Start with Mini",
     points: [
-      "Call her right after you pay, for about 10 minutes",
-      "Your 1-week plan with home food comes on WhatsApp",
-      "Message her any time during the week",
+      // = Sumit's Community for one week (svastha-app supabase/mini-week). The 3 extra days are not promised here: Mini tells them.
+      "Call Mini right after you pay, for about 10 minutes",
+      "Your home-food diet plan on WhatsApp, and a second call to go through it",
+      "Onboarding day first, then 7 full days on your plan",
+      "Live group yoga classes and recordings",
+      "Fasting and weight tracker in the SVASTHA app",
+      "Sunday meet with Sumit, and his community group",
+      "Message Mini any time, day or night",
     ],
   },
   {

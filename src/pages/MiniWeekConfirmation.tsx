@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { MessageCircle, Phone, PhoneCall, Sunrise } from "lucide-react";
+import { Check, MessageCircle, Phone, PhoneCall, Sunrise } from "lucide-react";
 import { AI_WEEK, MINI, MINI_WEEK_KEY } from "@/config/masterclass";
 import { SUPPORT_WHATSAPP } from "@/config/twelveWeekOffer";
 import { useMeta } from "@/hooks/useMeta";
@@ -9,12 +9,13 @@ import { trackPurchaseOnce } from "@/lib/trackPurchase";
  * /start-with-mini: Razorpay redirects here after "Start now" with Mini (₹199, 1 week). One job: call Mini, now.
  * TEST COPY (Sumit, 29 Dec 2026), nothing on the live site leads here yet.
  * Purchase is sent from here only: keep the Meta Pixel box on that Razorpay page empty, or sales count twice.
- * What the steps promise must match the app: two calls (svastha-app ai-coach/twoCalls.ts), the plan by WhatsApp in between,
+ * What the page promises must match the app: Sumit's Community for one week (svastha-app supabase/mini-week), two calls (svastha-app ai-coach/twoCalls.ts), the plan by WhatsApp in between,
  * Day 1 = the day after the plan opens. Mini cannot ring a normal phone number herself, so step 3 says "call her again".
  */
 type Lang = "en" | "hi";
 
 const MINI_FACE = "/start-now/mini-512.webp";
+const APP_LINK = "https://svastha.fit/download";
 
 /** A small phone screen, drawn, so the picture stays sharp and weighs nothing. */
 const Screen = ({ dark, children }: { dark?: boolean; children: ReactNode }) => (
@@ -76,10 +77,15 @@ const COPY = {
         text: "She asks about your food, your day and your health. Speak Hindi, English or your own language.",
         time: "About 10 minutes",
       },
-      { title: "Your plan comes on WhatsApp", text: "Open Mini's message and read your 1-week plan, made with home food.", time: "A few minutes after the call" },
+      { title: "Your plan comes on WhatsApp", text: "After the call, send Mini a “Hi” on WhatsApp. She sends you your diet plan there, made with home food.", time: "A few minutes after the call" },
       { title: "Call Mini once more", text: "She goes through the plan with you and changes what does not suit you.", time: "When you have read it, about 10 minutes" },
-      { title: "Start the next morning", text: "Follow your plan for 7 days. Tell Mini about any meal, craving or question.", time: "Your 7 days begin then" },
+      { title: "Start the next morning", text: "Follow your plan for 7 days. Tell Mini about any meal, craving or question.", time: "Your 7 full days begin then" },
     ],
+    allTitle: "All this is open for you",
+    allNote: "Today is your onboarding day: you can already use everything.",
+    all: ["Your diet plan with home food", "Live group yoga classes and recordings", "Fasting and weight tracker", "Sunday meet with Sumit", "Sumit's community group", "Mini on chat and calls"],
+    app: "Open the SVASTHA app",
+    appNote: "Log in with the same number. Mini also sends you the link.",
     pic: { talking: "00:42", plan: "Your diet plan is ready", open: "Open plan", again: "Call again", meal: "What can I eat at a wedding?", answer: "Salad and paneer first." },
     helpTitle: "If something does not work",
     help: [
@@ -103,10 +109,15 @@ const COPY = {
     next: "अब आगे क्या होगा",
     steps: [
       { title: "Mini आपको जानेगी", text: "वह आपके खाने, दिन और सेहत के बारे में पूछेगी। हिंदी, English या अपनी भाषा में बात करें।", time: "लगभग 10 मिनट" },
-      { title: "आपका प्लान WhatsApp पर आएगा", text: "Mini का मैसेज खोलें और घर के खाने वाला अपना 1 हफ़्ते का प्लान पढ़ें।", time: "कॉल के कुछ मिनट बाद" },
+      { title: "आपका प्लान WhatsApp पर आएगा", text: "कॉल के बाद Mini को WhatsApp पर “Hi” भेजें। वह वहीं घर के खाने वाला आपका डाइट प्लान भेजेगी।", time: "कॉल के कुछ मिनट बाद" },
       { title: "Mini को एक बार और कॉल करें", text: "वह आपके साथ पूरा प्लान देखेगी और जो पसंद न हो, उसे बदल देगी।", time: "प्लान पढ़ने के बाद, लगभग 10 मिनट" },
-      { title: "अगली सुबह से शुरू करें", text: "7 दिन अपना प्लान अपनाएँ। खाने का कोई भी सवाल हो, Mini से पूछें।", time: "आपके 7 दिन तभी से गिने जाएँगे" },
+      { title: "अगली सुबह से शुरू करें", text: "7 दिन अपना प्लान अपनाएँ। खाने का कोई भी सवाल हो, Mini से पूछें।", time: "आपके पूरे 7 दिन तभी से गिने जाएँगे" },
     ],
+    allTitle: "यह सब आपके लिए खुला है",
+    allNote: "आज आपका शुरुआती दिन है: आप अभी से सब कुछ इस्तेमाल कर सकते हैं।",
+    all: ["घर के खाने वाला आपका डाइट प्लान", "लाइव ग्रुप योग क्लास और रिकॉर्डिंग", "फ़ास्टिंग और वज़न ट्रैकर", "रविवार को सुमित सर से मुलाक़ात (लाइव)", "सुमित सर का कम्युनिटी ग्रुप", "चैट और कॉल पर Mini"],
+    app: "SVASTHA ऐप खोलें",
+    appNote: "उसी नंबर से लॉगिन करें। Mini भी आपको लिंक भेजती है।",
     pic: { talking: "00:42", plan: "आपका डाइट प्लान तैयार है", open: "प्लान खोलें", again: "फिर कॉल करें", meal: "शादी में क्या खाऊँ?", answer: "पहले सलाद और पनीर लीजिए।" },
     helpTitle: "कोई दिक्कत आए तो",
     help: [
@@ -234,6 +245,28 @@ const MiniWeekConfirmation = () => {
             </li>
           ))}
         </ol>
+
+        <div className="mt-6 rounded-3xl bg-emerald-50 p-5">
+          <h2 className={`text-xl font-extrabold text-gray-950 ${hi ? "leading-[1.4]" : "leading-tight"}`}>{t.allTitle}</h2>
+          <p className="mt-1.5 text-[15px] text-gray-700">{t.allNote}</p>
+          <ul className="mt-3 grid gap-2 md:grid-cols-2">
+            {t.all.map((x) => (
+              <li key={x} className="flex gap-2 text-base leading-snug text-gray-900">
+                <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-emerald-700" strokeWidth={3} />
+                <span>{x}</span>
+              </li>
+            ))}
+          </ul>
+          <a
+            href={APP_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 flex min-h-[52px] w-full items-center justify-center rounded-full border-2 border-emerald-700 bg-white px-5 text-base font-bold text-emerald-800 hover:bg-emerald-50 md:w-fit"
+          >
+            {t.app}
+          </a>
+          <p className="mt-2 text-sm text-gray-700">{t.appNote}</p>
+        </div>
 
         <h2 className={`mt-8 text-xl font-extrabold text-gray-950 ${hi ? "leading-[1.4]" : "leading-tight"}`}>{t.helpTitle}</h2>
         <dl className="mt-3 space-y-4">

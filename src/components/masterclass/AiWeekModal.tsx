@@ -64,12 +64,12 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
       callDate: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
       callTime: "",
     });
-    // plan_1w_ai_coach fills the required "Plan" field on the Razorpay page: the app recognises the plan by it.
+    // plan_1w_community fills the required "Plan" field on the Razorpay page: the app recognises the plan by it.
     const q = new URLSearchParams({
       name: person.name,
       email: person.email,
       mobile: phone,
-      plan_1w_ai_coach: "1 Week with Mini, Weight Loss AI Coach",
+      plan_1w_community: "1 Week with Mini, Weight Loss AI Coach",
     });
     window.location.href = `${AI_WEEK.url}${AI_WEEK.url.includes("?") ? "&" : "?"}${q.toString()}`;
   };
@@ -152,6 +152,13 @@ export const AiWeekModal = ({ onClose, onBack }: { onClose: () => void; onBack: 
             className={fieldClass(!!errors.email)}
           />
           {errors.email && <ErrorText>{errors.email}</ErrorText>}
+        </div>
+        <div className="border-t border-gray-200 pt-4">
+          <p className="text-sm font-bold text-gray-900">Your week with Mini</p>
+          <p className="mt-1 text-sm leading-snug text-gray-700">
+            Onboarding day, then 7 full days. Diet plan with home food, live group yoga and recordings, fasting and weight tracker in
+            the SVASTHA app, the Sunday meet with Sumit, and Mini on chat and calls.
+          </p>
         </div>
       </form>
     </StepSheet>
