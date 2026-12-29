@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, UserRound, Video, type LucideIcon } from "lucide-react";
-import { MASTERCLASS, PRICING, START_WEEK, openSessions } from "@/config/masterclass";
+import { AI_WEEK, MASTERCLASS, PRICING, SHOW_COACH_CHOICE, START_WEEK, openSessions } from "@/config/masterclass";
 import { trackCustom } from "@/lib/crmLead";
 import { StepSheet, primaryButtonClass } from "./StepSheet";
 
@@ -47,9 +47,13 @@ const OPTIONS: { id: Choice; icon: LucideIcon; title: string; line: string; pric
     id: "week",
     icon: UserRound,
     title: "Start now",
-    line: "1 week with your own dietitian",
-    price: START_WEEK.price,
-    points: [
+    line: SHOW_COACH_CHOICE ? "1 week with your own coach" : "1 week with your own dietitian",
+    price: SHOW_COACH_CHOICE ? `from ${AI_WEEK.price}` : START_WEEK.price,
+    points: SHOW_COACH_CHOICE ? [
+      "No waiting for the workshop day",
+      "A 1-week diet plan with home food, set to suit you",
+      "Next step: choose your coach, AI or dietitian",
+    ] : [
       "First call at a time you pick",
       "A 1-week diet plan made for you, with home food",
       "Your dietitian guides you through the week",
@@ -74,12 +78,12 @@ export const StartChoiceModal = ({ onClose, onStartWeek, onMasterClass }: Props)
   return (
     <StepSheet
       step={1}
-      total={3}
+      total={3} // with Mini 3, with a dietitian 4 (the next step shows it)
       title="How would you like to start?"
       onClose={onClose}
       footer={
         <button type="button" onClick={go} className={primaryButtonClass}>
-          Continue — {picked.price} <ArrowRight className="h-4 w-4" />
+          {SHOW_COACH_CHOICE && choice === "week" ? "Choose your coach" : `Continue — ${picked.price}`} <ArrowRight className="h-4 w-4" />
         </button>
       }
     >

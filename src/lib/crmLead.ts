@@ -42,6 +42,7 @@ export function istTimeLabel(d: Date = new Date()) {
  * waits longer than `maxWaitMs`, so a slow hook can't stop someone paying.
  */
 export async function sendCrmLead(lead: CrmLead, maxWaitMs = 2500): Promise<void> {
+  if (window.location.hostname === "localhost") return; // a test copy must never make a lead
   const body = JSON.stringify({
     event: "lead",
     source: lead.source,

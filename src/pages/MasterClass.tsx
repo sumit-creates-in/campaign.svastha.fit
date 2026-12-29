@@ -19,6 +19,8 @@ import {
 } from "@/components/masterclass/PersonalizedLeadModal";
 import { StartChoiceModal } from "@/components/masterclass/StartChoiceModal";
 import { StartWeekModal } from "@/components/masterclass/StartWeekModal";
+import { CoachChoiceModal } from "@/components/masterclass/CoachChoiceModal";
+import { AiWeekModal } from "@/components/masterclass/AiWeekModal";
 import { FreeConsultationModal } from "@/components/masterclass/FreeConsultationModal";
 import { SushilStorySection } from "@/components/challenge/SushilStorySection";
 import { IntroVideoSection } from "@/components/masterclass/IntroVideoSection";
@@ -34,6 +36,7 @@ import {
   MASTERCLASS,
   PERSONALIZED_START_NOW,
   PRICING,
+  SHOW_COACH_CHOICE,
   SHOW_START_CHOICE,
 } from "@/config/masterclass";
 
@@ -64,6 +67,8 @@ function markSeen(key: string) {
 type Overlay =
   | null
   | "choose"
+  | "coach"
+  | "ai-week"
   | "week"
   | "masterclass"
   | "masterclass-direct"
@@ -219,11 +224,24 @@ const MasterClass = () => {
         <StartChoiceModal
           onClose={close}
           onMasterClass={() => setOverlay("masterclass")}
-          onStartWeek={() => setOverlay("week")}
+          onStartWeek={() => setOverlay(SHOW_COACH_CHOICE ? "coach" : "week")}
         />
       )}
 
-      {overlay === "week" && <StartWeekModal onClose={close} onBack={() => setOverlay("choose")} />}
+      {overlay === "coach" && (
+        <CoachChoiceModal
+          onClose={close}
+          onBack={() => setOverlay("choose")}
+          onAi={() => setOverlay("ai-week")}
+          onDietitian={() => setOverlay("week")}
+        />
+      )}
+
+      {overlay === "ai-week" && <AiWeekModal onClose={close} onBack={() => setOverlay("coach")} />}
+
+      {overlay === "week" && (
+        <StartWeekModal onClose={close} onBack={() => setOverlay(SHOW_COACH_CHOICE ? "coach" : "choose")} />
+      )}
 
       {(overlay === "personalized" || overlay === "personalized-direct") && (
         <PersonalizedLeadModal

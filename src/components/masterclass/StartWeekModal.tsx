@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
-import { LEAD_SOURCES, PERSONALIZED_VALUE_KEY, START_WEEK } from "@/config/masterclass";
+import { LEAD_SOURCES, PERSONALIZED_VALUE_KEY, SHOW_COACH_CHOICE, START_WEEK } from "@/config/masterclass";
 import { sendCrmLead, trackCustom, trackPixel } from "@/lib/crmLead";
 import { applyMetaUserData, saveMetaUserData } from "@/lib/metaUserData";
 import { ErrorText, PhoneInput, fieldClass, validateEmail, validateName, validatePhone } from "./leadFormBits";
@@ -88,12 +88,18 @@ export const StartWeekModal = ({ onClose, onBack }: { onClose: () => void; onBac
       mobile: phone,
       plan_1w_dietitian: "1 Week with Dietitian",
     });
+    if (import.meta.env.DEV) {
+      window.location.href = "/start-week-confirmed"; // test copy: no payment page
+      return;
+    }
     window.location.href = `${START_WEEK.url}${START_WEEK.url.includes("?") ? "&" : "?"}${q.toString()}`;
   };
 
+  // with the coach choice in front of it, this form is steps 3 and 4
+  const more = SHOW_COACH_CHOICE ? 1 : 0;
   if (step === 2) {
     return (
-      <StepSheet step={2} total={3} title="What is your goal?" onClose={onClose} onBack={onBack}>
+      <StepSheet step={2 + more} total={3 + more} title="What is your goal?" onClose={onClose} onBack={onBack}>
         <div className="space-y-2.5">
           {GOALS.map((g) => (
             <button
@@ -117,8 +123,8 @@ export const StartWeekModal = ({ onClose, onBack }: { onClose: () => void; onBac
 
   return (
     <StepSheet
-      step={3}
-      total={3}
+      step={3 + more}
+      total={3 + more}
       title="Where should your dietitian call you?"
       onClose={onClose}
       onBack={() => setStep(2)}

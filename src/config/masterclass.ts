@@ -622,6 +622,28 @@ export const START_WEEK: { price: string; priceNumeric: number; url: string } = 
   url: "https://pages.razorpay.com/pl_UF2xoTbZGzHUt4/view",
 };
 
+/**
+ * "Start now" with Mini, the AI coach: 1 week (Sumit, 29 Dec 2026). TEST COPY, NOT LIVE: `url` stays empty until the
+ * Razorpay page (required field plan_1w_ai_coach) and the app side are ready. Empty = the live page keeps today's
+ * two choices, because SHOW_COACH_CHOICE is then on in local preview only.
+ */
+export const AI_WEEK: { price: string; priceNumeric: number; url: string } = {
+  price: "₹199",
+  priceNumeric: 199,
+  url: "",
+};
+export const SHOW_COACH_CHOICE = AI_WEEK.url !== "" || import.meta.env.DEV;
+
+/** What the page after payment knows about the buyer (name + last 4 digits), this browser tab only. */
+export const MINI_WEEK_KEY = "svastha_mini_week";
+
+/** Mini's own number: phone calls and WhatsApp (same as CommunityConfirmation and the app's miniStart.ts). */
+export const MINI = {
+  number: "+91 80 3144 9144",
+  tel: "tel:+918031449144",
+  whatsapp: `https://wa.me/918031449144?text=${encodeURIComponent("Hi Mini, I just joined. Let's start!")}`,
+} as const;
+
 /** Off switch for the two-choice screen. In local preview it always shows. */
 export const SHOW_START_CHOICE = START_WEEK.url !== "" || import.meta.env.DEV;
 
@@ -642,6 +664,7 @@ export const CRM_LEAD_WEBHOOK_URL =
 export const LEAD_SOURCES = {
   startNow: "masterclass-start-now",
   startWeek: "masterclass-start-week-399",
+  aiWeek: "masterclass-start-week-ai-199",
   consultation: "masterclass-free-consultation",
 } as const;
 
