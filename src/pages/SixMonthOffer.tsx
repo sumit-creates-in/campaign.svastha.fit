@@ -45,11 +45,11 @@ function useLiveNow(): boolean {
 const FAQS = [
   {
     q: "What is the difference between the two plans?",
-    a: "Both plans give you the same Sumit's Community: live group yoga classes with recordings, the group weekly diet plan, Sumit's voice notes, the weekly community meet, and Mini, your AI Coach. The 6-month plan gives you more time, and a 1-on-1 call with Sumit — our Ops team calls you to book it.",
+    a: "Both plans give you the same Sumit's Community: live group yoga classes with recordings, the group weekly diet plan, Sumit's voice notes, the weekly community meet, and Mini, your AI Coach. The 6-month plan gives you more time, and a 1-on-1 call with Sumit — Mini books it with you on your first call.",
   },
   {
     q: "What happens to my 21 Day Challenge?",
-    a: "Nothing changes — finish your 21 days with the batch as planned. Our team will call you to set the start date of your plan (start tomorrow or any day), so nothing overlaps.",
+    a: "Nothing changes — finish your 21 days with the batch as planned. Your new plan switches on by itself after you pay, and you set its start day with Mini, your AI coach, on a short call (tomorrow or any day).",
   },
   {
     q: "What is the 1 month extra?",
@@ -57,7 +57,7 @@ const FAQS = [
   },
   {
     q: "How do I get started after paying?",
-    a: "You see a confirmation straight away, with your Grocery List for Weight Loss to download. Our team calls you (10 am to 7 pm) to set your start date and activate your plan in the Svastha app. If anything looks wrong, message us and we will fix it.",
+    a: "You see a confirmation straight away, with your Grocery List for Weight Loss to download. Your plan switches on by itself in the Svastha app in a few minutes. Then you set your start day with Mini, your AI coach, on a short call. If anything looks wrong, message us and we will fix it.",
   },
 ] as const;
 
