@@ -43,7 +43,7 @@ const CommunityConfirmation = ({ months }: { months: 3 | 6 }) => {
         </p>
 
         <div className="mt-8 rounded-3xl border-2 border-emerald-200 bg-white p-5 text-left shadow-lg">
-          <h2 className="text-xl font-extrabold text-gray-950">Start now with Mini, your AI coach</h2>
+          <h2 className="text-xl font-extrabold text-gray-950">Start now with Mini, your weight loss AI coach</h2>
           <p className="mt-2 text-base leading-relaxed text-gray-700">
             No need to wait for a call. In about 10 minutes Mini gets to know you and sets up your plan. Day or night.
           </p>

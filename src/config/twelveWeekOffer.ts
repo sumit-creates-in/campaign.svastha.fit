@@ -158,6 +158,14 @@ export const TWELVE_WEEK_CLASSES: readonly {
     flashUntil: Date.parse("2026-12-16T21:00:00+05:30"),
     closesAt: Date.parse("2026-12-17T00:00:00+05:30"),
   },
+  {
+    // Sumit, 30 Dec 2026: this workshop only (10 Jan has no offer yet). 5% GST on top, see communityOffer.ts.
+    label: "Sun 3 Jan, 9:30 AM",
+    opensAt: Date.parse("2027-01-03T09:30:00+05:30"),
+    flashFrom: Date.parse("2027-01-03T10:45:00+05:30"),
+    flashUntil: Date.parse("2027-01-03T11:00:00+05:30"),
+    closesAt: Date.parse("2027-01-04T00:00:00+05:30"),
+  },
 ];
 
 /** Kept for older imports: the first class's window. */

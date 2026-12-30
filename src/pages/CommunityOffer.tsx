@@ -14,7 +14,7 @@ import {
   isTwelveWeekOfferLive,
   twelveWeekScheduledFlashSecondsLeft,
 } from "@/config/twelveWeekOffer";
-import type { CommunityTier } from "@/config/communityOffer";
+import { COMMUNITY_PLANS, type CommunityTier } from "@/config/communityOffer";
 import {
   CommunityPlanCards,
   CommunityBottomButtons,
@@ -53,11 +53,11 @@ function useMasterClassFlash(live: boolean, now: number) {
 const FAQS = [
   {
     q: "What is the difference between the two plans?",
-    a: "Both plans give you the same Sumit's Community: live group yoga classes with recordings, the group weekly diet plan, Sumit's voice notes, the weekly community meet, and Mini, your AI Coach. The 6-month plan gives you more time, and a 1-on-1 call with Sumit — Mini books it with you on your first call.",
+    a: "Both plans give you the same Sumit's Community: Mini, your personal weight loss AI coach, a personalised diet plan with your home food, live group yoga classes with recordings, Sumit's voice notes and his live session every Sunday. The 6-month plan gives you more time, and a 1-on-1 call with Sumit — Mini books it with you on your first call.",
   },
   {
     q: "When do I start?",
-    a: "Tomorrow or any day you like. After you pay, your plan switches on by itself in the Svastha app in a few minutes. You set your start day with Mini, your AI coach, on a short call.",
+    a: "Tomorrow or any day you like. After you pay, your plan switches on by itself in the Svastha app in a few minutes. You set your start day with Mini, your weight loss AI coach, on a call.",
   },
   {
     q: "What is the 1 month extra?",
@@ -73,6 +73,14 @@ const FAQS = [
   },
 ] as const;
 
+/** Only while the prices on the page have GST on top. */
+function gstFaq(tier: CommunityTier) {
+  const parts = COMMUNITY_PLANS.filter((p) => p.tiers[tier].withGst).map(
+    (p) => `${p.months} months: ${p.tiers[tier].price} + GST = ${p.tiers[tier].withGst}`,
+  );
+  return parts.length ? [{ q: "Is GST included?", a: `No, 5% GST is added. ${parts.join(". ")}.` }] : [];
+}
+
 const CommunityOffer = () => {
   const now = useNow();
   const live = isTwelveWeekOfferLive(now);
@@ -86,9 +94,9 @@ const CommunityOffer = () => {
   useMeta({
     title: "Sumit's Community — Live Workshop offer | Svastha",
     description:
-      "Sumit's Community for 3 or 6 months: live yoga classes, the group weekly diet plan, Sumit's voice notes and Mini, your AI Coach. Start any day.",
+      "Sumit's Community for 3 or 6 months: Mini, your weight loss AI coach, a personalised diet plan, live yoga classes and Sumit's voice notes. Start any day.",
     ogTitle: "Sumit's Community — 3 or 6 months",
-    ogDescription: "Live yoga classes, the group weekly diet plan and Sumit's voice notes. Start any day.",
+    ogDescription: "A personalised diet plan, live yoga classes and Sumit's voice notes. Start any day.",
     ogImage: "https://campaign.svastha.fit/masterclass-og.jpg",
     twitterImage: "https://campaign.svastha.fit/masterclass-og.jpg",
   });
@@ -134,8 +142,8 @@ const CommunityOffer = () => {
           </h1>
 
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-gray-600 md:text-lg">
-            Join Sumit&apos;s Community for 3 or 6 months: live yoga classes, the group weekly
-            diet plan, Sumit&apos;s voice notes and Mini, your AI Coach. Start tomorrow or any day.
+            Join Sumit&apos;s Community for 3 or 6 months: Mini, your weight loss AI coach, a personalised
+            diet plan with your home food, live yoga classes and Sumit&apos;s voice notes. Start tomorrow or any day.
           </p>
         </motion.div>
 
@@ -183,10 +191,10 @@ const CommunityOffer = () => {
             Before you decide
           </h2>
           <Accordion type="single" collapsible className="mt-6 space-y-3">
-            {FAQS.map((f, i) => (
+            {[...FAQS, ...gstFaq(tier)].map((f) => (
               <AccordionItem
                 key={f.q}
-                value={`faq-${i}`}
+                value={f.q}
                 className="overflow-hidden rounded-2xl border-2 border-gray-100 bg-white px-4 data-[state=open]:border-emerald-200 data-[state=open]:bg-emerald-50/40"
               >
                 <AccordionTrigger className="py-4 text-left text-[15px] font-bold text-gray-950 hover:no-underline md:text-base">

@@ -7,6 +7,10 @@
  *   Master Class price (until 12 am)   3m ₹3,990  · 6m ₹5,990   + 1 month extra
  *   Regular (any other time)           3m ₹4,999  · 6m ₹7,999   (no extra month)
  *
+ * From Sun 3 Jan 2027 (Sumit, 30 Dec 2026): 5% GST comes on top of the flash and the workshop price. The Razorpay pages
+ * carry the full amount (₹3,139.50 / ₹5,239.50 in the flash, ₹4,189.50 / ₹6,289.50 until midnight).
+ * The pages without GST of 13 and 16 Dec: pl_UB5GSUlV0aoI7A, pl_UB5I5RGsLqfLWi, pl_TulfbMw51mg1F0, pl_UB5LoIi3quB8Re.
+ *
  * Every buyer gets the "Grocery List for Weight Loss" (PDF); 6-month buyers also get a 1-on-1 call
  * with Sumit (Mini books it). The plan switches on by itself after paying (svastha-app SQL cm20); the start day is
  * set with Mini. Sumit's Community has NO dietitian (owner, 11 Dec 2026).
@@ -25,11 +29,11 @@ export type CommunityTier = "flash" | "mc" | "regular";
 
 /** The 6 Razorpay page ids. Keys: c3/c6 = 3 / 6 months; flash / mc (Master Class price) / reg. */
 export const COMMUNITY_PAGE_IDS = {
-  c3_flash: "pl_UB5GSUlV0aoI7A", // ₹2,990 · plan_3m_community         → /community-confirm-3m
-  c3_mc: "pl_UB5I5RGsLqfLWi", //       ₹3,990 · plan_3m_community         → /community-confirm-3m
+  c3_flash: "pl_UI9Ni20JkcK0Y9", // ₹2,990 + GST · plan_3m_community   → /community-confirm-3m
+  c3_mc: "pl_UGvn2BreQTXJts", //    ₹3,990 + GST · plan_3m_community   → /community-confirm-3m
   c3_reg: "pl_UB5KHPme7mQRiB", //     ₹4,999 · plan_3m_community_regular → /community-confirm-3m
-  c6_flash: "pl_TulfbMw51mg1F0", // ₹4,990 · plan_6m_community         → /6-month-confirm (existing page)
-  c6_mc: "pl_UB5LoIi3quB8Re", //       ₹5,990 · plan_6m_community         → /6-month-confirm
+  c6_flash: "pl_UI9PE0r2S14xre", // ₹4,990 + GST · plan_6m_community   → /6-month-confirm
+  c6_mc: "pl_UGvo3HUEzjUPxj", //    ₹5,990 + GST · plan_6m_community   → /6-month-confirm
   c6_reg: "pl_UB5NuVxyMo9jhL", //     ₹7,999 · plan_6m_community_regular → /6-month-confirm
 } as const;
 
@@ -41,6 +45,8 @@ export const COMMUNITY_GROCERY_PDF = "/grocery-list-for-weight-loss.pdf";
 
 interface TierInfo {
   price: string;
+  /** Set = 5% GST comes on top of `price`; this is the full amount on the Razorpay page. */
+  withGst?: string;
   page: string;
   planField: string;
   planValue: string;
@@ -56,15 +62,15 @@ export interface CommunityPlan {
   bestFor: string[];
 }
 
-/** Features of Sumit's Community (app packages table, 3m and 6m are the same). No dietitian. */
+/** Features of Sumit's Community (3m and 6m are the same; same words as the ₹199 week on the workshop page). No dietitian. */
 const COMMUNITY_FEATURES = [
+  "Mini, your personal weight loss AI coach: call or message her any time",
+  "Personalised diet plan with your home food, made by Mini",
   "Live group yoga classes + recordings",
-  "Group weekly diet plan",
-  "Sumit's voice notes",
-  "Weekly community meet",
-  "Chat with Mini, your AI Coach",
+  "Sumit's daily voice notes in the WhatsApp group",
+  "Live session with Sumit every Sunday at 12 PM",
   "Mini's daily check-ins",
-  "Weight tracker",
+  "Fasting tracker and weight tracker",
   "Grocery List for Weight Loss",
 ];
 
@@ -77,12 +83,14 @@ export const COMMUNITY_PLANS: readonly CommunityPlan[] = [
     tiers: {
       flash: {
         price: "₹2,990",
+        withGst: "₹3,139.50",
         page: page(COMMUNITY_PAGE_IDS.c3_flash),
         planField: "plan_3m_community",
         planValue: "Community 3 Months + 1 month extra",
       },
       mc: {
         price: "₹3,990",
+        withGst: "₹4,189.50",
         page: page(COMMUNITY_PAGE_IDS.c3_mc),
         planField: "plan_3m_community",
         planValue: "Community 3 Months + 1 month extra",
@@ -108,12 +116,14 @@ export const COMMUNITY_PLANS: readonly CommunityPlan[] = [
     tiers: {
       flash: {
         price: "₹4,990",
+        withGst: "₹5,239.50",
         page: page(COMMUNITY_PAGE_IDS.c6_flash),
         planField: "plan_6m_community",
         planValue: "Community 6 Months + 1 month extra",
       },
       mc: {
         price: "₹5,990",
+        withGst: "₹6,289.50",
         page: page(COMMUNITY_PAGE_IDS.c6_mc),
         planField: "plan_6m_community",
         planValue: "Community 6 Months + 1 month extra",

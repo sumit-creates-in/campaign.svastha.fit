@@ -85,11 +85,17 @@ export const CommunityPlanCards = ({
                 <span className={`text-5xl font-extrabold tracking-tight ${dark ? "text-white" : "text-gray-950"}`}>
                   {t.price}
                 </span>
+                {t.withGst && (
+                  <span className={`text-base font-bold ${dark ? "text-gray-300" : "text-gray-600"}`}>+ 5% GST</span>
+                )}
               </div>
               <p className={`mt-1.5 text-sm font-semibold ${dark ? "text-gray-400" : "text-gray-500"}`}>
                 {communityDurationLabel(plan, tier)}
                 {tier === "flash" ? tierNote.flash : offer && offerNote ? ` · ${offerNote}` : ""}
               </p>
+              {t.withGst && (
+                <p className={`mt-1 text-sm ${dark ? "text-gray-300" : "text-gray-700"}`}>You pay {t.withGst} with GST</p>
+              )}
 
               <a
                 href={communityCheckoutUrl(plan, tier)}
@@ -102,7 +108,7 @@ export const CommunityPlanCards = ({
                   dark ? "bg-emerald-500 text-white hover:bg-emerald-400" : "bg-gray-950 text-white hover:bg-gray-800"
                 }`}
               >
-                Join {plan.months} months — {t.price}
+                {t.withGst ? `Join for ${t.price} + GST` : `Join ${plan.months} months — ${t.price}`}
                 <ArrowRight className="h-4 w-4" />
               </a>
 
@@ -160,7 +166,10 @@ export const CommunityBottomButtons = ({ tier, source }: { tier: CommunityTier; 
         <span className="text-[11px] font-bold uppercase tracking-[0.16em] opacity-70">
           {communityDurationLabel(plan, tier)}
         </span>
-        <span className="mt-1 text-2xl">{plan.tiers[tier].price}</span>
+        <span className="mt-1 text-2xl">
+          {plan.tiers[tier].price}
+          {plan.tiers[tier].withGst && <span className="ml-1.5 text-sm font-bold opacity-80">+ 5% GST</span>}
+        </span>
       </a>
     ))}
   </div>
@@ -190,7 +199,10 @@ export const CommunityStickyBar = ({ tier, source }: { tier: CommunityTier; sour
             }`}
           >
             <span className="text-[9px] font-bold uppercase tracking-[0.14em] opacity-70">{plan.months} months</span>
-            <span className="text-lg font-extrabold">{plan.tiers[tier].price}</span>
+            <span className="whitespace-nowrap text-lg font-extrabold">
+              {plan.tiers[tier].price}
+              {plan.tiers[tier].withGst && <span className="ml-1 text-[11px] font-bold opacity-80">+ GST</span>}
+            </span>
           </a>
         ))}
       </div>
