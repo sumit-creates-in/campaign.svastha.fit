@@ -623,14 +623,13 @@ export const START_WEEK: { price: string; priceNumeric: number; url: string } = 
 };
 
 /**
- * "Start now" with Mini, the AI coach: 1 week (Sumit, 29 Dec 2026). `url` stays empty until Sumit says "put it on the public page":
- * empty = /masterclass keeps today's two choices. The real Razorpay page exists already (required field plan_1w_community):
- * https://pages.razorpay.com/pl_UHkyEWB6ZFWse2/view
+ * "Start now" with Mini, the AI coach: 1 week in Sumit's Community. On the public page since 30 Dec 2026 (Sumit: only the pop-up changes).
+ * Undo: `url: ""` = /masterclass goes back to the two choices (₹49 seat, ₹399 dietitian week). The Razorpay page has the required field plan_1w_community.
  */
 export const AI_WEEK: { price: string; priceNumeric: number; url: string } = {
   price: "₹199",
   priceNumeric: 199,
-  url: "",
+  url: "https://pages.razorpay.com/pl_UHkyEWB6ZFWse2/view",
 };
 
 /**
