@@ -27,6 +27,8 @@ export interface MasterClassSession {
    * so a push can go live early and the date appears by itself.
    */
   bookableFrom?: string;
+  /** Optional (ISO 8601, IST). Register closes this date at that moment instead of 60 minutes after the start. */
+  bookableUntil?: string;
 }
 
 /**
@@ -34,6 +36,14 @@ export interface MasterClassSession {
  * while it is empty the date is not offered and Register keeps saying "New date coming soon".
  */
 const JAN3_GROUP_URL: string = "https://chat.whatsapp.com/CEqFFtedClXGDiDcdxf9EU";
+
+/**
+ * Sunday 10 January 2027, 9:30 AM (Sumit, 30 Dec 2026: list it on Sunday 3 January, about 9 to 9:30 AM).
+ * Paste the group invite link here: the page then moves from 3 January to 10 January by itself at SWITCH_TO_JAN10.
+ * While it is empty nothing changes.
+ */
+const JAN10_GROUP_URL: string = "";
+const SWITCH_TO_JAN10 = "2027-01-03T09:30:00+05:30";
 
 export const SESSIONS: readonly MasterClassSession[] = [
   {
@@ -114,6 +124,18 @@ export const SESSIONS: readonly MasterClassSession[] = [
           dateLabel: "Sunday, 3 January 2027",
           timeLabel: "9:30 AM IST",
           whatsappGroupUrl: JAN3_GROUP_URL,
+          ...(JAN10_GROUP_URL ? { bookableUntil: SWITCH_TO_JAN10 } : {}),
+        },
+      ]
+    : []),
+  ...(JAN10_GROUP_URL
+    ? [
+        {
+          startsAt: "2027-01-10T09:30:00+05:30",
+          dateLabel: "Sunday, 10 January 2027",
+          timeLabel: "9:30 AM IST",
+          whatsappGroupUrl: JAN10_GROUP_URL,
+          bookableFrom: SWITCH_TO_JAN10,
         },
       ]
     : []),
@@ -122,10 +144,15 @@ export const SESSIONS: readonly MasterClassSession[] = [
 /** How long after the start a session still counts as the current one. */
 const ROLLOVER_AFTER_MS = 60 * 60 * 1000;
 
+/** When Register closes for this session (ms). */
+function closesAt(s: MasterClassSession): number {
+  return s.bookableUntil ? new Date(s.bookableUntil).getTime() : new Date(s.startsAt).getTime() + ROLLOVER_AFTER_MS;
+}
+
 /** The session a visitor registering right now is joining. */
 export function currentSession(now: number = Date.now()): MasterClassSession {
   return (
-    SESSIONS.find((s) => now < new Date(s.startsAt).getTime() + ROLLOVER_AFTER_MS) ??
+    SESSIONS.find((s) => now < closesAt(s)) ??
     SESSIONS[SESSIONS.length - 1]
   );
 }
@@ -140,7 +167,7 @@ const SESSION = currentSession();
 export function openSessions(now: number = Date.now()): MasterClassSession[] {
   const open = SESSIONS.filter(
     (s) =>
-      now < new Date(s.startsAt).getTime() + ROLLOVER_AFTER_MS &&
+      now < closesAt(s) &&
       (!s.bookableFrom || now >= new Date(s.bookableFrom).getTime()),
   );
   // Empty when no date is announced: Register then says "coming soon" and takes no payment.
