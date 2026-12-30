@@ -650,13 +650,14 @@ export const START_WEEK: { price: string; priceNumeric: number; url: string } = 
 };
 
 /**
- * "Start now" with Mini, the AI coach: 1 week in Sumit's Community. On the public page since 30 Dec 2026 (Sumit: only the pop-up changes).
- * Undo: `url: ""` = /masterclass goes back to the two choices (₹49 seat, ₹399 dietitian week). The Razorpay page has the required field plan_1w_community.
+ * "Start now" with Mini, the AI coach: 1 week in Sumit's Community. HIDDEN from the public page (Sumit, 30 Dec 2026: maybe later).
+ * `url: ""` = /masterclass shows two choices (₹49 seat, ₹399 dietitian week). To show it again, put the Razorpay page back
+ * (required field plan_1w_community): https://pages.razorpay.com/pl_UHkyEWB6ZFWse2/view
  */
 export const AI_WEEK: { price: string; priceNumeric: number; url: string } = {
   price: "₹199",
   priceNumeric: 199,
-  url: "https://pages.razorpay.com/pl_UHkyEWB6ZFWse2/view",
+  url: "",
 };
 
 /**
